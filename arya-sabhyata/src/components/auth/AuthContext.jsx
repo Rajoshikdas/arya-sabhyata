@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import axios from 'axios';
 import api from '../../utils/axios';
 
 const AuthContext = createContext();
@@ -54,21 +53,6 @@ useEffect(() => {
     setUser(null);
   };
 
-  // Inside AuthContext.jsx
-const register = async (userData) => {
-  try {
-    const response = await api.post('/auth/register', userData);
-    // Even if registration is successful, they might need to verify email
-    // so we don't necessarily log them in immediately.
-    return { success: true, data: response.data };
-  } catch (error) {
-    return { 
-      success: false, 
-      message: error.response?.data?.message || 'Registration failed',
-      errors: error.response?.data?.errors // For field-specific validation from backend
-    };
-  }
-};
 
   return (
     <AuthContext.Provider value={{ user, login, logout, loading }}>

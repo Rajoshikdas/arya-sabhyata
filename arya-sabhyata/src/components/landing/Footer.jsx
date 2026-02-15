@@ -19,9 +19,9 @@ const Footer = ({ data = {} }) => {
                             Arya Sabhyata Group is a leading provider of multi-disciplinary education, providing a pathway to global employability and thought leadership.
                         </p>
                         <div className="flex space-x-3">
-                            <a href="#" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-[#cc0000] hover:text-white transition-all"><Facebook size={16} /></a>
-                            <a href="#" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-[#cc0000] hover:text-white transition-all"><Twitter size={16} /></a>
-                            <a href="#" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-[#cc0000] hover:text-white transition-all"><Instagram size={16} /></a>
+                            <a href="#!" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-[#cc0000] hover:text-white transition-all"><Facebook size={16} /></a>
+                            <a href="#!" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-[#cc0000] hover:text-white transition-all"><Twitter size={16} /></a>
+                            <a href="#!" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-[#cc0000] hover:text-white transition-all"><Instagram size={16} /></a>
                         </div>
                     </div>
 

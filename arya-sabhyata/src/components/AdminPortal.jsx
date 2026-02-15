@@ -3,19 +3,15 @@ import api from '../utils/axios'; // Using the axios helper we built earlier
 import { useAuth } from './auth/AuthContext';
 import * as XLSX from 'xlsx';
 import { 
-  LayoutDashboard, Users, Search, Filter, 
-  Download, Eye, Edit, Trash2, Plus, ChevronDown, Bell, 
-  Settings, LogOut, TrendingUp, Calendar, Mail, Phone, 
-  MoreVertical, CheckCircle, Clock, XCircle 
+  LayoutDashboard, Users,
+  Download, Trash2, Plus, Bell, 
+  Settings, LogOut, TrendingUp, Phone, 
+  CheckCircle, Clock, XCircle 
 } from 'lucide-react';
 
 const AdminPortal = () => {
   const { logout } = useAuth();
   const [activePage, setActivePage] = useState('overview');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [filterStatus, setFilterStatus] = useState('all');
-  const [showFilters, setShowFilters] = useState(false);
-  const [selectedLeads, setSelectedLeads] = useState([]);
   const [loading, setLoading] = useState(true);
   const [webContent, setWebContent] = useState({});
   const [savingWeb, setSavingWeb] = useState(false);

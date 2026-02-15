@@ -3,7 +3,7 @@ import Header from '../components/landing/Header';
 import TopBar from '../components/landing/TopBar';
 import Footer from '../components/landing/Footer';
 import EnquiryModal from '../components/landing/EnquiryModal';
-import { Mail, Briefcase, TrendingUp, Users, Award, CheckCircle } from 'lucide-react';
+import { Briefcase, TrendingUp, Users, Award, CheckCircle } from 'lucide-react';
 
 const Management = () => {
     const [isScrolled, setIsScrolled] = useState(false);

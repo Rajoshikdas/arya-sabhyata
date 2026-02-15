@@ -16,9 +16,9 @@ const TopBar = ({ data = {} }) => {
                     </div>
                     <div className="flex items-center space-x-5">
                         <div className="hidden md:flex items-center space-x-3">
-                            <a href="#" className="hover:text-amber-400 transition-colors"><Facebook size={14} /></a>
-                            <a href="#" className="hover:text-amber-400 transition-colors"><Twitter size={14} /></a>
-                            <a href="#" className="hover:text-amber-400 transition-colors"><Instagram size={14} /></a>
+                            <a href="#!" className="hover:text-amber-400 transition-colors"><Facebook size={14} /></a>
+                            <a href="#!" className="hover:text-amber-400 transition-colors"><Twitter size={14} /></a>
+                            <a href="#!" className="hover:text-amber-400 transition-colors"><Instagram size={14} /></a>
                         </div>
                         <span className="hidden sm:block border-l border-white/20 h-3 ml-2"></span>
                         <button onClick={() => navigate('/login')} className="bg-[#cc0000] px-3 py-1 rounded-sm hover:bg-white hover:text-[#cc0000] transition-all">FACULTY LOGIN</button>

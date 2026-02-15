@@ -3,8 +3,8 @@ import Header from '../components/landing/Header';
 import TopBar from '../components/landing/TopBar';
 import Footer from '../components/landing/Footer';
 import EnquiryModal from '../components/landing/EnquiryModal';
-import { Link, useLocation } from 'react-router-dom';
-import { Mail, Shield, Target, Landmark, CheckCircle, Users, Eye } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
+import { Target, CheckCircle, Eye } from 'lucide-react';
 
 const About = () => {
     const [isScrolled, setIsScrolled] = useState(false);

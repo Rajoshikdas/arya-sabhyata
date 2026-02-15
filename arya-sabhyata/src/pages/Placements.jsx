@@ -3,7 +3,7 @@ import Header from '../components/landing/Header';
 import TopBar from '../components/landing/TopBar';
 import Footer from '../components/landing/Footer';
 import EnquiryModal from '../components/landing/EnquiryModal';
-import { Mail, Briefcase, Zap, Globe, Award, CheckCircle, TrendingUp } from 'lucide-react';
+import { Zap, Globe, Award, CheckCircle, TrendingUp } from 'lucide-react';
 
 const Placements = () => {
     const [isScrolled, setIsScrolled] = useState(false);
