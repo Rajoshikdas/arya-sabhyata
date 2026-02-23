@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import api from '../utils/axios';
 import { useAuth } from './auth/AuthContext';
 import * as XLSX from 'xlsx';
@@ -22,7 +22,7 @@ const AdminPortal = () => {
   // Derived state from URL path
   const activePage = location.pathname.split('/').pop() || 'overview';
   
-  const [institutionalTab, setInstitutionalTab] = useState('colleges_list');
+
   const [loading, setLoading] = useState(true);
   const [webContent, setWebContent] = useState({});
   const [savingWeb, setSavingWeb] = useState(false);

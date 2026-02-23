@@ -13,9 +13,9 @@ const GallerySlider = ({ images = [] }) => {
 
     const displayImages = images.length > 0 ? images : defaultImages;
 
-    const nextSlide = () => {
+    const nextSlide = React.useCallback(() => {
         setCurrentIndex((prev) => (prev + 1) % displayImages.length);
-    };
+    }, [displayImages.length]);
 
     const prevSlide = () => {
         setCurrentIndex((prev) => (prev - 1 + displayImages.length) % displayImages.length);
@@ -25,7 +25,7 @@ const GallerySlider = ({ images = [] }) => {
     useEffect(() => {
         const interval = setInterval(nextSlide, 5000);
         return () => clearInterval(interval);
-    }, [displayImages.length]);
+    }, [nextSlide]);
 
     return (
         <section id="gallery" className="py-24 bg-slate-900 overflow-hidden">
