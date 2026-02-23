@@ -1,0 +1,902 @@
+import React, { useState } from 'react';
+import { Image as ImageIcon, Video, Play, ExternalLink, Upload, Check, Loader2, LayoutDashboard, Settings, XCircle, Plus, TrendingUp, Microscope, Rocket } from 'lucide-react';
+import api from '../../utils/axios';
+
+const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingWeb, mode = 'home-cms' }) => {
+    const [uploading, setUploading] = useState(false);
+
+    // Parse gallery images
+    const galleryImages = (() => {
+        try {
+            return webContent.gallery_images ? JSON.parse(webContent.gallery_images) : [];
+        } catch(e) {
+            return [];
+        }
+    })();
+
+    // Parse leadership members
+    const leadershipMembers = (() => {
+        try {
+            return webContent.about_leadership_members ? JSON.parse(webContent.about_leadership_members) : [];
+        } catch(e) {
+            return [];
+        }
+    })();
+
+    const handleFileUpload = async (e, targetField, isArray = false) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        setUploading(true);
+        try {
+            const res = await api.post('/upload', formData, {
+                headers: { 'Content-Type': 'multipart/form-data' }
+            });
+            
+            if (isArray) {
+                if (targetField === 'about_leadership_members') {
+                    // This case is handled via specific functions for members
+                    return res.data.url;
+                }
+                const updatedArray = [...galleryImages, res.data.url];
+                setWebContent(prev => ({ ...prev, [targetField]: JSON.stringify(updatedArray) }));
+            } else {
+                const field = targetField || (webContent.hero_bg_type === 'video' ? 'hero_video' : 'hero_image');
+                setWebContent(prev => ({ ...prev, [field]: res.data.url }));
+            }
+            alert("File uploaded successfully!");
+        } catch (err) {
+            console.error("Upload failed", err);
+            alert("Upload failed. Please try again.");
+        } finally {
+            setUploading(false);
+        }
+    };
+
+    const removeGalleryImage = (index) => {
+        const updated = galleryImages.filter((_, i) => i !== index);
+        setWebContent(prev => ({ ...prev, gallery_images: JSON.stringify(updated) }));
+    };
+
+    const handleMemberAction = (action, index, field, value) => {
+        let updated = [...leadershipMembers];
+        if (action === 'add') {
+            updated.push({ name: '', role: '', image: '' });
+        } else if (action === 'update') {
+            updated[index][field] = value;
+        } else if (action === 'remove') {
+            updated.splice(index, 1);
+        }
+        setWebContent(prev => ({ ...prev, about_leadership_members: JSON.stringify(updated) }));
+    };
+
+    const handleMemberImageUpload = async (e, index) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        
+        const formData = new FormData();
+        formData.append('file', file);
+        
+        setUploading(true);
+        try {
+            const res = await api.post('/upload', formData, {
+                headers: { 'Content-Type': 'multipart/form-data' }
+            });
+            handleMemberAction('update', index, 'image', res.data.url);
+        } catch (err) {
+            alert("Upload failed");
+        } finally {
+            setUploading(false);
+        }
+    };
+  return (
+    <div className="bg-white rounded-sm shadow-sm border border-slate-200 p-10">
+      <form onSubmit={handleUpdateWebContent} className="space-y-12">
+        
+        {/* CONTEXTUAL INTRO BANNERS */}
+        {mode === 'home-cms' && (
+            <div className="bg-[#003366] text-white p-8 rounded-sm mb-12 relative overflow-hidden">
+                <div className="relative z-10">
+                    <h4 className="text-2xl font-black uppercase tracking-tighter mb-2">Home Page CMS</h4>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-slate-300 max-w-xl">
+                        Manage the primary landing experience, including the animated hero banner, news ticker, and global contact details.
+                    </p>
+                </div>
+                <div className="absolute right-[-20px] bottom-[-20px] opacity-10">
+                    <LayoutDashboard size={150} />
+                </div>
+            </div>
+        )}
+
+        {mode === 'about-cms' && (
+            <div className="bg-amber-600 text-white p-8 rounded-sm mb-12 relative overflow-hidden">
+                <div className="relative z-10">
+                    <h4 className="text-2xl font-black uppercase tracking-tighter mb-2">About Page Editor</h4>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-white/80 max-w-xl">
+                        Edit the comprehensive "About Us" page. You can customize the page hero, historical heritage, and mission/vision statements.
+                    </p>
+                </div>
+                <div className="absolute right-[-20px] bottom-[-20px] opacity-10">
+                    <Settings size={150} />
+                </div>
+            </div>
+        )}
+
+        {mode === 'gallery-cms' && (
+            <div className="bg-indigo-900 text-white p-8 rounded-sm mb-12 relative overflow-hidden">
+                <div className="relative z-10">
+                    <h4 className="text-2xl font-black uppercase tracking-tighter mb-2">Gallery & Slider Hub</h4>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-white/70 max-w-xl">
+                        Manage the "Moments of Excellence" slider. Upload high-quality campus photos to showcase life at Arya Sabhyata.
+                    </p>
+                </div>
+                <div className="absolute right-[-20px] bottom-[-20px] opacity-10">
+                    <ImageIcon size={150} />
+                </div>
+            </div>
+        )}
+
+        {mode === 'placement-page' && (
+            <div className="bg-[#cc0000] text-white p-8 rounded-sm mb-12 relative overflow-hidden">
+                <div className="relative z-10">
+                    <h4 className="text-2xl font-black uppercase tracking-tighter mb-2 italic underline underline-offset-8">Placement Page Editor</h4>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-white/80 max-w-xl">
+                        Customize the building careers page. Update highest packages, recruiter stats, and industry descriptions.
+                    </p>
+                </div>
+                <div className="absolute right-[-20px] bottom-[-20px] opacity-10">
+                    <TrendingUp size={150} />
+                </div>
+            </div>
+        )}
+
+        {mode === 'research-page' && (
+            <div className="bg-slate-900 text-white p-8 rounded-sm mb-12 relative overflow-hidden">
+                <div className="relative z-10">
+                    <h4 className="text-2xl font-black uppercase tracking-tighter mb-2 italic underline underline-offset-8">Research & Dev Editor</h4>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 max-w-xl">
+                        Manage the innovation hub content. Update research paper counts, patents, and core focus areas.
+                    </p>
+                </div>
+                <div className="absolute right-[-20px] bottom-[-20px] opacity-10">
+                    <Microscope size={150} />
+                </div>
+            </div>
+        )}
+
+        {mode === 'innovation-page' && (
+            <div className="bg-amber-600 text-white p-8 rounded-sm mb-12 relative overflow-hidden">
+                <div className="relative z-10">
+                    <h4 className="text-2xl font-black uppercase tracking-tighter mb-2 italic underline underline-offset-8">Innovation Hub Editor</h4>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-white/80 max-w-xl">
+                        Manage the entrepreneurship ecosystem. Update startup counts, industry partners, and tech verticals.
+                    </p>
+                </div>
+                <div className="absolute right-[-20px] bottom-[-20px] opacity-10">
+                    <Rocket size={150} />
+                </div>
+            </div>
+        )}
+
+        {/* HOME CMS MODE */}
+        {mode === 'home-cms' && (
+            <>
+                {/* 1. NEWS & TICKER */}
+                <section>
+                    <h4 className="text-sm font-black uppercase text-[#003366] mb-6 flex items-center">
+                        <span className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center mr-3 text-xs">01</span>
+                        News & Announcements
+                    </h4>
+                    <div className="bg-slate-50 p-6 rounded-sm border border-slate-100">
+                        <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">News Ticker Headline</label>
+                        <input 
+                            type="text" 
+                            className="w-full border-b-2 border-slate-100 py-3 outline-none focus:border-[#cc0000] font-bold text-sm bg-white px-4"
+                            value={webContent.ticker_news || ''}
+                            placeholder="ADMISSIONS OPEN FOR 2026-27 | NEW INDUSTRY COLLABORATIONS..."
+                            onChange={e => setWebContent({...webContent, ticker_news: e.target.value})}
+                        />
+                    </div>
+                </section>
+
+                {/* 2. HERO / BANNER CUSTOMIZATION */}
+                <section>
+                    <h4 className="text-sm font-black uppercase text-[#003366] mb-6 flex items-center">
+                        <span className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center mr-3 text-xs">02</span>
+                        Hero Banner Customization
+                    </h4>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-10 bg-slate-50 p-8 rounded-sm border border-slate-100">
+                        <div className="space-y-6">
+                            <div>
+                                <label className="block text-[10px] font-black uppercase text-slate-500 mb-3">Background Style</label>
+                                <div className="flex space-x-4">
+                                    <button 
+                                        type="button"
+                                        onClick={() => setWebContent({...webContent, hero_bg_type: 'image'})}
+                                        className={`flex-1 py-4 px-4 flex items-center justify-center space-x-2 border-2 transition-all ${webContent.hero_bg_type !== 'video' ? 'bg-[#003366] text-white border-[#003366]' : 'bg-white text-slate-400 border-slate-200 hover:border-slate-300'}`}
+                                    >
+                                        <ImageIcon size={18} />
+                                        <span className="text-xs font-black uppercase">Static Image</span>
+                                    </button>
+                                    <button 
+                                        type="button"
+                                        onClick={() => setWebContent({...webContent, hero_bg_type: 'video'})}
+                                        className={`flex-1 py-4 px-4 flex items-center justify-center space-x-2 border-2 transition-all ${webContent.hero_bg_type === 'video' ? 'bg-[#003366] text-white border-[#003366]' : 'bg-white text-slate-400 border-slate-200 hover:border-slate-300'}`}
+                                    >
+                                        <Video size={18} />
+                                        <span className="text-xs font-black uppercase">Background Video</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div>
+                                <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">
+                                    {webContent.hero_bg_type === 'video' ? 'Hero Background Video' : 'Hero Banner Image'}
+                                </label>
+                                
+                                {/* Media Preview */}
+                                <div className="mb-4 aspect-video bg-slate-100 rounded-sm overflow-hidden flex items-center justify-center border border-slate-200">
+                                    {webContent.hero_bg_type === 'video' ? (
+                                        webContent.hero_video ? (
+                                            <video 
+                                                src={webContent.hero_video.startsWith('http') ? webContent.hero_video : `http://localhost:5000${webContent.hero_video}`} 
+                                                className="w-full h-full object-cover" 
+                                                controls 
+                                            />
+                                        ) : (
+                                            <div className="flex flex-col items-center text-slate-400">
+                                                <Video size={32} className="mb-2" />
+                                                <span className="text-[10px] uppercase font-bold">No Video Selected</span>
+                                            </div>
+                                        )
+                                    ) : (
+                                        webContent.hero_image ? (
+                                            <img 
+                                                src={webContent.hero_image.startsWith('http') ? webContent.hero_image : `http://localhost:5000${webContent.hero_image}`} 
+                                                className="w-full h-full object-cover" 
+                                                alt="Hero Preview" 
+                                            />
+                                        ) : (
+                                            <div className="flex flex-col items-center text-slate-400">
+                                                <ImageIcon size={32} className="mb-2" />
+                                                <span className="text-[10px] uppercase font-bold">No Image Selected</span>
+                                            </div>
+                                        )
+                                    )}
+                                </div>
+
+                                <div className="flex items-center space-x-4">
+                                    <div className="flex-1 relative">
+                                        <input 
+                                            type="text" 
+                                            className="w-full border-b-2 border-slate-100 py-3 outline-none focus:border-[#cc0000] font-bold text-sm bg-white px-4 pr-10"
+                                            value={webContent.hero_bg_type === 'video' ? (webContent.hero_video || '') : (webContent.hero_image || '')}
+                                            placeholder={webContent.hero_bg_type === 'video' ? "No video uploaded" : "No image uploaded"}
+                                            readOnly
+                                        />
+                                        {(webContent.hero_video || webContent.hero_image) && (
+                                            <Check className="absolute right-3 top-3 text-green-500 w-4 h-4" />
+                                        )}
+                                    </div>
+                                    <label className={`cursor-pointer flex items-center justify-center px-4 py-3 rounded-sm transition-all shadow-md ${uploading ? 'bg-slate-100 text-slate-400' : 'bg-slate-900 text-white hover:bg-[#cc0000]'}`}>
+                                        {uploading ? (
+                                            <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                                        ) : (
+                                            <Upload className="w-4 h-4 mr-2" />
+                                        )}
+                                        <span className="text-[10px] font-black uppercase tracking-widest">
+                                            {uploading ? 'Processing' : 'Upload File'}
+                                        </span>
+                                        <input 
+                                            type="file" 
+                                            className="hidden" 
+                                            accept={webContent.hero_bg_type === 'video' ? "video/*" : "image/*"}
+                                            onChange={(e) => handleFileUpload(e, webContent.hero_bg_type === 'video' ? 'hero_video' : 'hero_image')}
+                                            disabled={uploading}
+                                        />
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Badge Text</label>
+                                    <input 
+                                        type="text" 
+                                        className="w-full border-b-2 border-slate-100 py-3 outline-none focus:border-[#cc0000] font-bold text-sm bg-white px-4"
+                                        value={webContent.hero_badge || ''}
+                                        placeholder="ESTD 1998"
+                                        onChange={e => setWebContent({...webContent, hero_badge: e.target.value})}
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Stats Years</label>
+                                    <input 
+                                        type="text" 
+                                        className="w-full border-b-2 border-slate-100 py-3 outline-none focus:border-[#cc0000] font-bold text-sm bg-white px-4"
+                                        value={webContent.stats_years || ''}
+                                        placeholder="25"
+                                        onChange={e => setWebContent({...webContent, stats_years: e.target.value})}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="space-y-6">
+                            <div>
+                                <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Main Headline / Title</label>
+                                <input 
+                                    type="text" 
+                                    className="w-full border-b-2 border-slate-100 py-3 outline-none focus:border-[#cc0000] font-bold text-sm bg-white px-4"
+                                    value={webContent.hero_title || ''}
+                                    placeholder="Building Pillars of Life."
+                                    onChange={e => setWebContent({...webContent, hero_title: e.target.value})}
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Hero Description</label>
+                                <textarea 
+                                    rows="3"
+                                    className="w-full border-b-2 border-slate-100 py-3 outline-none focus:border-[#cc0000] font-bold text-sm bg-white px-4 resize-none"
+                                    value={webContent.hero_description || ''}
+                                    placeholder="Arya Sabhyata Group of Institutions..."
+                                    onChange={e => setWebContent({...webContent, hero_description: e.target.value})}
+                                />
+                            </div>
+                            
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="p-4 bg-white border border-slate-100 rounded-sm">
+                                    <label className="text-[8px] font-black uppercase text-slate-400 mb-3 flex items-center">
+                                        <ExternalLink size={10} className="mr-1" /> Primary Button
+                                    </label>
+                                    <input 
+                                        type="text" 
+                                        className="w-full border-b border-slate-100 mb-2 outline-none text-[11px] font-bold"
+                                        placeholder="EXPLORE"
+                                        value={webContent.hero_btn1_text || ''}
+                                        onChange={e => setWebContent({...webContent, hero_btn1_text: e.target.value})}
+                                    />
+                                </div>
+                                <div className="p-4 bg-white border border-slate-100 rounded-sm">
+                                    <label className="text-[8px] font-black uppercase text-slate-400 mb-3 flex items-center">
+                                        <Play size={10} className="mr-1" /> Video Button
+                                    </label>
+                                    <input 
+                                        type="text" 
+                                        className="w-full border-b border-slate-100 mb-2 outline-none text-[11px] font-bold"
+                                        placeholder="WATCH"
+                                        value={webContent.hero_btn2_text || ''}
+                                        onChange={e => setWebContent({...webContent, hero_btn2_text: e.target.value})}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {/* 3. HOME ABOUT ENHANCED */}
+                <section>
+                    <h4 className="text-sm font-black uppercase text-[#003366] mb-6 flex items-center">
+                        <span className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center mr-3 text-xs">03</span>
+                        Home About Section Image & Stats
+                    </h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-10 bg-slate-50 p-8 rounded-sm border border-slate-100">
+                        <div className="space-y-6">
+                            <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">About Section Image</label>
+                            <div className="flex items-center space-x-4 mb-4">
+                                <input type="text" className="flex-1 border-b-2 border-slate-100 bg-white py-3 px-4 outline-none focus:border-[#cc0000] font-bold text-sm" value={webContent.about_image || ''} readOnly placeholder="No image uploaded" />
+                                <label className={`cursor-pointer px-4 py-3 bg-slate-900 text-white rounded-sm text-[10px] font-black uppercase hover:bg-[#cc0000] transition-all flex items-center ${uploading ? 'opacity-50' : ''}`}>
+                                    {uploading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Upload className="w-4 h-4 mr-2" />}
+                                    Upload
+                                    <input type="file" className="hidden" accept="image/*" onChange={(e) => handleFileUpload(e, 'about_image')} disabled={uploading} />
+                                </label>
+                            </div>
+                            <textarea rows="3" className="w-full border-b-2 border-slate-100 bg-white py-3 px-4 outline-none focus:border-[#cc0000] font-bold text-sm resize-none" value={webContent.about_description || ''} placeholder="Founded with a vision..." onChange={e => setWebContent({...webContent, about_description: e.target.value})} />
+                        </div>
+                        <div className="space-y-6">
+                           <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Placement %</label>
+                                    <input type="text" className="w-full border-b border-slate-200 bg-white py-2 px-3 outline-none focus:border-[#cc0000] font-bold text-sm" value={webContent.about_placement || ''} placeholder="95%" onChange={e => setWebContent({...webContent, about_placement: e.target.value})} />
+                                </div>
+                                <div>
+                                    <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Industry Ties</label>
+                                    <input type="text" className="w-full border-b border-slate-200 bg-white py-2 px-3 outline-none focus:border-[#cc0000] font-bold text-sm" value={webContent.about_industry || ''} placeholder="500+" onChange={e => setWebContent({...webContent, about_industry: e.target.value})} />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {/* 4. GLOBAL CONTACT */}
+                <section>
+                    <h4 className="text-sm font-black uppercase text-[#003366] mb-6 flex items-center">
+                        <span className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center mr-3 text-xs">04</span>
+                        Global Contact & Admissions
+                    </h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 bg-slate-50 p-6 rounded-sm border border-slate-100">
+                        <div>
+                          <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Contact Email</label>
+                          <input type="email" className="w-full border-b border-slate-200 bg-white py-2 px-3 outline-none focus:border-[#cc0000] font-bold text-sm" value={webContent.contact_email || ''} onChange={e => setWebContent({...webContent, contact_email: e.target.value})} />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Contact Phone</label>
+                          <input type="text" className="w-full border-b border-slate-200 bg-white py-2 px-3 outline-none focus:border-[#cc0000] font-bold text-sm" value={webContent.contact_phone || ''} onChange={e => setWebContent({...webContent, contact_phone: e.target.value})} />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Apply URL</label>
+                          <input type="text" className="w-full border-b border-slate-200 bg-white py-2 px-3 outline-none focus:border-[#cc0000] font-bold text-sm" value={webContent.apply_url || ''} onChange={e => setWebContent({...webContent, apply_url: e.target.value})} />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Campus Address</label>
+                          <input type="text" className="w-full border-b border-slate-200 bg-white py-2 px-3 outline-none focus:border-[#cc0000] font-bold text-sm" value={webContent.contact_address || ''} onChange={e => setWebContent({...webContent, contact_address: e.target.value})} />
+                        </div>
+                    </div>
+                </section>
+            </>
+        )}
+
+        {/* ABOUT CMS MODE */}
+        {mode === 'about-cms' && (
+            <section>
+                <h4 className="text-sm font-black uppercase text-[#003366] mb-6 flex items-center">
+                    <span className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center mr-3 text-xs">01</span>
+                    About Page Comprehensive Setup
+                </h4>
+                <div className="bg-slate-50 p-8 rounded-sm border border-slate-100 space-y-10">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">About Page Hero Title</label>
+                            <input type="text" className="w-full border-b-2 border-slate-100 bg-white py-3 px-4 outline-none focus:border-[#cc0000] font-bold text-sm" value={webContent.about_hero_title || ''} onChange={e => setWebContent({...webContent, about_hero_title: e.target.value})} />
+                        </div>
+                        <div>
+                            <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">About Page Hero Image</label>
+                            <div className="flex items-center space-x-4">
+                                <input type="text" className="flex-1 border-b-2 border-slate-100 bg-white py-3 px-4 outline-none focus:border-[#cc0000] font-bold text-sm" value={webContent.about_hero_image || ''} readOnly />
+                                <label className={`cursor-pointer px-4 py-3 bg-slate-900 text-white rounded-sm text-[10px] font-black uppercase hover:bg-[#cc0000] transition-all flex items-center ${uploading ? 'opacity-50' : ''}`}>
+                                    {uploading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Upload className="w-4 h-4 mr-2" />}
+                                    Upload
+                                    <input type="file" className="hidden" accept="image/*" onChange={(e) => handleFileUpload(e, 'about_hero_image')} disabled={uploading} />
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t border-slate-200">
+                        <div className="space-y-4">
+                            <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Heritage Heading</label>
+                            <input type="text" className="w-full border-b-2 border-slate-100 bg-white py-3 px-4 outline-none focus:border-[#cc0000] font-bold text-sm" value={webContent.about_heritage_heading || ''} onChange={e => setWebContent({...webContent, about_heritage_heading: e.target.value})} />
+                            <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Heritage Description</label>
+                            <textarea rows="4" className="w-full border-b-2 border-slate-100 bg-white py-3 px-4 outline-none focus:border-[#cc0000] font-bold text-sm resize-none" value={webContent.about_heritage_description || ''} onChange={e => setWebContent({...webContent, about_heritage_description: e.target.value})} />
+                        </div>
+                        <div>
+                            <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Heritage Image</label>
+                            <div className="flex items-center space-x-4 mb-4">
+                                <input type="text" className="flex-1 border-b-2 border-slate-100 bg-white py-3 px-4 outline-none focus:border-[#cc0000] font-bold text-sm" value={webContent.about_heritage_image || ''} readOnly />
+                                <label className={`cursor-pointer px-4 py-3 bg-slate-900 text-white rounded-sm text-[10px] font-black uppercase hover:bg-[#cc0000] transition-all flex items-center ${uploading ? 'opacity-50' : ''}`}>
+                                    <Upload className="w-4 h-4 mr-2" /> Upload
+                                    <input type="file" className="hidden" accept="image/*" onChange={(e) => handleFileUpload(e, 'about_heritage_image')} disabled={uploading} />
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t border-slate-200">
+                        <div>
+                            <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Mission Statement</label>
+                            <textarea rows="4" className="w-full border-b-2 border-slate-100 bg-white py-3 px-4 outline-none focus:border-[#cc0000] font-bold text-sm resize-none" value={webContent.about_mission || ''} onChange={e => setWebContent({...webContent, about_mission: e.target.value})} />
+                        </div>
+                        <div>
+                            <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Vision Statement</label>
+                            <textarea rows="4" className="w-full border-b-2 border-slate-100 bg-white py-3 px-4 outline-none focus:border-[#cc0000] font-bold text-sm resize-none" value={webContent.about_vision || ''} onChange={e => setWebContent({...webContent, about_vision: e.target.value})} />
+                        </div>
+                    </div>
+
+                    {/* Leadership Setup */}
+                    <div className="pt-10 border-t-4 border-[#cc0000]">
+                        <h4 className="text-sm font-black uppercase text-[#003366] mb-8">Board of Governors / Leadership Team</h4>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            {leadershipMembers.map((member, idx) => (
+                                <div key={idx} className="bg-white p-6 border border-slate-200 rounded-sm relative shadow-sm">
+                                    <button 
+                                        type="button"
+                                        onClick={() => handleMemberAction('remove', idx)}
+                                        className="absolute top-2 right-2 text-red-500 hover:bg-red-50 p-1 rounded-sm"
+                                    >
+                                        <XCircle size={16} />
+                                    </button>
+                                    <div className="grid grid-cols-3 gap-6">
+                                        <div className="col-span-1">
+                                            <div className="aspect-[3/4] bg-slate-100 rounded-sm overflow-hidden mb-2 relative group">
+                                                {member.image ? (
+                                                    <img src={member.image.startsWith('/uploads') ? `http://localhost:5000${member.image}` : member.image} className="w-full h-full object-cover" alt="Member" />
+                                                ) : (
+                                                    <div className="w-full h-full flex flex-col items-center justify-center text-slate-400">
+                                                        <ImageIcon size={24} />
+                                                        <span className="text-[8px] font-black uppercase mt-1">No Image</span>
+                                                    </div>
+                                                )}
+                                                <label className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                                                    <Upload size={16} className="text-white" />
+                                                    <input type="file" className="hidden" accept="image/*" onChange={(e) => handleMemberImageUpload(e, idx)} disabled={uploading} />
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div className="col-span-2 space-y-4">
+                                            <div>
+                                                <label className="block text-[8px] font-black uppercase text-slate-400 mb-1">Full Name</label>
+                                                <input type="text" className="w-full border-b border-slate-200 outline-none text-xs font-bold py-1 focus:border-[#cc0000]" value={member.name || ''} onChange={e => handleMemberAction('update', idx, 'name', e.target.value)} />
+                                            </div>
+                                            <div>
+                                                <label className="block text-[8px] font-black uppercase text-slate-400 mb-1">Designation / Role</label>
+                                                <input type="text" className="w-full border-b border-slate-200 outline-none text-xs font-bold py-1 focus:border-[#cc0000]" value={member.role || ''} onChange={e => handleMemberAction('update', idx, 'role', e.target.value)} />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                            <button 
+                                type="button"
+                                onClick={() => handleMemberAction('add')}
+                                className="border-2 border-dashed border-slate-200 rounded-sm flex flex-col items-center justify-center p-8 hover:border-[#cc0000] hover:bg-slate-50 transition-all text-slate-400 hover:text-[#cc0000]"
+                            >
+                                <Plus size={24} className="mb-2" />
+                                <span className="text-[10px] font-black uppercase tracking-widest">Add Board Member</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        )}
+
+        {/* PLACEMENT PAGE MODE */}
+        {mode === 'placement-page' && (
+            <section className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
+                <div className="bg-slate-50 p-8 border border-slate-200">
+                    <h4 className="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-8">Section 1: Hero & Statistics</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                        <div>
+                            <label className="block text-[10px] font-black uppercase text-slate-500 mb-4 tracking-tighter">Hero Background Image</label>
+                            <div className="aspect-video bg-slate-200 rounded-sm relative group overflow-hidden border border-slate-300">
+                                {webContent.placements_hero_image ? (
+                                    <img src={webContent.placements_hero_image.startsWith('/uploads') ? `http://localhost:5000${webContent.placements_hero_image}` : webContent.placements_hero_image} className="w-full h-full object-cover" alt="Placement Hero" />
+                                ) : (
+                                    <div className="w-full h-full flex items-center justify-center text-slate-400 uppercase font-bold text-xs">No Image Selected</div>
+                                )}
+                                <label className="absolute inset-0 bg-[#003366]/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all cursor-pointer">
+                                    <Upload className="text-white mr-2" size={20} />
+                                    <span className="text-white font-black uppercase text-[10px]">Change Background</span>
+                                    <input type="file" className="hidden" onChange={(e) => handleFileUpload(e, 'placements_hero_image')} disabled={uploading} />
+                                </label>
+                            </div>
+                        </div>
+                        <div className="space-y-6">
+                            <div className="grid grid-cols-2 gap-6">
+                                <div>
+                                    <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Highest Package</label>
+                                    <input type="text" className="w-full border-b-2 border-slate-200 bg-transparent py-2 outline-none focus:border-[#cc0000] font-bold text-lg" value={webContent.placements_highest || ''} onChange={e => setWebContent({...webContent, placements_highest: e.target.value})} placeholder="e.g. 1.2 Cr" />
+                                </div>
+                                <div>
+                                    <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Avg Package</label>
+                                    <input type="text" className="w-full border-b-2 border-slate-200 bg-transparent py-2 outline-none focus:border-[#cc0000] font-bold text-lg" value={webContent.placements_avg || ''} onChange={e => setWebContent({...webContent, placements_avg: e.target.value})} placeholder="e.g. 8.5 LPA" />
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-2 gap-6">
+                                <div>
+                                    <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Offers Made</label>
+                                    <input type="text" className="w-full border-b-2 border-slate-200 bg-transparent py-2 outline-none focus:border-[#cc0000] font-bold text-lg" value={webContent.placements_offers || ''} onChange={e => setWebContent({...webContent, placements_offers: e.target.value})} placeholder="e.g. 2500+" />
+                                </div>
+                                <div>
+                                    <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Recruiters Count</label>
+                                    <input type="text" className="w-full border-b-2 border-slate-200 bg-transparent py-2 outline-none focus:border-[#cc0000] font-bold text-lg" value={webContent.placements_recruiters_count || ''} onChange={e => setWebContent({...webContent, placements_recruiters_count: e.target.value})} placeholder="e.g. 500+" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="bg-white p-8 border border-slate-100">
+                        <label className="block text-[10px] font-black uppercase text-slate-500 mb-4 tracking-tighter italic">About Placement Cell</label>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
+                            <div>
+                                <label className="block text-[8px] font-black uppercase text-slate-400 mb-2">Recruitment Title</label>
+                                <input type="text" className="w-full border-b border-slate-200 py-3 outline-none focus:border-[#cc0000] font-black text-2xl uppercase tracking-tighter" value={webContent.placements_title || ''} onChange={e => setWebContent({...webContent, placements_title: e.target.value})} />
+                                <label className="block text-[8px] font-black uppercase text-slate-400 mt-6 mb-2">Main Description</label>
+                                <textarea rows="6" className="w-full border border-slate-200 p-4 outline-none focus:border-[#cc0000] font-bold text-sm leading-relaxed" value={webContent.placements_desc || ''} onChange={e => setWebContent({...webContent, placements_desc: e.target.value})} />
+                            </div>
+                            <div>
+                                <label className="block text-[10px] font-black uppercase text-slate-500 mb-4 tracking-tighter italic">Side Showcase Image</label>
+                                <div className="aspect-[4/5] bg-slate-100 rounded-sm overflow-hidden border border-slate-200 relative group">
+                                    {webContent.placements_side_image ? (
+                                        <img src={webContent.placements_side_image.startsWith('/uploads') ? `http://localhost:5000${webContent.placements_side_image}` : webContent.placements_side_image} className="w-full h-full object-cover" alt="Side" />
+                                    ) : (
+                                        <div className="w-full h-full flex flex-col items-center justify-center opacity-20">
+                                            <ImageIcon size={64} />
+                                        </div>
+                                    )}
+                                    <label className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-opacity cursor-pointer text-white">
+                                        <Upload size={32} />
+                                        <span className="text-[10px] font-black uppercase mt-2">Replace Showcase Image</span>
+                                        <input type="file" className="hidden" onChange={(e) => handleFileUpload(e, 'placements_side_image')} disabled={uploading} />
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                </div>
+            </section>
+        )}
+
+        {/* RESEARCH PAGE MODE */}
+        {mode === 'research-page' && (
+            <section className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
+                <div className="bg-slate-900 text-white p-8 rounded-sm">
+                    <h4 className="text-[10px] font-black uppercase text-white/40 tracking-widest mb-8 italic italic-offset-8 underline">Section 1: Hero & Real-time Impact</h4>
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                        <div>
+                            <label className="block text-[10px] font-black uppercase text-white/50 mb-3">Hero Poster</label>
+                            <div className="aspect-video bg-white/5 border border-white/10 rounded-sm overflow-hidden relative group">
+                                {webContent.research_hero_image ? (
+                                    <img src={webContent.research_hero_image.startsWith('/uploads') ? `http://localhost:5000${webContent.research_hero_image}` : webContent.research_hero_image} className="w-full h-full object-cover" alt="Research Hero" />
+                                ) : (
+                                    <div className="w-full h-full flex items-center justify-center text-white/20 font-black uppercase">No Image</div>
+                                )}
+                                <label className="absolute inset-0 bg-slate-900/80 p-4 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer text-white">
+                                    <Upload size={32} className="mb-2" />
+                                    <span className="text-[10px] font-black uppercase">Upload New Hub Background</span>
+                                    <input type="file" className="hidden" onChange={(e) => handleFileUpload(e, 'research_hero_image')} disabled={uploading} />
+                                </label>
+                            </div>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div className="space-y-6">
+                                <div>
+                                    <label className="block text-[8px] font-black uppercase text-amber-400 mb-1">Publications</label>
+                                    <input type="text" className="w-full bg-white/5 border-b border-white/20 py-2 outline-none focus:border-amber-400 font-bold text-xl px-2" value={webContent.research_papers || ''} onChange={e => setWebContent({...webContent, research_papers: e.target.value})} placeholder="e.g. 1500+" />
+                                </div>
+                                <div>
+                                    <label className="block text-[8px] font-black uppercase text-amber-400 mb-1">Patents Filed</label>
+                                    <input type="text" className="w-full bg-white/5 border-b border-white/20 py-2 outline-none focus:border-amber-400 font-bold text-xl px-2" value={webContent.research_patents || ''} onChange={e => setWebContent({...webContent, research_patents: e.target.value})} placeholder="e.g. 45+" />
+                                </div>
+                            </div>
+                            <div className="space-y-6">
+                                <div>
+                                    <label className="block text-[8px] font-black uppercase text-[#cc0000] mb-1">Funding Grants</label>
+                                    <input type="text" className="w-full bg-white/5 border-b border-white/20 py-2 outline-none focus:border-[#cc0000] font-bold text-xl px-2" value={webContent.research_grants || ''} onChange={e => setWebContent({...webContent, research_grants: e.target.value})} placeholder="e.g. 12 Cr+" />
+                                </div>
+                                <div>
+                                    <label className="block text-[8px] font-black uppercase text-[#cc0000] mb-1">Active Centers</label>
+                                    <input type="text" className="w-full bg-white/5 border-b border-white/20 py-2 outline-none focus:border-[#cc0000] font-bold text-xl px-2" value={webContent.research_centers_count || ''} onChange={e => setWebContent({...webContent, research_centers_count: e.target.value})} placeholder="e.g. 12" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="p-8 border border-slate-200 bg-white">
+                        <div className="flex flex-col lg:flex-row gap-12">
+                            <div className="lg:w-2/3 space-y-8">
+                                <div>
+                                    <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Introduction Heading</label>
+                                    <input type="text" className="w-full border-b-2 border-slate-100 py-3 outline-none focus:border-slate-900 font-black text-3xl uppercase tracking-tighter" value={webContent.research_intro_title || ''} onChange={e => setWebContent({...webContent, research_intro_title: e.target.value})} />
+                                </div>
+                                <div>
+                                    <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Research Culture Description</label>
+                                    <textarea rows="8" className="w-full border-2 border-slate-50 p-6 outline-none focus:border-[#003366] font-medium text-slate-600 leading-relaxed text-lg" value={webContent.research_intro_desc || ''} onChange={e => setWebContent({...webContent, research_intro_desc: e.target.value})} />
+                                </div>
+                            </div>
+                            <div className="lg:w-1/3">
+                                <label className="block text-[10px] font-black uppercase text-slate-500 mb-4 tracking-tighter italic">Showcase Image</label>
+                                <div className="aspect-square bg-slate-100 border-2 border-dashed border-slate-200 flex flex-col items-center justify-center relative group overflow-hidden">
+                                    {webContent.research_intro_image ? (
+                                        <img src={webContent.research_intro_image.startsWith('/uploads') ? `http://localhost:5000${webContent.research_intro_image}` : webContent.research_intro_image} className="w-full h-full object-cover" alt="Research Showcase" />
+                                    ) : (
+                                        <div className="text-slate-300 flex flex-col items-center">
+                                            <Microscope size={48} />
+                                            <span className="text-[10px] font-black mt-2">No Image</span>
+                                        </div>
+                                    )}
+                                    <label className="absolute inset-0 bg-[#003366]/40 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-opacity cursor-pointer text-white">
+                                        <Upload size={24} />
+                                        <input type="file" className="hidden" onChange={(e) => handleFileUpload(e, 'research_intro_image')} disabled={uploading} />
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                </div>
+            </section>
+        )}
+
+        {/* INNOVATION PAGE MODE */}
+        {mode === 'innovation-page' && (
+            <section className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
+                <div className="bg-amber-50 p-8 border border-amber-200">
+                    <h4 className="text-[10px] font-black uppercase text-amber-600 tracking-widest mb-8">Section 1: Hero & Ecosystem Impact</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                        <div>
+                            <label className="block text-[10px] font-black uppercase text-slate-500 mb-4 tracking-tighter">Hero Background Image</label>
+                            <div className="aspect-video bg-slate-200 rounded-sm relative group overflow-hidden border border-slate-300">
+                                {webContent.innovations_hero_image ? (
+                                    <img src={webContent.innovations_hero_image.startsWith('/uploads') ? `http://localhost:5000${webContent.innovations_hero_image}` : webContent.innovations_hero_image} className="w-full h-full object-cover" alt="Innovation Hero" />
+                                ) : (
+                                    <div className="w-full h-full flex items-center justify-center text-slate-400 uppercase font-bold text-xs">No Image Selected</div>
+                                )}
+                                <label className="absolute inset-0 bg-[#003366]/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all cursor-pointer">
+                                    <Upload className="text-white mr-2" size={20} />
+                                    <span className="text-white font-black uppercase text-[10px]">Change Background</span>
+                                    <input type="file" className="hidden" onChange={(e) => handleFileUpload(e, 'innovations_hero_image')} disabled={uploading} />
+                                </label>
+                            </div>
+                        </div>
+                        <div className="space-y-6">
+                            <div className="grid grid-cols-2 gap-6">
+                                <div>
+                                    <label className="block text-[10px] font-black uppercase text-amber-600 mb-2">Startups Incubated</label>
+                                    <input type="text" className="w-full border-b-2 border-amber-200 bg-transparent py-2 outline-none focus:border-[#cc0000] font-bold text-lg" value={webContent.innovations_startups || ''} onChange={e => setWebContent({...webContent, innovations_startups: e.target.value})} placeholder="e.g. 25+" />
+                                </div>
+                                <div>
+                                    <label className="block text-[10px] font-black uppercase text-amber-600 mb-2">Tech Prototypes</label>
+                                    <input type="text" className="w-full border-b-2 border-amber-200 bg-transparent py-2 outline-none focus:border-[#cc0000] font-bold text-lg" value={webContent.innovations_prototypes || ''} onChange={e => setWebContent({...webContent, innovations_prototypes: e.target.value})} placeholder="e.g. 120+" />
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-2 gap-6">
+                                <div>
+                                    <label className="block text-[10px] font-black uppercase text-[#003366] mb-2">Industry Partners</label>
+                                    <input type="text" className="w-full border-b-2 border-[#003366]/20 bg-transparent py-2 outline-none focus:border-[#003366] font-bold text-lg" value={webContent.innovations_partners || ''} onChange={e => setWebContent({...webContent, innovations_partners: e.target.value})} placeholder="e.g. 80+" />
+                                </div>
+                                <div>
+                                    <label className="block text-[10px] font-black uppercase text-[#003366] mb-2">Awards Won</label>
+                                    <input type="text" className="w-full border-b-2 border-[#003366]/20 bg-transparent py-2 outline-none focus:border-[#003366] font-bold text-lg" value={webContent.innovations_awards || ''} onChange={e => setWebContent({...webContent, innovations_awards: e.target.value})} placeholder="e.g. 15+" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="bg-white p-8 border border-slate-100">
+                        <label className="block text-[10px] font-black uppercase text-slate-500 mb-4 tracking-tighter italic">About Innovation Hub</label>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
+                            <div>
+                                <label className="block text-[8px] font-black uppercase text-slate-400 mb-2">Section Title</label>
+                                <input type="text" className="w-full border-b border-slate-200 py-3 outline-none focus:border-amber-600 font-black text-2xl uppercase tracking-tighter" value={webContent.innovations_intro_title || ''} onChange={e => setWebContent({...webContent, innovations_intro_title: e.target.value})} />
+                                <label className="block text-[8px] font-black uppercase text-slate-400 mt-6 mb-2">Main Description</label>
+                                <textarea rows="6" className="w-full border border-slate-200 p-4 outline-none focus:border-amber-600 font-bold text-sm leading-relaxed" value={webContent.innovations_intro_desc || ''} onChange={e => setWebContent({...webContent, innovations_intro_desc: e.target.value})} />
+                            </div>
+                            <div>
+                                <label className="block text-[10px] font-black uppercase text-slate-500 mb-4 tracking-tighter italic">Intro Showcase Image</label>
+                                <div className="aspect-video bg-slate-100 rounded-sm overflow-hidden border border-slate-200 relative group">
+                                    {webContent.innovations_intro_image ? (
+                                        <img src={webContent.innovations_intro_image.startsWith('/uploads') ? `http://localhost:5000${webContent.innovations_intro_image}` : webContent.innovations_intro_image} className="w-full h-full object-cover" alt="Intro" />
+                                    ) : (
+                                        <div className="w-full h-full flex flex-col items-center justify-center opacity-20">
+                                            <Rocket size={64} />
+                                        </div>
+                                    )}
+                                    <label className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-opacity cursor-pointer text-white">
+                                        <Upload size={32} />
+                                        <span className="text-[10px] font-black uppercase mt-2">Replace Intro Image</span>
+                                        <input type="file" className="hidden" onChange={(e) => handleFileUpload(e, 'innovations_intro_image')} disabled={uploading} />
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                </div>
+            </section>
+        )}
+
+        {/* STUDENT DESK CMS MODE */}
+        {mode === 'student-desk-cms' && (
+            <section className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
+                <div className="bg-[#003366] text-white p-10 rounded-sm shadow-2xl relative overflow-hidden">
+                    <div className="relative z-10">
+                        <h4 className="text-3xl font-black uppercase tracking-tighter mb-2 italic">Student Desk Portal</h4>
+                        <p className="text-[10px] font-bold uppercase tracking-[4px] text-white/60">Digital Learning Management Hub</p>
+                    </div>
+                </div>
+
+                <div className="bg-white p-8 border border-slate-200">
+                    <label className="block text-[10px] font-black uppercase text-slate-500 mb-6 italic">Portal Overview</label>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                        <div className="space-y-6">
+                            <div>
+                                <label className="block text-[8px] font-black uppercase text-slate-400 mb-2">Portal Hero Title</label>
+                                <input type="text" className="w-full border-b border-slate-200 py-3 outline-none focus:border-[#cc0000] font-black text-2xl uppercase tracking-tighter" value={webContent.student_desk_title || ''} onChange={e => setWebContent({...webContent, student_desk_title: e.target.value})} placeholder="STUDENT DESK" />
+                            </div>
+                            <div>
+                                <label className="block text-[8px] font-black uppercase text-slate-400 mb-2">Short Description</label>
+                                <textarea rows="3" className="w-full border border-slate-200 p-4 outline-none focus:border-[#cc0000] font-bold text-sm" value={webContent.student_desk_desc || ''} onChange={e => setWebContent({...webContent, student_desk_desc: e.target.value})} placeholder="Empowering Digital Learning Resources..." />
+                            </div>
+                        </div>
+                        <div>
+                            <label className="block text-[8px] font-black uppercase text-slate-400 mb-2">Notice Board Ticker News</label>
+                            <textarea rows="6" className="w-full border border-slate-200 p-4 outline-none focus:border-amber-600 font-bold text-sm text-amber-600" value={webContent.student_desk_ticker || ''} onChange={e => setWebContent({...webContent, student_desk_ticker: e.target.value})} placeholder="Enter top notices separated by | character..." />
+                            <p className="text-[8px] font-black uppercase text-slate-400 mt-2">Example: Admit Cards Released | Technical Fest Registrations | New Policy Update</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        )}
+
+        {/* CONTACT PAGE CMS MODE */}
+        {mode === 'contact-cms' && (
+            <section className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
+                <div className="bg-[#cc0000] text-white p-10 rounded-sm shadow-2xl">
+                    <h4 className="text-3xl font-black uppercase tracking-tighter mb-2 italic">Contact Page Manager</h4>
+                    <p className="text-[10px] font-bold uppercase tracking-[4px] text-white/70">Institutional Inquiry & Reach</p>
+                </div>
+
+                <div className="bg-white p-10 border border-slate-200">
+                    <h4 className="text-sm font-black uppercase text-slate-900 mb-10 border-b border-slate-100 pb-4">Core Contact Information</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                        <div className="space-y-8">
+                            <div>
+                                <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Official Email Address</label>
+                                <input type="email" className="w-full border-b-2 border-slate-100 py-3 outline-none focus:border-[#cc0000] font-bold text-lg" value={webContent.contact_email || ''} onChange={e => setWebContent({...webContent, contact_email: e.target.value})} placeholder="info@aryacollege.in" />
+                            </div>
+                            <div>
+                                <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Official Phone Number</label>
+                                <input type="text" className="w-full border-b-2 border-slate-100 py-3 outline-none focus:border-[#cc0000] font-bold text-lg" value={webContent.contact_phone || ''} onChange={e => setWebContent({...webContent, contact_phone: e.target.value})} placeholder="+91 91234 56789" />
+                            </div>
+                        </div>
+                        <div>
+                            <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Main Campus Address</label>
+                            <textarea rows="6" className="w-full border-2 border-slate-50 p-6 outline-none focus:border-[#cc0000] font-bold text-sm leading-relaxed" value={webContent.contact_address || ''} onChange={e => setWebContent({...webContent, contact_address: e.target.value})} placeholder="SP-40, RIICO Industrial Area, Kukas, Jaipur, Rajasthan" />
+                        </div>
+                    </div>
+                </div>
+            </section>
+        )}
+
+        {/* GALLERY CMS MODE */}
+        {mode === 'gallery-cms' && (
+            <section>
+                <h4 className="text-sm font-black uppercase text-[#003366] mb-6 flex items-center">
+                    <span className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center mr-3 text-xs">01</span>
+                    Campus Photo Gallery slider (Home Page)
+                </h4>
+                <div className="bg-slate-50 p-8 rounded-sm border border-slate-100 space-y-6">
+                    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                        {galleryImages.map((img, idx) => (
+                            <div key={idx} className="relative group aspect-video bg-white border border-slate-200 rounded-sm overflow-hidden">
+                                <img src={img.startsWith('http') ? img : `http://localhost:5000${img}`} className="w-full h-full object-cover" alt="Gallery item" />
+                                <button type="button" onClick={() => removeGalleryImage(idx)} className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white font-black text-[10px] uppercase">
+                                    Remove
+                                </button>
+                            </div>
+                        ))}
+                        <label className={`cursor-pointer aspect-video border-2 border-dashed border-slate-300 rounded-sm flex flex-col items-center justify-center transition-all hover:border-[#cc0000] hover:bg-slate-100 ${uploading ? 'opacity-50' : ''}`}>
+                            <Upload className="w-6 h-6 text-slate-400 mb-2" />
+                            <span className="text-[9px] font-black uppercase text-slate-500">Add Photo</span>
+                            <input type="file" className="hidden" accept="image/*" onChange={(e) => handleFileUpload(e, 'gallery_images', true)} disabled={uploading} />
+                        </label>
+                    </div>
+                    <p className="text-[10px] text-slate-400 italic">Photos appearing in the "Moments of Excellence" slider on the home page.</p>
+                </div>
+            </section>
+        )}
+
+        <div className="pt-10 border-t border-slate-100">
+          <button 
+            type="submit" 
+            disabled={savingWeb}
+            className="w-full md:w-auto bg-slate-900 text-white px-16 py-5 font-black uppercase text-xs tracking-[5px] shadow-2xl hover:bg-[#cc0000] transition-all disabled:opacity-50"
+          >
+            {savingWeb ? 'PUBLISHING CHANGES...' : 
+             mode === 'home-cms' ? 'PUBLISH HOME PAGE UPDATES' : 
+             mode === 'about-cms' ? 'PUBLISH ABOUT PAGE CHANGES' : 
+             mode === 'placement-page' ? 'PUBLISH PLACEMENT PAGE' :
+             mode === 'research-page' ? 'PUBLISH RESEARCH PAGE' :
+             mode === 'innovation-page' ? 'PUBLISH INNOVATION PAGE' :
+             mode === 'student-desk-cms' ? 'PUBLISH STUDENT DESK' :
+             mode === 'contact-cms' ? 'PUBLISH CONTACT PAGE' :
+             'SAVE GALLERY UPDATES'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+};
+
+export default WebControl;

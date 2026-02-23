@@ -5,16 +5,21 @@ import Footer from '../components/landing/Footer';
 import EnquiryModal from '../components/landing/EnquiryModal';
 import { useLocation } from 'react-router-dom';
 import { Target, CheckCircle, Eye } from 'lucide-react';
+import api from '../utils/axios';
+import getFullUrl from '../utils/formatUrl';
 
 const About = () => {
     const [isScrolled, setIsScrolled] = useState(false);
     const [isInquiryOpen, setIsInquiryOpen] = useState(false);
+    const [content, setContent] = useState({});
     const location = useLocation();
 
     useEffect(() => {
         const handleScroll = () => setIsScrolled(window.scrollY > 50);
         window.addEventListener('scroll', handleScroll);
         
+        fetchContent();
+
         const hash = window.location.hash;
         if (hash) {
             const element = document.getElementById(hash.substring(1));
@@ -30,22 +35,47 @@ const About = () => {
         return () => window.removeEventListener('scroll', handleScroll);
     }, [location]);
 
+    const fetchContent = async () => {
+        try {
+            const res = await api.get('/content');
+            const contentMap = {};
+            res.data.data.forEach(item => {
+                contentMap[item.key] = item.value;
+            });
+            setContent(contentMap);
+        } catch (err) {
+            console.error("Failed to load web content", err);
+        }
+    };
+
     return (
         <div className="min-h-screen bg-white font-sans text-slate-900">
-            {!isScrolled && <TopBar />}
-            <Header isScrolled={isScrolled} setMobileMenuOpen={() => {}} onApply={() => setIsInquiryOpen(true)} />
+            {!isScrolled && <TopBar data={{ news: content.ticker_news, email: content.contact_email, phone: content.contact_phone }} />}
+            <Header 
+                isScrolled={isScrolled} 
+                setMobileMenuOpen={() => {}} 
+                onApply={() => setIsInquiryOpen(true)}
+                email={content.contact_email}
+                phone={content.contact_phone}
+                applyUrl={content.apply_url}
+                colleges={content.colleges_list}
+                placements={content.placements_list}
+                research={content.research_list}
+                journals={content.journals_list}
+                innovations={content.innovations_list}
+            />
 
             {/* Internal Hero */}
             <header className="relative h-[400px] bg-slate-900 flex items-center overflow-hidden">
                 <div className="absolute inset-0 bg-[#003366]/80 z-10"></div>
                 <img 
-                    src="https://images.unsplash.com/photo-1523050853064-dbad350e02ee?q=80&w=2000&auto=format&fit=crop" 
+                    src={getFullUrl(content.about_hero_image) || "https://images.unsplash.com/photo-1523050853064-dbad350e02ee?q=80&w=2000&auto=format&fit=crop"} 
                     className="absolute inset-0 w-full h-full object-cover"
                     alt="About Us"
                 />
                 <div className="max-w-7xl mx-auto px-4 relative z-20 w-full">
                     <h1 className="text-5xl md:text-6xl font-black text-white uppercase tracking-tighter">
-                        Arya Sabhyata <br /><span className="text-amber-400">Group</span>
+                        {content.about_hero_title || 'Arya Sabhyata Group'}
                     </h1>
                     <div className="h-1.5 w-24 bg-[#cc0000] mt-6"></div>
                 </div>
@@ -57,15 +87,21 @@ const About = () => {
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
                         <div className="space-y-8">
                             <h3 className="text-[#cc0000] font-black uppercase tracking-[5px] text-[11px]">Our Heritage</h3>
-                            <h2 className="text-4xl font-black uppercase text-slate-900 tracking-tight leading-tight">A Legacy of <br />Educational Excellence</h2>
+                            <h2 className="text-4xl font-black uppercase text-slate-900 tracking-tight leading-tight">
+                                {content.about_heritage_heading || 'A Legacy of Educational Excellence'}
+                            </h2>
                             <p className="text-slate-600 leading-relaxed text-lg font-medium">
-                                Founded in 1998, Arya Sabhyata Group has been at the forefront of educational transformation in India. Our journey began with a single mission: to provide world-class technical education that is accessible and industry-relevant. Over two decades, we have evolved into a multi-disciplinary powerhouse, nurturing talent across engineering, management, and more.
+                                {content.about_heritage_description || 'Founded in 1998, Arya Sabhyata Group has been at the forefront of educational transformation in India. Our journey began with a single mission: to provide world-class technical education that is accessible and industry-relevant. Over two decades, we have evolved into a multi-disciplinary powerhouse, nurturing talent across engineering, management, and more.'}
                             </p>
                         </div>
                         <div className="relative">
-                            <img src="https://images.unsplash.com/photo-1541339907198-e08756ebafe1?auto=format&fit=crop&q=80&w=800" className="rounded-2xl shadow-2xl" alt="Heritage" />
+                            <img 
+                                src={getFullUrl(content.about_heritage_image) || "https://images.unsplash.com/photo-1541339907198-e08756ebafe1?auto=format&fit=crop&q=80&w=800"} 
+                                className="rounded-2xl shadow-2xl" 
+                                alt="Heritage" 
+                            />
                             <div className="absolute -bottom-10 -left-10 bg-amber-400 p-8 rounded-2xl shadow-2xl border-t-8 border-[#003366]">
-                                <div className="text-4xl font-black text-[#003366]">25+</div>
+                                <div className="text-4xl font-black text-[#003366]">{content.stats_years || '25'}+</div>
                                 <div className="text-[10px] uppercase font-black text-[#003366]/70 tracking-widest mt-2">Years of Legacy</div>
                             </div>
                         </div>
@@ -86,7 +122,7 @@ const About = () => {
                                 <div className="space-y-4">
                                     <h3 className="text-2xl font-black uppercase tracking-widest">Our Mission</h3>
                                     <p className="text-slate-400 font-medium leading-relaxed">
-                                        To empower individuals through holistic education and innovative research, creating a sustainable impact on society and the global economy. We strive to be the bridge between aspiration and achievement.
+                                        {content.about_mission || 'To empower individuals through holistic education and innovative research, creating a sustainable impact on society and the global economy. We strive to be the bridge between aspiration and achievement.'}
                                     </p>
                                 </div>
                             </div>
@@ -97,7 +133,7 @@ const About = () => {
                                 <div className="space-y-4">
                                     <h3 className="text-2xl font-black uppercase tracking-widest">Our Vision</h3>
                                     <p className="text-slate-400 font-medium leading-relaxed">
-                                        To be recognized as a premier global institution that fosters creativity, leadership, and ethical values in every student, shaping them into world-class professionals and responsible citizens.
+                                        {content.about_vision || 'To be recognized as a premier global institution that fosters creativity, leadership, and ethical values in every student, shaping them into world-class professionals and responsible citizens.'}
                                     </p>
                                 </div>
                             </div>
@@ -134,18 +170,29 @@ const About = () => {
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
-                        {[
-                            { name: 'Dr. Satyam Palit', role: 'Chairman', img: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=400' },
-                            { name: 'Prof. Anjali Roy', role: 'Managing Director', img: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=400' },
-                            { name: 'Dr. Rahul Mukherjee', role: 'Executive Member', img: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=400' }
-                        ].map((member, i) => (
+                        {( () => {
+                            try {
+                                const dynamicMembers = content.about_leadership_members ? JSON.parse(content.about_leadership_members) : [];
+                                return dynamicMembers.length > 0 ? dynamicMembers : [
+                                    { name: 'Dr. Satyam Palit', role: 'Chairman', image: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=400' },
+                                    { name: 'Prof. Anjali Roy', role: 'Managing Director', image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=400' },
+                                    { name: 'Dr. Rahul Mukherjee', role: 'Executive Member', image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=400' }
+                                ];
+                            } catch(e) {
+                                return [];
+                            }
+                        })().map((member, i) => (
                             <div key={i} className="group cursor-pointer">
                                 <div className="relative overflow-hidden rounded-2xl mb-6">
-                                    <img src={member.img} className="w-full h-[400px] object-cover grayscale group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105" alt={member.name} />
+                                    <img 
+                                        src={getFullUrl(member.image) || member.image || "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=400"} 
+                                        className="w-full h-[400px] object-cover grayscale group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105" 
+                                        alt={member.name} 
+                                    />
                                     <div className="absolute inset-0 bg-gradient-to-t from-slate-900 to-transparent opacity-60"></div>
                                     <div className="absolute bottom-6 left-6 text-white">
-                                        <h4 className="text-xl font-black uppercase tracking-tight">{member.name}</h4>
-                                        <p className="text-amber-400 font-bold uppercase text-xs tracking-widest">{member.role}</p>
+                                        <h4 className="text-xl font-black uppercase tracking-tight">{member.name || 'Leadership Member'}</h4>
+                                        <p className="text-amber-400 font-bold uppercase text-xs tracking-widest">{member.role || 'Board Member'}</p>
                                     </div>
                                 </div>
                             </div>
@@ -154,7 +201,11 @@ const About = () => {
                 </div>
             </section>
 
-            <Footer />
+            <Footer data={{ 
+                phone: content.contact_phone, 
+                email: content.contact_email,
+                address: content.contact_address
+            }} />
 
             <EnquiryModal isOpen={isInquiryOpen} onClose={() => setIsInquiryOpen(false)} />
         </div>

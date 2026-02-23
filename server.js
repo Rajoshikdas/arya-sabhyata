@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const path = require('path');
 const connectDB = require('./config/db'); // Import DB connection
 require('dotenv').config();
 
@@ -12,6 +13,9 @@ connectDB();
 app.use(cors());
 app.use(express.json());
 
+// Static folder for uploads
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
 // Routes
 app.get('/', (req, res) => {
     res.send('Arya Sabhyata API is running...');
@@ -21,6 +25,7 @@ app.get('/', (req, res) => {
 app.use('/api/leads', require('./routes/leadRoutes'));
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/content', require('./routes/contentRoutes'));
+app.use('/api/upload', require('./routes/uploadRoutes'));
 
 // Port Setup
 const PORT = process.env.PORT || 5000;

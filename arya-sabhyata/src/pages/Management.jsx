@@ -4,17 +4,33 @@ import TopBar from '../components/landing/TopBar';
 import Footer from '../components/landing/Footer';
 import EnquiryModal from '../components/landing/EnquiryModal';
 import { Briefcase, TrendingUp, Users, Award, CheckCircle } from 'lucide-react';
+import api from '../utils/axios';
 
 const Management = () => {
     const [isScrolled, setIsScrolled] = useState(false);
     const [isInquiryOpen, setIsInquiryOpen] = useState(false);
+    const [content, setContent] = useState({});
 
     useEffect(() => {
         window.scrollTo(0, 0);
         const handleScroll = () => setIsScrolled(window.scrollY > 50);
         window.addEventListener('scroll', handleScroll);
+        fetchContent();
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
+
+    const fetchContent = async () => {
+        try {
+            const res = await api.get('/content');
+            const contentMap = {};
+            res.data.data.forEach(item => {
+                contentMap[item.key] = item.value;
+            });
+            setContent(contentMap);
+        } catch (err) {
+            console.error("Failed to load web content", err);
+        }
+    };
 
     const specializations = [
         { name: 'Marketing Management', icon: TrendingUp, desc: 'Digital marketing and global brand strategies.' },
@@ -25,8 +41,20 @@ const Management = () => {
 
     return (
         <div className="min-h-screen bg-white font-sans text-slate-900">
-            {!isScrolled && <TopBar />}
-            <Header isScrolled={isScrolled} setMobileMenuOpen={() => {}} onApply={() => setIsInquiryOpen(true)} />
+            {!isScrolled && <TopBar data={{ news: content.ticker_news, email: content.contact_email, phone: content.contact_phone }} />}
+            <Header 
+                isScrolled={isScrolled} 
+                setMobileMenuOpen={() => {}} 
+                onApply={() => setIsInquiryOpen(true)}
+                email={content.contact_email}
+                phone={content.contact_phone}
+                applyUrl={content.apply_url}
+                colleges={content.colleges_list}
+                placements={content.placements_list}
+                research={content.research_list}
+                journals={content.journals_list}
+                innovations={content.innovations_list}
+            />
 
             {/* Internal Hero */}
             <header className="relative h-[400px] bg-slate-900 flex items-center overflow-hidden">

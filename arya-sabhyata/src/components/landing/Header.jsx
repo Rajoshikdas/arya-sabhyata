@@ -1,53 +1,254 @@
-import React from 'react';
-import { Menu, ChevronRight, Send } from 'lucide-react';
+import React, { useState } from 'react';
+import { Menu, X, ChevronRight, Send, Phone, Mail, ExternalLink, ChevronDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-const Header = ({ isScrolled, mobileMenuOpen, setMobileMenuOpen, onApply }) => {
+const Header = ({ 
+    isScrolled, 
+    mobileMenuOpen, 
+    setMobileMenuOpen, 
+    onApply, 
+    colleges = [], 
+    placements = [],
+    research = [],
+    journals = [],
+    innovations = [],
+    applyUrl = '',
+    email = 'admissions@aryasabhyata.edu.in',
+    phone = '+91 91234 56789'
+}) => {
+    const [activeDropdown, setActiveDropdown] = useState(null);
+
+    const parseSafe = (data) => {
+        if (!data) return [];
+        if (Array.isArray(data)) return data;
+        try {
+            return typeof data === 'string' ? JSON.parse(data) : data;
+        } catch (e) {
+            return [];
+        }
+    };
+
+    const navLinks = [
+        { name: 'Home', href: '/' },
+        { name: 'About', href: '/about' },
+        { name: 'Academic', key: 'academic', hasDropdown: true },
+        { name: 'Student Desk', href: '/student-desk' },
+        { name: 'Placements', href: '/placements' },
+        { name: 'News & Events', href: '/news-events' },
+        { name: 'Gallery', href: '/#gallery' },
+        { name: 'Research', key: 'research', hasDropdown: true },
+        { name: 'Contact', href: '/contact' },
+    ];
+
+    const getDropdownData = (key) => {
+        switch(key) {
+            case 'academic': return parseSafe(colleges);
+            case 'placements': return parseSafe(placements);
+            case 'research': 
+                const resData = parseSafe(research);
+                const journalData = parseSafe(journals);
+                return [...resData, ...journalData];
+            case 'innovations': return parseSafe(innovations);
+            default: return [];
+        }
+    };
+
+    // Helper to ensure URLs are absolute for external redirection
+    const formatUrl = (url) => {
+        if (!url) return '#';
+        if (url.startsWith('http://') || url.startsWith('https://')) return url;
+        return `https://${url}`;
+    };
+
+    const getFallbackData = (key) => {
+        switch(key) {
+            case 'academic': return [
+                { category: "Engineering Colleges", colleges: [{ name: "Arya Institute of Engineering & Technology", url: "https://www.aryacollege.in/" }, { name: "Arya College of Engineering & IT", url: "https://www.aryacollege.org/" }] },
+                { category: "Management Schools", colleges: [{ name: "Arya Graduate School", url: "https://www.aryacollege.in/management" }] }
+            ];
+            case 'placements': return [
+                { category: "Our Recruiters", colleges: [{ name: "Fortune 500 Companies", url: "#" }, { name: "Placement Highlights", url: "#" }] },
+                { category: "Success Stories", colleges: [{ name: "Student Testimonials", url: "#" }, { name: "Recent Offers", url: "#" }] }
+            ];
+            case 'research': return [
+                { category: "Research Centers", colleges: [{ name: "AI & ML Lab", url: "#" }, { name: "IoT Innovation Hub", url: "#" }] },
+                { category: "Publication & Journals", colleges: [{ name: "Academic Journals", url: "#" }, { name: "Conference Papers", url: "#" }] }
+            ];
+            case 'innovations': return [
+                { category: "Entrepreneurship", colleges: [{ name: "Incubation Cell", url: "#" }, { name: "Startup Support", url: "#" }] },
+                { category: "Tech Innovations", colleges: [{ name: "Patents & Projects", url: "#" }, { name: "Student Prototypes", url: "#" }] }
+            ];
+            default: return [];
+        }
+    };
+
+    const handleApplyClick = () => {
+        if (applyUrl) {
+            window.open(formatUrl(applyUrl), '_blank');
+        } else {
+            onApply();
+        }
+    };
+
     return (
         <nav className={`sticky top-0 w-full z-50 transition-all duration-300 ${isScrolled ? 'bg-white shadow-xl translate-y-0' : 'bg-white py-1'}`}>
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-24">
+            <div className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 flex justify-between items-center h-10">
                 <div className="flex items-center space-x-5">
-                    <Link to="/">
+                    <Link to="/" onClick={() => setMobileMenuOpen(false)}>
                         <img 
-                            src="/logo-light.png" alt="Arya Sabhyata" className="h-[75px] sm:h-[90px] w-auto object-contain"
+                            src="/logo-light.png" alt="Arya Sabhyata" className="h-[30px] sm:h-[40px] w-auto object-contain"
                             onError={(e) => { e.target.src = "https://placehold.co/240x80/ffffff/cc0000?text=Arya+Sabhyata+Group"; }}
                         />
                     </Link>
-                    <div className="hidden xl:block border-l border-slate-200 h-16 ml-2 pl-5">
+                    <div className="hidden xl:block border-l border-slate-200 h-10 ml-2 pl-5">
                         <img 
-                            src="/logo-square.png" alt="Badge" className="h-16 w-auto shadow-sm"
+                            src="/logo-square.png" alt="Badge" className="h-10 w-auto shadow-sm"
                             onError={(e) => { e.target.style.display = "none"; }}
                         />
                     </div>
                 </div>
                 
-                <div className="hidden lg:flex items-center space-x-1 uppercase text-[12px] font-bold">
-                    <Link to="/" className="px-4 py-2 hover:text-[#cc0000] transition-colors">Home</Link>
-                    <div className="group relative text-slate-800">
-                        <button className="px-4 py-2 hover:text-[#cc0000] flex items-center">Our Group <ChevronRight size={12} className="rotate-90 ml-1" /></button>
-                        <div className="absolute top-full left-0 w-48 bg-white shadow-2xl invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all border-t-4 border-[#cc0000] z-[100]">
-                            <Link to="/about#heritage" className="block px-4 py-3 hover:bg-slate-50 border-b border-slate-100">Our Heritage</Link>
-                            <Link to="/about#management" className="block px-4 py-3 hover:bg-slate-50 border-b border-slate-100">Management</Link>
-                            <Link to="/about#vision" className="block px-4 py-3 hover:bg-slate-50">Vision & Mission</Link>
-                        </div>
-                    </div>
-                    <Link to="/engineering" className="px-4 py-2 hover:text-[#cc0000] transition-colors">Engineering</Link>
-                    <Link to="/management" className="px-4 py-2 hover:text-[#cc0000] transition-colors">Management</Link>
-                    <Link to="/placements" className="px-4 py-2 hover:text-[#cc0000] transition-colors">Placement</Link>
+                {/* Desktop Menu */}
+                <div className="hidden lg:flex items-center space-x-1 uppercase text-[12px] font-bold h-full">
+                    {navLinks.map((link) => (
+                        link.hasDropdown ? (
+                            <div key={link.name} className="group relative h-full flex items-center">
+                                <button className="px-4 h-full hover:text-[#cc0000] flex items-center transition-colors">
+                                    {link.name} <ChevronDown size={14} className="ml-1 group-hover:rotate-180 transition-transform" />
+                                </button>
+                                
+                                {/* MEGA DROPDOWN */}
+                                <div className="absolute top-full left-1/2 -translate-x-1/2 w-[600px] bg-white shadow-2xl invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all border-t-4 border-[#cc0000] z-[100] grid grid-cols-2 gap-0 p-2 mt-0">
+                                    {(getDropdownData(link.key).length > 0 ? getDropdownData(link.key) : getFallbackData(link.key)).map((cat, idx) => (
+                                        <div key={idx} className="p-4 border-r last:border-r-0 border-slate-100">
+                                            <h4 className="text-[#003366] text-[10px] tracking-widest mb-4 border-b border-slate-100 pb-2">{cat.category}</h4>
+                                            <div className="space-y-1">
+                                                {(cat.colleges || []).map((item, cIdx) => (
+                                                    <a 
+                                                        key={cIdx} 
+                                                        href={formatUrl(item.url)} 
+                                                        target="_blank" 
+                                                        rel="noopener noreferrer"
+                                                        className="flex items-center justify-between p-2 hover:bg-slate-50 text-slate-700 hover:text-[#cc0000] rounded-sm transition-all normal-case font-semibold text-[13px] group/link"
+                                                    >
+                                                        <span>{item.name}</span>
+                                                        <ExternalLink size={12} className="opacity-0 group-hover/link:opacity-100 transition-opacity" />
+                                                    </a>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        ) : (
+                            link.href.startsWith('#') ? (
+                                <a key={link.name} href={link.href} className="px-4 py-2 hover:text-[#cc0000] transition-colors whitespace-nowrap">{link.name}</a>
+                            ) : (
+                                <Link key={link.name} to={link.href} className="px-4 py-2 hover:text-[#cc0000] transition-colors whitespace-nowrap">{link.name}</Link>
+                            )
+                        )
+                    ))}
                     <button 
-                        onClick={onApply}
-                        className="ml-4 bg-[#cc0000] text-white px-6 py-2.5 flex items-center hover:bg-[#003366] transition-colors shadow-lg"
+                        onClick={handleApplyClick}
+                        className="ml-4 bg-[#cc0000] text-white px-5 py-1.5 flex items-center hover:bg-[#003366] transition-colors shadow-lg text-[11px] whitespace-nowrap"
                     >
-                        <Send size={14} className="mr-2" /> APPLY ONLINE
+                        <Send size={12} className="mr-2" /> APPLY NOW
                     </button>
                 </div>
 
+                {/* Mobile Menu Button */}
                 <button className="lg:hidden text-[#cc0000]" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
-                    <Menu size={32} />
+                    {mobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
                 </button>
+            </div>
+
+            {/* Mobile Menu Overlay */}
+            <div className={`fixed inset-0 top-12 bg-white z-40 lg:hidden transition-transform duration-300 ease-in-out transform ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+                <div className="flex flex-col p-6 space-y-4 h-full overflow-y-auto pb-32 focus:outline-none">
+                    {navLinks.map((link) => (
+                        link.hasDropdown ? (
+                            <div key={link.name} className="border-b border-slate-100 pb-2">
+                                <button 
+                                    onClick={() => setActiveDropdown(activeDropdown === link.key ? null : link.key)}
+                                    className="w-full flex justify-between items-center text-lg font-bold uppercase text-slate-800 py-3 hover:text-[#cc0000]"
+                                >
+                                    <span>{link.name}</span>
+                                    <ChevronDown size={20} className={`transition-transform ${activeDropdown === link.key ? 'rotate-180' : ''}`} />
+                                </button>
+                                
+                                {activeDropdown === link.key && (
+                                    <div className="pl-4 space-y-6 mt-4 pb-4">
+                                        {(getDropdownData(link.key).length > 0 ? getDropdownData(link.key) : getFallbackData(link.key)).map((cat, idx) => (
+                                            <div key={idx}>
+                                                <p className="text-[10px] tracking-widest text-slate-400 uppercase font-black mb-3">{cat.category}</p>
+                                                <div className="space-y-3">
+                                                    {(cat.colleges || []).map((item, cIdx) => (
+                                                        <a 
+                                                            key={cIdx} 
+                                                            href={formatUrl(item.url)} 
+                                                            target="_blank" 
+                                                            rel="noopener noreferrer"
+                                                            className="flex items-center text-[15px] font-bold text-[#003366] hover:text-[#cc0000] transition-colors"
+                                                        >
+                                                            {item.name}
+                                                            <ExternalLink size={12} className="ml-2 opacity-50" />
+                                                        </a>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        ) : (
+                            link.href.startsWith('#') ? (
+                                <a 
+                                    key={link.name} 
+                                    href={link.href} 
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    className="text-lg font-bold uppercase text-slate-800 border-b border-slate-100 pb-3 hover:text-[#cc0000]"
+                                >
+                                    {link.name}
+                                </a>
+                            ) : (
+                                <Link 
+                                    key={link.name} 
+                                    to={link.href} 
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    className="text-lg font-bold uppercase text-slate-800 border-b border-slate-100 pb-3 hover:text-[#cc0000]"
+                                >
+                                    {link.name}
+                                </Link>
+                            )
+                        )
+                    ))}
+                    <button 
+                        onClick={() => {
+                            setMobileMenuOpen(false);
+                            handleApplyClick();
+                        }}
+                        className="bg-[#cc0000] text-white px-6 py-4 font-bold uppercase flex justify-center items-center hover:bg-[#003366] transition-colors shadow-lg mt-4"
+                    >
+                        <Send size={18} className="mr-3" /> APPLY NOW
+                    </button>
+
+                    <div className="mt-8 pt-10 border-t border-slate-100 space-y-4">
+                        <div className="flex items-center text-slate-600">
+                            <Phone size={20} className="mr-3 text-[#cc0000]" />
+                            <span className="font-bold">{phone}</span>
+                        </div>
+                        <div className="flex items-center text-slate-600">
+                            <Mail size={20} className="mr-3 text-[#cc0000]" />
+                            <span className="font-bold text-sm">{email}</span>
+                        </div>
+                    </div>
+                </div>
             </div>
         </nav>
     );
 };
 
 export default Header;
+
+
+

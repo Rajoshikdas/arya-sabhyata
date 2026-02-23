@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: 'https://landing-page-02pm.onrender.com/api',
+  baseURL: 'http://localhost:5000/api',
 });
 
 // Request interceptor for adding the bearer token

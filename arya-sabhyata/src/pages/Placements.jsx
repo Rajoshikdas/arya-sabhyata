@@ -4,35 +4,64 @@ import TopBar from '../components/landing/TopBar';
 import Footer from '../components/landing/Footer';
 import EnquiryModal from '../components/landing/EnquiryModal';
 import { Zap, Globe, Award, CheckCircle, TrendingUp } from 'lucide-react';
+import api from '../utils/axios';
+import getFullUrl from '../utils/formatUrl';
 
 const Placements = () => {
     const [isScrolled, setIsScrolled] = useState(false);
     const [isInquiryOpen, setIsInquiryOpen] = useState(false);
+    const [content, setContent] = useState({});
 
     useEffect(() => {
         window.scrollTo(0, 0);
         const handleScroll = () => setIsScrolled(window.scrollY > 50);
         window.addEventListener('scroll', handleScroll);
+        fetchContent();
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
+    const fetchContent = async () => {
+        try {
+            const res = await api.get('/content');
+            const contentMap = {};
+            res.data.data.forEach(item => {
+                contentMap[item.key] = item.value;
+            });
+            setContent(contentMap);
+        } catch (err) {
+            console.error("Failed to load web content", err);
+        }
+    };
+
     const stats = [
-        { label: 'Highest Package', value: '1.2 Cr', icon: Zap },
-        { label: 'Avg Package', value: '8.5 LPA', icon: TrendingUp },
-        { label: 'Recruiters', value: '500+', icon: Globe },
-        { label: 'Offers Made', value: '2500+', icon: Award }
+        { label: 'Highest Package', value: content.placements_highest || '1.2 Cr', icon: Zap },
+        { label: 'Avg Package', value: content.placements_avg || '8.5 LPA', icon: TrendingUp },
+        { label: 'Recruiters', value: content.placements_recruiters_count || '500+', icon: Globe },
+        { label: 'Offers Made', value: content.placements_offers || '2500+', icon: Award }
     ];
 
     return (
         <div className="min-h-screen bg-white font-sans text-slate-900">
-            {!isScrolled && <TopBar />}
-            <Header isScrolled={isScrolled} setMobileMenuOpen={() => {}} onApply={() => setIsInquiryOpen(true)} />
+            {!isScrolled && <TopBar data={{ news: content.ticker_news, email: content.contact_email, phone: content.contact_phone }} />}
+            <Header 
+                isScrolled={isScrolled} 
+                setMobileMenuOpen={() => {}} 
+                onApply={() => setIsInquiryOpen(true)}
+                email={content.contact_email}
+                phone={content.contact_phone}
+                applyUrl={content.apply_url}
+                colleges={content.colleges_list}
+                placements={content.placements_list}
+                research={content.research_list}
+                journals={content.journals_list}
+                innovations={content.innovations_list}
+            />
 
             {/* Internal Hero */}
             <header className="relative h-[400px] bg-slate-900 flex items-center overflow-hidden">
                 <div className="absolute inset-0 bg-[#003366]/80 z-10"></div>
                 <img 
-                    src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?q=80&w=2000&auto=format&fit=crop" 
+                    src={getFullUrl(content.placements_hero_image) || "https://images.unsplash.com/photo-1521737711867-e3b97375f902?q=80&w=2000&auto=format&fit=crop"} 
                     className="absolute inset-0 w-full h-full object-cover"
                     alt="Placements"
                 />
@@ -46,7 +75,7 @@ const Placements = () => {
 
             {/* Stats Grid */}
             <section className="bg-slate-50 py-20 -mt-10 relative z-30 mx-4 lg:mx-auto max-w-7xl shadow-2xl">
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 px-10">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 px-10 border-b-8 border-amber-400">
                     {stats.map((s, i) => (
                         <div key={i} className="text-center group border-r last:border-0 border-slate-200">
                             <s.icon size={32} className="mx-auto text-[#cc0000] mb-4 group-hover:scale-110 transition-transform" />
@@ -62,9 +91,11 @@ const Placements = () => {
                 <div className="max-w-7xl mx-auto px-4">
                     <div className="flex flex-col lg:flex-row gap-20 items-center">
                         <div className="lg:w-1/2">
-                            <h2 className="text-4xl font-black uppercase tracking-tighter text-slate-900 mb-8">Our Recruitment Excellence</h2>
+                            <h2 className="text-4xl font-black uppercase tracking-tighter text-slate-900 mb-8">
+                                {content.placements_title || 'Our Recruitment Excellence'}
+                            </h2>
                             <p className="text-slate-600 leading-relaxed text-lg font-medium mb-10">
-                                The Training & Placement Cell at Arya Sabhyata acts as a crucial link between our talented students and the leading corporations. Our holistic approach includes soft-skills training, mock interviews, and technical bootcamps to ensure every student is career-ready.
+                                {content.placements_desc || 'The Training & Placement Cell at Arya Sabhyata acts as a crucial link between our talented students and the leading corporations. Our holistic approach includes soft-skills training, mock interviews, and technical bootcamps to ensure every student is career-ready.'}
                             </p>
                             <ul className="space-y-4">
                                 {['Corporate Liaison Officers', 'Campus Recruitment Training', 'Alumni Network Support', '24/7 Digital Career Portal'].map((item, i) => (
@@ -77,7 +108,7 @@ const Placements = () => {
                         </div>
                         <div className="lg:w-1/2">
                             <img 
-                                src="https://images.unsplash.com/photo-1552664688-cf412ec27db2?q=80&w=1000&auto=format&fit=crop" 
+                                src={getFullUrl(content.placements_side_image) || "https://images.unsplash.com/photo-1552664688-cf412ec27db2?q=80&w=1000&auto=format&fit=crop"} 
                                 className="rounded-2xl shadow-3xl"
                                 alt="Placement Cell"
                             />
@@ -91,14 +122,25 @@ const Placements = () => {
                 <div className="max-w-7xl mx-auto px-4">
                     <h3 className="text-center text-slate-400 font-black uppercase text-[10px] tracking-[6px] mb-12">Our Top Recruiters</h3>
                     <div className="flex flex-wrap justify-center gap-16 opacity-30 grayscale contrast-125">
-                        {['TECH MAHINDRA', 'INFOSYS', 'TCS', 'WIPRO', 'COGNIZANT', 'AWS', 'MICROSOFT'].map((logo, i) => (
+                        {( () => {
+                            try {
+                                const recruiters = content.placements_recruiters ? JSON.parse(content.placements_recruiters) : [];
+                                return recruiters.length > 0 ? recruiters : ['TECH MAHINDRA', 'INFOSYS', 'TCS', 'WIPRO', 'COGNIZANT', 'AWS', 'MICROSOFT'];
+                            } catch(e) {
+                                return ['TECH MAHINDRA', 'INFOSYS', 'TCS', 'WIPRO', 'COGNIZANT', 'AWS', 'MICROSOFT'];
+                            }
+                        })().map((logo, i) => (
                             <span key={i} className="text-xl font-black">{logo}</span>
                         ))}
                     </div>
                 </div>
             </section>
 
-            <Footer />
+            <Footer data={{ 
+                phone: content.contact_phone, 
+                email: content.contact_email,
+                address: content.contact_address
+            }} />
 
             <EnquiryModal isOpen={isInquiryOpen} onClose={() => setIsInquiryOpen(false)} />
         </div>

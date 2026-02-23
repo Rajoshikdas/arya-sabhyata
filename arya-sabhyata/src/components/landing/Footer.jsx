@@ -50,7 +50,7 @@ const Footer = ({ data = {} }) => {
                         <div className="space-y-6 text-sm text-slate-400 font-bold uppercase tracking-wider text-[11px]">
                             <p className="flex items-start space-x-3">
                                 <MapPin size={18} className="text-[#cc0000] flex-shrink-0" />
-                                <span>Sector-V, Salt Lake City, Kolkata - 700091, India</span>
+                                <span>{data.address || 'Sector-V, Salt Lake City, Kolkata - 700091, India'}</span>
                             </p>
                             <p className="flex items-center space-x-3">
                                 <Phone size={18} className="text-[#cc0000]" />

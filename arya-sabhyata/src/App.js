@@ -9,6 +9,10 @@ import Engineering from './pages/Engineering';
 import Management from './pages/Management';
 import Placements from './pages/Placements';
 import About from './pages/About';
+import Research from './pages/Research';
+import Innovations from './pages/Innovations';
+import Contact from './pages/Contact';
+import StudentDesk from './pages/StudentDesk';
 import NotFound from './components/NotFound';
 import './App.css';
 
@@ -24,10 +28,16 @@ function App() {
           <Route path="/management" element={<Management />} />
           <Route path="/placements" element={<Placements />} />
           <Route path="/about" element={<About />} />
+          <Route path="/research" element={<Research />} />
+          <Route path="/innovations" element={<Innovations />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/student-desk" element={<StudentDesk />} />
+          <Route path="/news-events" element={<Placements />} /> {/* Placeholder to prevent 404 */}
           
           {/* Protected Admin Routes */}
           <Route element={<ProtectedRoute />}>
             <Route path="/admin" element={<AdminPortal />} />
+            <Route path="/admin/*" element={<AdminPortal />} />
           </Route>
 
           {/* Fallback 404 */}
