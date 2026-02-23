@@ -1,7 +1,7 @@
 const getFullUrl = (url) => {
     if (!url) return '';
     if (url.startsWith('http') || url.startsWith('https')) return url;
-    const baseUrl = 'http://localhost:5000'; // Make sure this matches your backend PORT
+    const baseUrl = 'https://landing-page-02pm.onrender.com'; // Make sure this matches your backend PORT
     return `${baseUrl}${url}`;
 };
 
