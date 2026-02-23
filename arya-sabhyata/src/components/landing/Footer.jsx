@@ -8,10 +8,10 @@ const Footer = ({ data = {} }) => {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-16 mb-20">
                     <div className="space-y-8">
                         <div className="flex items-center space-x-4">
-                            <img src="/logo-dark.png" alt="Arya Sabhyata" className="h-16 w-auto" 
+                            <img src="/logo.png" alt="Arya Sabhyata" className="h-16 w-auto" 
                                 onError={(e) => { e.target.src = "https://placehold.co/180x60/003366/ffffff?text=AS+Group"; }}
                             />
-                            <img src="/logo-square.png" alt="Seal" className="h-16 w-auto border border-white/10 p-1" 
+                            <img src="/logo.png" alt="Seal" className="h-16 w-auto border border-white/10 p-1" 
                                 onError={(e) => { e.target.style.display = "none"; }}
                             />
                         </div>

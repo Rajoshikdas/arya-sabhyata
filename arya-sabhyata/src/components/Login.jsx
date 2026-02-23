@@ -24,8 +24,11 @@ const Login = () => {
     return (
         <div className="min-h-screen flex items-center justify-center bg-slate-900 px-4">
             <div className="max-w-md w-full space-y-8 bg-white p-10 rounded-2xl shadow-2xl">
-                <div>
-                    <h2 className="mt-6 text-center text-3xl font-extrabold text-slate-900 border-b-2 border-amber-500 pb-2 inline-block w-full">
+                <div className="flex flex-col items-center justify-center">
+                    <img src="/logo.png" alt="Arya Sabhyata" className="h-16 w-auto mb-4" 
+                        onError={(e) => { e.target.src = "https://placehold.co/180x60/003366/ffffff?text=AS+Group"; }}
+                    />
+                    <h2 className="text-center text-3xl font-extrabold text-slate-900 border-b-2 border-amber-500 pb-2 inline-block w-full">
                         Admin Login
                     </h2>
                     <p className="mt-2 text-center text-sm text-slate-600">
