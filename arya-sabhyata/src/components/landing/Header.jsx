@@ -92,11 +92,11 @@ const Header = ({
 
     return (
         <nav className={`sticky top-0 w-full z-50 transition-all duration-300 ${isScrolled ? 'bg-white shadow-xl translate-y-0' : 'bg-white py-1'}`}>
-            <div className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 flex justify-between items-center h-10">
+            <div className="max-w-auto mx-auto px-2 sm:px-6 lg:px-8 flex justify-between items-center h-10">
                 <div className="flex items-center space-x-5">
                     <Link to="/" onClick={() => setMobileMenuOpen(false)}>
                         <img 
-                            src="/logo-light.png" alt="Arya Sabhyata" className="h-[30px] sm:h-[40px] w-auto object-contain"
+                            src="/logo.png" alt="Arya Sabhyata" className="h-[30px] sm:h-[40px] w-auto object-contain"
                             onError={(e) => { e.target.src = "https://placehold.co/240x80/ffffff/cc0000?text=Arya+Sabhyata+Group"; }}
                         />
                     </Link>
