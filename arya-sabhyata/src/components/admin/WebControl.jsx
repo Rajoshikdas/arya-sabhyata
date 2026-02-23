@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Image as ImageIcon, Video, Play, ExternalLink, Upload, Check, Loader2, LayoutDashboard, Settings, XCircle, Plus, TrendingUp, Microscope, Rocket } from 'lucide-react';
+import { Image as ImageIcon, Video, Play, ExternalLink, Upload, Check, Loader2, LayoutDashboard, Settings, XCircle, Plus, TrendingUp, Microscope, Rocket, Info, MessageSquare } from 'lucide-react';
 import api from '../../utils/axios';
 
 const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingWeb, mode = 'home-cms' }) => {
@@ -18,6 +18,24 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
     const leadershipMembers = (() => {
         try {
             return webContent.about_leadership_members ? JSON.parse(webContent.about_leadership_members) : [];
+        } catch(e) {
+            return [];
+        }
+    })();
+
+    // Parse Success Stories
+    const successStories = (() => {
+        try {
+            return webContent.placements_success_stories ? JSON.parse(webContent.placements_success_stories) : [];
+        } catch(e) {
+            return [];
+        }
+    })();
+
+    // Parse Recruiter Logos
+    const recruiterLogos = (() => {
+        try {
+            return webContent.placements_recruiters ? JSON.parse(webContent.placements_recruiters) : [];
         } catch(e) {
             return [];
         }
@@ -91,6 +109,48 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
         } finally {
             setUploading(false);
         }
+    };
+
+    const handleSuccessStoryAction = (action, index, field, value) => {
+        let updated = [...successStories];
+        if (action === 'add') {
+            updated.push({ name: '', company: '', package: '', text: '', image: '' });
+        } else if (action === 'update') {
+            updated[index][field] = value;
+        } else if (action === 'remove') {
+            updated.splice(index, 1);
+        }
+        setWebContent(prev => ({ ...prev, placements_success_stories: JSON.stringify(updated) }));
+    };
+
+    const handleSuccessImageUpload = async (e, index) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const formData = new FormData();
+        formData.append('file', file);
+        setUploading(true);
+        try {
+            const res = await api.post('/upload', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
+            handleSuccessStoryAction('update', index, 'image', res.data.url);
+        } catch (err) { alert("Upload failed"); } finally { setUploading(false); }
+    };
+
+    const removeRecruiterLogo = (index) => {
+        const updated = recruiterLogos.filter((_, i) => i !== index);
+        setWebContent(prev => ({ ...prev, placements_recruiters: JSON.stringify(updated) }));
+    };
+
+    const handleRecruiterUpload = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const formData = new FormData();
+        formData.append('file', file);
+        setUploading(true);
+        try {
+            const res = await api.post('/upload', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
+            const updated = [...recruiterLogos, res.data.url];
+            setWebContent(prev => ({ ...prev, placements_recruiters: JSON.stringify(updated) }));
+        } catch (err) { alert("Upload failed"); } finally { setUploading(false); }
     };
   return (
     <div className="bg-white rounded-sm shadow-sm border border-slate-200 p-10">
@@ -181,6 +241,20 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
             </div>
         )}
 
+        {mode === 'footer-cms' && (
+            <div className="bg-slate-900 text-white p-8 rounded-sm mb-12 relative overflow-hidden">
+                <div className="relative z-10">
+                    <h4 className="text-2xl font-black uppercase tracking-tighter mb-2 italic underline underline-offset-8">Footer Management</h4>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 max-w-xl">
+                        Customize the global footer. Update social links, institutional links, academic policy links, and site-wide contact info.
+                    </p>
+                </div>
+                <div className="absolute right-[-20px] bottom-[-20px] opacity-10">
+                    <Info size={150} />
+                </div>
+            </div>
+        )}
+
         {/* HOME CMS MODE */}
         {mode === 'home-cms' && (
             <>
@@ -242,7 +316,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                                     {webContent.hero_bg_type === 'video' ? (
                                         webContent.hero_video ? (
                                             <video 
-                                                src={webContent.hero_video.startsWith('http') ? webContent.hero_video : `https://landing-page-02pm.onrender.com${webContent.hero_video}`} 
+                                                src={webContent.hero_video.startsWith('http') ? webContent.hero_video : `http://localhost:5000${webContent.hero_video}`} 
                                                 className="w-full h-full object-cover" 
                                                 controls 
                                             />
@@ -255,7 +329,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                                     ) : (
                                         webContent.hero_image ? (
                                             <img 
-                                                src={webContent.hero_image.startsWith('http') ? webContent.hero_image : `https://landing-page-02pm.onrender.com${webContent.hero_image}`} 
+                                                src={webContent.hero_image.startsWith('http') ? webContent.hero_image : `http://localhost:5000${webContent.hero_image}`} 
                                                 className="w-full h-full object-cover" 
                                                 alt="Hero Preview" 
                                             />
@@ -436,6 +510,73 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                         </div>
                     </div>
                 </section>
+
+                {/* 5. SUCCESS STORIES MARQUEE */}
+                <section>
+                    <h4 className="text-sm font-black uppercase text-[#003366] mb-6 flex items-center">
+                        <span className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center mr-3 text-xs">05</span>
+                        Student Success Stories (Home Marquee)
+                    </h4>
+                    <div className="bg-white p-8 border border-slate-200 rounded-sm">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                            {successStories.map((story, idx) => (
+                                <div key={idx} className="bg-slate-50 p-6 border border-slate-200 rounded-sm relative group shadow-sm transition-all hover:shadow-md">
+                                    <button 
+                                        type="button"
+                                        onClick={() => handleSuccessStoryAction('remove', idx)}
+                                        className="absolute top-2 right-2 text-red-500 hover:bg-red-50 p-1 rounded-sm opacity-0 group-hover:opacity-100 transition-opacity"
+                                    >
+                                        <XCircle size={16} />
+                                    </button>
+                                    <div className="flex gap-6 mb-6">
+                                        <div className="w-20 h-20 bg-white border border-slate-200 rounded-full overflow-hidden flex-shrink-0 relative group/img">
+                                            {story.image ? (
+                                                <img src={story.image.startsWith('/uploads') ? `http://localhost:5000${story.image}` : story.image} className="w-full h-full object-cover" alt="Student" />
+                                            ) : (
+                                                <div className="w-full h-full flex flex-col items-center justify-center text-slate-300">
+                                                    <ImageIcon size={20} />
+                                                </div>
+                                            )}
+                                            <label className="absolute inset-0 bg-black/60 opacity-0 group-hover/img:opacity-100 flex items-center justify-center cursor-pointer transition-opacity">
+                                                <Upload size={14} className="text-white" />
+                                                <input type="file" className="hidden" onChange={(e) => handleSuccessImageUpload(e, idx)} />
+                                            </label>
+                                        </div>
+                                        <div className="flex-1 space-y-3">
+                                            <div>
+                                                <label className="text-[7px] font-black uppercase text-slate-400">Student Name</label>
+                                                <input type="text" className="w-full border-b border-slate-200 bg-transparent text-xs font-bold py-1" value={story.name || ''} onChange={e => handleSuccessStoryAction('update', idx, 'name', e.target.value)} />
+                                            </div>
+                                            <div className="flex gap-4">
+                                                <div className="flex-1">
+                                                    <label className="text-[7px] font-black uppercase text-slate-400">Company</label>
+                                                    <input type="text" className="w-full border-b border-slate-200 bg-transparent text-xs font-bold py-1" value={story.company || ''} onChange={e => handleSuccessStoryAction('update', idx, 'company', e.target.value)} />
+                                                </div>
+                                                <div className="w-20">
+                                                    <label className="text-[7px] font-black uppercase text-slate-400">Package (LPA)</label>
+                                                    <input type="text" className="w-full border-b border-slate-200 bg-transparent text-xs font-bold py-1" value={story.package || ''} onChange={e => handleSuccessStoryAction('update', idx, 'package', e.target.value)} />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label className="text-[7px] font-black uppercase text-slate-400">Success Quote / Highlight</label>
+                                        <textarea rows="2" className="w-full border border-slate-200 bg-white p-2 text-[10px] font-medium mt-1 outline-none focus:border-[#cc0000]" value={story.text || ''} onChange={e => handleSuccessStoryAction('update', idx, 'text', e.target.value)} />
+                                    </div>
+                                </div>
+                            ))}
+                            <button 
+                                type="button"
+                                onClick={() => handleSuccessStoryAction('add')}
+                                className="border-2 border-dashed border-slate-200 rounded-sm flex flex-col items-center justify-center p-8 hover:border-[#cc0000] hover:bg-slate-50 transition-all text-slate-400 hover:text-[#cc0000] group"
+                            >
+                                <Plus size={24} className="mb-2 transform group-hover:rotate-90 transition-transform" />
+                                <span className="text-[9px] font-black uppercase tracking-[2px]">Add New Success Story</span>
+                            </button>
+                        </div>
+                        <p className="text-[10px] text-slate-400 italic font-medium">These stories will appear in the high-speed marquee at the bottom of the home page.</p>
+                    </div>
+                </section>
             </>
         )}
 
@@ -512,7 +653,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                                         <div className="col-span-1">
                                             <div className="aspect-[3/4] bg-slate-100 rounded-sm overflow-hidden mb-2 relative group">
                                                 {member.image ? (
-                                                    <img src={member.image.startsWith('/uploads') ? `https://landing-page-02pm.onrender.com${member.image}` : member.image} className="w-full h-full object-cover" alt="Member" />
+                                                    <img src={member.image.startsWith('/uploads') ? `http://localhost:5000${member.image}` : member.image} className="w-full h-full object-cover" alt="Member" />
                                                 ) : (
                                                     <div className="w-full h-full flex flex-col items-center justify-center text-slate-400">
                                                         <ImageIcon size={24} />
@@ -562,7 +703,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                             <label className="block text-[10px] font-black uppercase text-slate-500 mb-4 tracking-tighter">Hero Background Image</label>
                             <div className="aspect-video bg-slate-200 rounded-sm relative group overflow-hidden border border-slate-300">
                                 {webContent.placements_hero_image ? (
-                                    <img src={webContent.placements_hero_image.startsWith('/uploads') ? `https://landing-page-02pm.onrender.com${webContent.placements_hero_image}` : webContent.placements_hero_image} className="w-full h-full object-cover" alt="Placement Hero" />
+                                    <img src={webContent.placements_hero_image.startsWith('/uploads') ? `http://localhost:5000${webContent.placements_hero_image}` : webContent.placements_hero_image} className="w-full h-full object-cover" alt="Placement Hero" />
                                 ) : (
                                     <div className="w-full h-full flex items-center justify-center text-slate-400 uppercase font-bold text-xs">No Image Selected</div>
                                 )}
@@ -611,7 +752,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                                 <label className="block text-[10px] font-black uppercase text-slate-500 mb-4 tracking-tighter italic">Side Showcase Image</label>
                                 <div className="aspect-[4/5] bg-slate-100 rounded-sm overflow-hidden border border-slate-200 relative group">
                                     {webContent.placements_side_image ? (
-                                        <img src={webContent.placements_side_image.startsWith('/uploads') ? `https://landing-page-02pm.onrender.com${webContent.placements_side_image}` : webContent.placements_side_image} className="w-full h-full object-cover" alt="Side" />
+                                        <img src={webContent.placements_side_image.startsWith('/uploads') ? `http://localhost:5000${webContent.placements_side_image}` : webContent.placements_side_image} className="w-full h-full object-cover" alt="Side" />
                                     ) : (
                                         <div className="w-full h-full flex flex-col items-center justify-center opacity-20">
                                             <ImageIcon size={64} />
@@ -626,6 +767,87 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                             </div>
                         </div>
                 </div>
+
+                {/* Top Recruiters Manager */}
+                <div className="bg-slate-900 text-white p-8">
+                    <h4 className="text-[10px] font-black uppercase text-white/40 tracking-widest mb-6 italic underline decoration-[#cc0000] decoration-2 underline-offset-8">Top Recruiter Logos</h4>
+                    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                        {recruiterLogos.map((logo, idx) => (
+                            <div key={idx} className="relative group aspect-video bg-white/5 border border-white/10 rounded-sm overflow-hidden p-4">
+                                <img src={logo.startsWith('http') ? logo : `http://localhost:5000${logo}`} className="w-full h-full object-contain filter brightness-0 invert" alt="Recruiter" />
+                                <button type="button" onClick={() => removeRecruiterLogo(idx)} className="absolute inset-0 bg-red-600/90 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white font-black text-[10px] uppercase tracking-tighter">
+                                    Remove Logo
+                                </button>
+                            </div>
+                        ))}
+                        <label className={`cursor-pointer aspect-video border-2 border-dashed border-white/20 rounded-sm flex flex-col items-center justify-center transition-all hover:border-[#cc0000] hover:bg-white/5 ${uploading ? 'opacity-50' : ''}`}>
+                            <Upload className="w-6 h-6 text-white/40 mb-2" />
+                            <span className="text-[8px] font-black uppercase text-white/40">Add Company Logo</span>
+                            <input type="file" className="hidden" accept="image/*" onChange={handleRecruiterUpload} disabled={uploading} />
+                        </label>
+                    </div>
+                </div>
+
+                {/* Success Stories Manager */}
+                <div className="bg-white p-8 border border-slate-200">
+                    <h4 className="text-sm font-black uppercase text-[#003366] mb-8 flex items-center">
+                        <TrendingUp size={18} className="mr-3 text-[#cc0000]" /> Student Success Stories (Testimonials)
+                    </h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        {successStories.map((story, idx) => (
+                            <div key={idx} className="bg-slate-50 p-6 border border-slate-200 rounded-sm relative group shadow-sm">
+                                <button 
+                                    type="button"
+                                    onClick={() => handleSuccessStoryAction('remove', idx)}
+                                    className="absolute top-2 right-2 text-red-500 hover:bg-red-50 p-1 rounded-sm opacity-0 group-hover:opacity-100 transition-opacity"
+                                >
+                                    <XCircle size={16} />
+                                </button>
+                                <div className="flex gap-6 mb-6">
+                                    <div className="w-24 h-24 bg-white border border-slate-200 rounded-full overflow-hidden flex-shrink-0 relative group/img">
+                                        {story.image ? (
+                                            <img src={story.image.startsWith('/uploads') ? `http://localhost:5000${story.image}` : story.image} className="w-full h-full object-cover" alt="Student" />
+                                        ) : (
+                                            <div className="w-full h-full flex flex-col items-center justify-center text-slate-300">
+                                                <ImageIcon size={20} />
+                                            </div>
+                                        )}
+                                        <label className="absolute inset-0 bg-black/60 opacity-0 group-hover/img:opacity-100 flex items-center justify-center cursor-pointer transition-opacity">
+                                            <Upload size={14} className="text-white" />
+                                            <input type="file" className="hidden" onChange={(e) => handleSuccessImageUpload(e, idx)} />
+                                        </label>
+                                    </div>
+                                    <div className="flex-1 space-y-3">
+                                        <div>
+                                            <label className="text-[7px] font-black uppercase text-slate-400">Student Name</label>
+                                            <input type="text" className="w-full border-b border-slate-200 bg-transparent text-xs font-bold py-1" value={story.name || ''} onChange={e => handleSuccessStoryAction('update', idx, 'name', e.target.value)} />
+                                        </div>
+                                        <div>
+                                            <label className="text-[7px] font-black uppercase text-slate-400">Placed At (Company)</label>
+                                            <input type="text" className="w-full border-b border-slate-200 bg-transparent text-xs font-bold py-1" value={story.company || ''} onChange={e => handleSuccessStoryAction('update', idx, 'company', e.target.value)} />
+                                        </div>
+                                        <div>
+                                            <label className="text-[7px] font-black uppercase text-slate-400">Package (LPA)</label>
+                                            <input type="text" className="w-full border-b border-slate-200 bg-transparent text-xs font-bold py-1" value={story.package || ''} onChange={e => handleSuccessStoryAction('update', idx, 'package', e.target.value)} />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label className="text-[7px] font-black uppercase text-slate-400">Success Quote / Story</label>
+                                    <textarea rows="3" className="w-full border border-slate-200 bg-white p-3 text-[11px] font-medium mt-1 outline-none focus:border-[#cc0000]" value={story.text || ''} onChange={e => handleSuccessStoryAction('update', idx, 'text', e.target.value)} />
+                                </div>
+                            </div>
+                        ))}
+                        <button 
+                            type="button"
+                            onClick={() => handleSuccessStoryAction('add')}
+                            className="border-2 border-dashed border-slate-200 rounded-sm flex flex-col items-center justify-center p-12 hover:border-[#cc0000] hover:bg-slate-50 transition-all text-slate-400 hover:text-[#cc0000] group"
+                        >
+                            <Plus size={32} className="mb-3 transform group-hover:rotate-90 transition-transform" />
+                            <span className="text-[10px] font-black uppercase tracking-[3px]">Add New Success Story</span>
+                        </button>
+                    </div>
+                </div>
             </section>
         )}
 
@@ -639,7 +861,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                             <label className="block text-[10px] font-black uppercase text-white/50 mb-3">Hero Poster</label>
                             <div className="aspect-video bg-white/5 border border-white/10 rounded-sm overflow-hidden relative group">
                                 {webContent.research_hero_image ? (
-                                    <img src={webContent.research_hero_image.startsWith('/uploads') ? `https://landing-page-02pm.onrender.com${webContent.research_hero_image}` : webContent.research_hero_image} className="w-full h-full object-cover" alt="Research Hero" />
+                                    <img src={webContent.research_hero_image.startsWith('/uploads') ? `http://localhost:5000${webContent.research_hero_image}` : webContent.research_hero_image} className="w-full h-full object-cover" alt="Research Hero" />
                                 ) : (
                                     <div className="w-full h-full flex items-center justify-center text-white/20 font-black uppercase">No Image</div>
                                 )}
@@ -691,7 +913,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                                 <label className="block text-[10px] font-black uppercase text-slate-500 mb-4 tracking-tighter italic">Showcase Image</label>
                                 <div className="aspect-square bg-slate-100 border-2 border-dashed border-slate-200 flex flex-col items-center justify-center relative group overflow-hidden">
                                     {webContent.research_intro_image ? (
-                                        <img src={webContent.research_intro_image.startsWith('/uploads') ? `https://landing-page-02pm.onrender.com${webContent.research_intro_image}` : webContent.research_intro_image} className="w-full h-full object-cover" alt="Research Showcase" />
+                                        <img src={webContent.research_intro_image.startsWith('/uploads') ? `http://localhost:5000${webContent.research_intro_image}` : webContent.research_intro_image} className="w-full h-full object-cover" alt="Research Showcase" />
                                     ) : (
                                         <div className="text-slate-300 flex flex-col items-center">
                                             <Microscope size={48} />
@@ -719,7 +941,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                             <label className="block text-[10px] font-black uppercase text-slate-500 mb-4 tracking-tighter">Hero Background Image</label>
                             <div className="aspect-video bg-slate-200 rounded-sm relative group overflow-hidden border border-slate-300">
                                 {webContent.innovations_hero_image ? (
-                                    <img src={webContent.innovations_hero_image.startsWith('/uploads') ? `https://landing-page-02pm.onrender.com${webContent.innovations_hero_image}` : webContent.innovations_hero_image} className="w-full h-full object-cover" alt="Innovation Hero" />
+                                    <img src={webContent.innovations_hero_image.startsWith('/uploads') ? `http://localhost:5000${webContent.innovations_hero_image}` : webContent.innovations_hero_image} className="w-full h-full object-cover" alt="Innovation Hero" />
                                 ) : (
                                     <div className="w-full h-full flex items-center justify-center text-slate-400 uppercase font-bold text-xs">No Image Selected</div>
                                 )}
@@ -768,7 +990,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                                 <label className="block text-[10px] font-black uppercase text-slate-500 mb-4 tracking-tighter italic">Intro Showcase Image</label>
                                 <div className="aspect-video bg-slate-100 rounded-sm overflow-hidden border border-slate-200 relative group">
                                     {webContent.innovations_intro_image ? (
-                                        <img src={webContent.innovations_intro_image.startsWith('/uploads') ? `https://landing-page-02pm.onrender.com${webContent.innovations_intro_image}` : webContent.innovations_intro_image} className="w-full h-full object-cover" alt="Intro" />
+                                        <img src={webContent.innovations_intro_image.startsWith('/uploads') ? `http://localhost:5000${webContent.innovations_intro_image}` : webContent.innovations_intro_image} className="w-full h-full object-cover" alt="Intro" />
                                     ) : (
                                         <div className="w-full h-full flex flex-col items-center justify-center opacity-20">
                                             <Rocket size={64} />
@@ -860,7 +1082,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                     <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
                         {galleryImages.map((img, idx) => (
                             <div key={idx} className="relative group aspect-video bg-white border border-slate-200 rounded-sm overflow-hidden">
-                                <img src={img.startsWith('http') ? img : `https://landing-page-02pm.onrender.com${img}`} className="w-full h-full object-cover" alt="Gallery item" />
+                                <img src={img.startsWith('http') ? img : `http://localhost:5000${img}`} className="w-full h-full object-cover" alt="Gallery item" />
                                 <button type="button" onClick={() => removeGalleryImage(idx)} className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white font-black text-[10px] uppercase">
                                     Remove
                                 </button>
@@ -873,6 +1095,120 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                         </label>
                     </div>
                     <p className="text-[10px] text-slate-400 italic">Photos appearing in the "Moments of Excellence" slider on the home page.</p>
+                </div>
+            </section>
+        )}
+
+        {/* FOOTER CMS MODE */}
+        {mode === 'footer-cms' && (
+            <section className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
+                <div className="bg-slate-50 p-8 border border-slate-200">
+                    <h4 className="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-8">Institutional Description & Social</h4>
+                    <div className="space-y-6">
+                        <div>
+                            <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Short Description</label>
+                            <textarea 
+                                rows="3" 
+                                className="w-full border-b-2 border-slate-200 bg-white py-3 px-4 outline-none focus:border-[#cc0000] font-bold text-sm resize-none" 
+                                value={webContent.footer_desc || ''} 
+                                onChange={e => setWebContent({...webContent, footer_desc: e.target.value})}
+                                placeholder="Arya Sabhyata Group is a leading provider..."
+                            />
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div>
+                                <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Facebook URL</label>
+                                <input type="text" className="w-full border-b-2 border-slate-200 bg-white py-2 px-3 outline-none focus:border-[#cc0000] font-bold text-sm" value={webContent.footer_facebook || ''} onChange={e => setWebContent({...webContent, footer_facebook: e.target.value})} placeholder="https://facebook.com/..." />
+                            </div>
+                            <div>
+                                <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Twitter URL</label>
+                                <input type="text" className="w-full border-b-2 border-slate-200 bg-white py-2 px-3 outline-none focus:border-[#cc0000] font-bold text-sm" value={webContent.footer_twitter || ''} onChange={e => setWebContent({...webContent, footer_twitter: e.target.value})} placeholder="https://twitter.com/..." />
+                            </div>
+                            <div>
+                                <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Instagram URL</label>
+                                <input type="text" className="w-full border-b-2 border-slate-200 bg-white py-2 px-3 outline-none focus:border-[#cc0000] font-bold text-sm" value={webContent.footer_instagram || ''} onChange={e => setWebContent({...webContent, footer_instagram: e.target.value})} placeholder="https://instagram.com/..." />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div className="bg-white p-8 border border-slate-100 shadow-sm">
+                        <h4 className="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-6 italic italic-offset-4 underline decoration-[#cc0000] decoration-2">Institutional Links</h4>
+                        <div className="space-y-4">
+                            {[1, 2, 3, 4].map(i => (
+                                <div key={i} className="flex space-x-2">
+                                    <input 
+                                        type="text" 
+                                        className="flex-1 border-b border-slate-200 py-2 outline-none focus:border-[#cc0000] text-xs font-bold" 
+                                        placeholder={`Link ${i} Label`} 
+                                        value={webContent[`footer_inst_link${i}_text`] || ''} 
+                                        onChange={e => setWebContent({...webContent, [`footer_inst_link${i}_text`]: e.target.value})}
+                                    />
+                                    <input 
+                                        type="text" 
+                                        className="flex-1 border-b border-slate-200 py-2 outline-none focus:border-[#cc0000] text-xs font-bold opacity-60" 
+                                        placeholder={`URL ${i}`} 
+                                        value={webContent[`footer_inst_link${i}_url`] || ''} 
+                                        onChange={e => setWebContent({...webContent, [`footer_inst_link${i}_url`]: e.target.value})}
+                                    />
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                    <div className="bg-white p-8 border border-slate-100 shadow-sm">
+                        <h4 className="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-6 italic italic-offset-4 underline decoration-[#cc0000] decoration-2">Academic Links</h4>
+                        <div className="space-y-4">
+                            {[1, 2, 3, 4].map(i => (
+                                <div key={i} className="flex space-x-2">
+                                    <input 
+                                        type="text" 
+                                        className="flex-1 border-b border-slate-200 py-2 outline-none focus:border-[#cc0000] text-xs font-bold" 
+                                        placeholder={`Link ${i} Label`} 
+                                        value={webContent[`footer_acad_link${i}_text`] || ''} 
+                                        onChange={e => setWebContent({...webContent, [`footer_acad_link${i}_text`]: e.target.value})}
+                                    />
+                                    <input 
+                                        type="text" 
+                                        className="flex-1 border-b border-slate-200 py-2 outline-none focus:border-[#cc0000] text-xs font-bold opacity-60" 
+                                        placeholder={`URL ${i}`} 
+                                        value={webContent[`footer_acad_link${i}_url`] || ''} 
+                                        onChange={e => setWebContent({...webContent, [`footer_acad_link${i}_url`]: e.target.value})}
+                                    />
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+
+                <div className="bg-slate-900 text-white p-8 rounded-sm">
+                    <h4 className="text-[10px] font-black uppercase text-white/40 tracking-widest mb-8">Reach Us Details</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div>
+                            <label className="block text-[8px] font-black uppercase text-[#cc0000] mb-2 tracking-widest">Office Address</label>
+                            <textarea rows="3" className="w-full bg-white/5 border border-white/10 p-3 outline-none focus:border-[#cc0000] font-bold text-xs resize-none" value={webContent.contact_address || ''} onChange={e => setWebContent({...webContent, contact_address: e.target.value})} />
+                        </div>
+                        <div className="space-y-6">
+                            <div>
+                                <label className="block text-[8px] font-black uppercase text-[#cc0000] mb-2 tracking-widest">Primary Phone</label>
+                                <input type="text" className="w-full bg-white/5 border border-white/10 p-3 outline-none focus:border-[#cc0000] font-bold text-xs" value={webContent.contact_phone || ''} onChange={e => setWebContent({...webContent, contact_phone: e.target.value})} />
+                            </div>
+                            <div>
+                                <label className="block text-[8px] font-black uppercase text-[#cc0000] mb-2 tracking-widest">Admissions Email</label>
+                                <input type="text" className="w-full bg-white/5 border border-white/10 p-3 outline-none focus:border-[#cc0000] font-bold text-xs" value={webContent.contact_email || ''} onChange={e => setWebContent({...webContent, contact_email: e.target.value})} />
+                            </div>
+                        </div>
+                        <div className="space-y-6">
+                            <div>
+                                <label className="block text-[8px] font-black uppercase text-amber-500 mb-2 tracking-widest">Copyright Text</label>
+                                <input type="text" className="w-full bg-white/5 border border-white/10 p-3 outline-none focus:border-amber-500 font-bold text-xs" value={webContent.footer_copyright || ''} onChange={e => setWebContent({...webContent, footer_copyright: e.target.value})} placeholder="© 2026 Arya Sabhyata Group..." />
+                            </div>
+                            <div>
+                                <label className="block text-[8px] font-black uppercase text-amber-500 mb-2 tracking-widest">Managed By Text</label>
+                                <input type="text" className="w-full bg-white/5 border border-white/10 p-3 outline-none focus:border-amber-500 font-bold text-xs" value={webContent.footer_managed_by || ''} onChange={e => setWebContent({...webContent, footer_managed_by: e.target.value})} placeholder="Managed by Palit Education Trust" />
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </section>
         )}
@@ -891,6 +1227,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
              mode === 'innovation-page' ? 'PUBLISH INNOVATION PAGE' :
              mode === 'student-desk-cms' ? 'PUBLISH STUDENT DESK' :
              mode === 'contact-cms' ? 'PUBLISH CONTACT PAGE' :
+             mode === 'footer-cms' ? 'PUBLISH FOOTER UPDATES' :
              'SAVE GALLERY UPDATES'}
           </button>
         </div>

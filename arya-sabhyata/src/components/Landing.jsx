@@ -9,6 +9,7 @@ import Hero from './landing/Hero';
 import ProgramGrid from './landing/ProgramGrid';
 import HomeAbout from './landing/HomeAbout';
 import CourseSections from './landing/CourseSections';
+import SuccessMarquee from './landing/SuccessMarquee';
 import GallerySlider from './landing/GallerySlider';
 import Footer from './landing/Footer';
 import EnquiryModal from './landing/EnquiryModal';
@@ -16,7 +17,6 @@ import EnquiryModal from './landing/EnquiryModal';
 const Landing = () => {
     const [isScrolled, setIsScrolled] = useState(false);
     const [isInquiryOpen, setIsInquiryOpen] = useState(false);
-    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [content, setContent] = useState({});
 
     useEffect(() => {
@@ -41,17 +41,23 @@ const Landing = () => {
         }
     };
 
+    const successStories = (() => {
+        try {
+            return content.placements_success_stories ? JSON.parse(content.placements_success_stories) : [];
+        } catch(e) {
+            return [];
+        }
+    })();
+
     return (
         <div className="min-h-screen bg-slate-50 font-sans text-slate-900 overflow-x-hidden">
             
             {/* 1. TOP INFO BAR & NEWS TICKER */}
-            {!isScrolled && <TopBar data={{ news: content.ticker_news, email: content.contact_email, phone: content.contact_phone }} />}
+            {!isScrolled && <TopBar data={content} />}
 
             {/* 2. MAIN NAVIGATION */}
             <Header 
                 isScrolled={isScrolled} 
-                mobileMenuOpen={mobileMenuOpen} 
-                setMobileMenuOpen={setMobileMenuOpen} 
                 onApply={() => setIsInquiryOpen(true)}
                 colleges={content.colleges_list}
                 placements={content.placements_list}
@@ -77,7 +83,7 @@ const Landing = () => {
             }} />
 
             {/* 4. COLORED BOX GRID */}
-            <ProgramGrid />
+            <ProgramGrid onInquiry={() => setIsInquiryOpen(true)} />
 
             {/* 5. CONTENT SECTION / ABOUT */}
             <HomeAbout data={{ 
@@ -91,9 +97,12 @@ const Landing = () => {
             }} />
 
             {/* 6. COURSE GRID */}
-            <CourseSections data={{ title: content.course_section_title, highlight: content.course_section_highlight }} />
+            <CourseSections 
+                onInquiry={() => setIsInquiryOpen(true)}
+                data={{ title: content.course_section_title, highlight: content.course_section_highlight }} 
+            />
 
-            {/* 7. PHOTO GALLERY SLIDER */}
+            {/* 7. PHOTO GALLERY SLIDER (Moments of Excellence) */}
             <GallerySlider images={(() => {
                 try {
                     return content.gallery_images ? JSON.parse(content.gallery_images) : [];
@@ -102,12 +111,11 @@ const Landing = () => {
                 }
             })()} />
 
+            {/* 7.5 SUCCESS MARQUEE */}
+            <SuccessMarquee stories={successStories} />
+
             {/* 8. FOOTER */}
-            <Footer data={{ 
-                phone: content.contact_phone, 
-                email: content.contact_email,
-                address: content.contact_address
-            }} />
+            <Footer data={content} />
 
             {/* 9. ADMISSION ENQUIRY TAB (Techno India Style) */}
             <button 

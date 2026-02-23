@@ -1,11 +1,50 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, CheckCircle2 } from 'lucide-react';
 import api from '../../utils/axios';
 
 const EnquiryModal = ({ isOpen, onClose }) => {
-    const [formData, setFormData] = useState({ name: '', email: '', phone: '', program: 'B.Tech (Computer Science)' });
+    const [formData, setFormData] = useState({ name: '', email: '', phone: '', college: '', program: '' });
     const [loading, setLoading] = useState(false);
     const [submitted, setSubmitted] = useState(false);
+    const [colleges, setColleges] = useState([]);
+    const [availablePrograms, setAvailablePrograms] = useState([]);
+
+    useEffect(() => {
+        fetchColleges();
+    }, []);
+
+    const fetchColleges = async () => {
+        try {
+            const res = await api.get('/colleges/active');
+            setColleges(res.data.data);
+            
+            // Set first college as default if available
+            if (res.data.data.length > 0) {
+                const firstCollege = res.data.data[0];
+                setFormData(prev => ({ 
+                    ...prev, 
+                    college: firstCollege.name,
+                    program: firstCollege.programs && firstCollege.programs.length > 0 ? firstCollege.programs[0] : firstCollege.name
+                }));
+                setAvailablePrograms(firstCollege.programs || []);
+            }
+        } catch (err) {
+            console.error('Failed to fetch colleges', err);
+        }
+    };
+
+    const handleCollegeChange = (e) => {
+        const collegeName = e.target.value;
+        const selectedCollege = colleges.find(c => c.name === collegeName);
+        
+        const programs = selectedCollege?.programs || [];
+        setAvailablePrograms(programs);
+        setFormData({
+            ...formData,
+            college: collegeName,
+            program: programs.length > 0 ? programs[0] : collegeName
+        });
+    };
 
     if (!isOpen) return null;
 
@@ -13,9 +52,9 @@ const EnquiryModal = ({ isOpen, onClose }) => {
         e.preventDefault();
         setLoading(true);
         try {
-            await api.post('/leads/submit', formData);
+            await api.post('/leads/submit', { ...formData, leadType: 'Admission' });
             setSubmitted(true);
-            setFormData({ name: '', email: '', phone: '', program: 'B.Tech (Computer Science)' });
+            setFormData({ name: '', email: '', phone: '', college: formData.college, program: formData.program });
             setTimeout(() => {
                 setSubmitted(false);
                 onClose();
@@ -64,16 +103,37 @@ const EnquiryModal = ({ isOpen, onClose }) => {
                                     value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})}
                                 />
                             </div>
-                            <div>
-                                <select 
-                                    className="w-full border-b-2 border-slate-200 py-3 text-xs font-black text-slate-700 outline-none focus:border-[#cc0000] tracking-widest uppercase bg-transparent"
-                                    value={formData.program} onChange={e => setFormData({...formData, program: e.target.value})}
-                                >
-                                    <option>B.Tech (Computer Science)</option>
-                                    <option>B.Tech (IT)</option>
-                                    <option>MBA (Management)</option>
-                                    <option>Diploma Programs</option>
-                                </select>
+                            <div className="grid grid-cols-2 gap-6">
+                                <div>
+                                    <label className="block text-[8px] font-black text-slate-400 mb-1 uppercase tracking-widest">Select College</label>
+                                    <select 
+                                        className="w-full border-b-2 border-slate-200 py-2 text-xs font-black text-slate-700 outline-none focus:border-[#cc0000] tracking-widest uppercase bg-transparent"
+                                        value={formData.college} onChange={handleCollegeChange}
+                                    >
+                                        {colleges.length > 0 ? (
+                                            colleges.map((c, idx) => (
+                                                <option key={idx} value={c.name}>{c.name}</option>
+                                            ))
+                                        ) : (
+                                            <option value="">No Colleges Available</option>
+                                        )}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="block text-[8px] font-black text-slate-400 mb-1 uppercase tracking-widest">Select Program</label>
+                                    <select 
+                                        className="w-full border-b-2 border-slate-200 py-2 text-xs font-black text-slate-700 outline-none focus:border-[#cc0000] tracking-widest uppercase bg-transparent"
+                                        value={formData.program} onChange={e => setFormData({...formData, program: e.target.value})}
+                                    >
+                                        {availablePrograms.length > 0 ? (
+                                            availablePrograms.map((p, idx) => (
+                                                <option key={idx} value={p}>{p}</option>
+                                            ))
+                                        ) : (
+                                            <option value={formData.college}>{formData.college || 'N/A'}</option>
+                                        )}
+                                    </select>
+                                </div>
                             </div>
                             <button 
                                 type="submit" disabled={loading}

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import api from '../utils/axios';
 import { useAuth } from './auth/AuthContext';
 import * as XLSX from 'xlsx';
@@ -14,6 +14,7 @@ import InquiriesTable from './admin/InquiriesTable';
 import WebControl from './admin/WebControl';
 import InstitutionalStructure from './admin/InstitutionalStructure';
 import LeadModal from './admin/LeadModal';
+import CollegeManager from './admin/CollegeManager';
 
 const AdminPortal = () => {
   const { logout } = useAuth();
@@ -22,13 +23,13 @@ const AdminPortal = () => {
   // Derived state from URL path
   const activePage = location.pathname.split('/').pop() || 'overview';
   
-  const [institutionalTab, setInstitutionalTab] = useState('colleges_list');
+  // const [institutionalTab, setInstitutionalTab] = useState('colleges_list');
   const [loading, setLoading] = useState(true);
   const [webContent, setWebContent] = useState({});
   const [savingWeb, setSavingWeb] = useState(false);
   const [studentLeads, setStudentLeads] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [newLead, setNewLead] = useState({ name: '', email: '', phone: '', program: 'B.Tech (Computer Science)' });
+  const [newLead, setNewLead] = useState({ name: '', email: '', phone: '', college: '', program: '' });
   const [stats, setStats] = useState([]);
 
   // Fetch Data on Mount
@@ -37,20 +38,26 @@ const AdminPortal = () => {
     fetchWebContent();
   }, []);
 
-  // Update Stats when studentLeads change
+  // Update Stats based on CURRENTLY VIEWED leads
   useEffect(() => {
-    const total = studentLeads.length;
-    const pending = studentLeads.filter(l => l.status === 'New').length;
-    const enrolled = studentLeads.filter(l => l.status === 'Enrolled').length;
+    const leadsToCalculate = activePage === 'messages' 
+      ? studentLeads.filter(l => l.leadType === 'Message')
+      : activePage === 'inquiries'
+        ? studentLeads.filter(l => l.leadType === 'Admission')
+        : studentLeads;
+
+    const total = leadsToCalculate.length;
+    const pending = leadsToCalculate.filter(l => l.status === 'New').length;
+    const enrolled = leadsToCalculate.filter(l => l.status === 'Enrolled').length;
     const rate = total > 0 ? ((enrolled / total) * 100).toFixed(1) : 0;
 
     setStats([
-      { label: 'Total Inquiries', value: total.toString(), change: `+${total}`, trend: 'up', icon: Users },
+      { label: activePage === 'messages' ? 'Total Messages' : 'Total Inquiries', value: total.toString(), change: `+${total}`, trend: 'up', icon: Users },
       { label: 'Pending Follow-ups', value: pending.toString(), change: pending.toString(), trend: 'down', icon: Clock },
-      { label: 'Enrolled Students', value: enrolled.toString(), change: `+${enrolled}`, trend: 'up', icon: CheckCircle },
+      { label: activePage === 'messages' ? 'Resolved' : 'Enrolled', value: enrolled.toString(), change: `+${enrolled}`, trend: 'up', icon: CheckCircle },
       { label: 'Conversion Rate', value: `${rate}%`, change: `${rate}%`, trend: 'up', icon: Users }
     ]);
-  }, [studentLeads]);
+  }, [studentLeads, activePage]);
 
   const fetchLeads = async () => {
     try {
@@ -115,12 +122,16 @@ const AdminPortal = () => {
   const handleAddLead = async (e) => {
     e.preventDefault();
     try {
-      await api.post('/leads/submit', newLead);
+      const leadData = {
+        ...newLead,
+        leadType: activePage === 'messages' ? 'Message' : 'Admission'
+      };
+      await api.post('/leads/submit', leadData);
       setIsModalOpen(false);
-      setNewLead({ name: '', email: '', phone: '', program: 'B.Tech (Computer Science)' });
+      setNewLead({ name: '', email: '', phone: '', college: '', program: '' });
       fetchLeads();
     } catch (err) {
-      alert("Failed to add inquiry");
+      alert("Failed to add record");
     }
   };
 
@@ -146,10 +157,16 @@ const AdminPortal = () => {
 
   const handleExport = () => {
     if (studentLeads.length === 0) return alert("No data to export");
-    const dataToExport = studentLeads.map(lead => ({
+    const dataToExport = studentLeads.filter(l => {
+      if (activePage === 'messages') return l.leadType === 'Message';
+      if (activePage === 'inquiries') return l.leadType === 'Admission';
+      return true;
+    }).map(lead => ({
+      'Type': lead.leadType,
       'Name': lead.name,
       'Email': lead.email,
       'Phone': lead.phone,
+      'College': lead.college || 'N/A',
       'Program': lead.program,
       'Status': lead.status,
       'Date': new Date(lead.createdAt).toLocaleDateString()
@@ -176,24 +193,27 @@ const AdminPortal = () => {
                activePage === 'innovation-page' ? 'Innovation Hub Editor' :
                activePage === 'student-desk-cms' ? 'Student Desk Portal' :
                activePage === 'contact-cms' ? 'Contact Page Manager' :
+               activePage === 'footer-cms' ? 'Footer Content Editor' :
                activePage === 'academic-links' ? 'Academic Institutions' :
                activePage === 'placement-cms' ? 'Placement Portals' :
                activePage === 'research-cms' ? 'Research & Development' :
                activePage === 'journals-cms' ? 'Publication & Journals' :
                activePage === 'innovations-cms' ? 'Innovations Hub' :
+               activePage === 'colleges' ? 'College & School Manager' :
                activePage === 'institutional-setup' ? 'Institutional Structure' : 
-               'Admissions Management'}
+               activePage === 'messages' ? 'General Messages' :
+               'Admission Management'}
             </h2>
             <p className="text-slate-500 font-bold uppercase text-[10px] tracking-widest mt-1">Arya Sabhyata Group Portal</p>
           </div>
           
-          {!['home-cms', 'about-cms', 'gallery-cms', 'placement-page', 'research-page', 'innovation-page', 'student-desk-cms', 'contact-cms', 'academic-links', 'placement-cms', 'research-cms', 'journals-cms', 'innovations-cms', 'institutional-setup'].includes(activePage) && (
+          {!['home-cms', 'about-cms', 'gallery-cms', 'placement-page', 'research-page', 'innovation-page', 'student-desk-cms', 'contact-cms', 'footer-cms', 'academic-links', 'placement-cms', 'research-cms', 'journals-cms', 'innovations-cms', 'institutional-setup', 'colleges'].includes(activePage) && (
             <div className="flex items-center space-x-4">
               <button 
                 onClick={() => setIsModalOpen(true)}
                 className="bg-[#cc0000] text-white px-6 py-3 rounded-sm font-black uppercase text-xs tracking-widest flex items-center hover:bg-slate-900 transition-all shadow-xl"
               >
-                <Plus className="w-4 h-4 mr-2" /> Add New Inquiry
+                <Plus className="w-4 h-4 mr-2" /> {activePage === 'messages' ? 'Add New Message' : 'Add New Inquiry'}
               </button>
               <button 
                 onClick={handleExport}
@@ -207,7 +227,9 @@ const AdminPortal = () => {
 
         <StatsGrid stats={stats} />
 
-        {['home-cms', 'about-cms', 'gallery-cms', 'placement-page', 'research-page', 'innovation-page', 'student-desk-cms', 'contact-cms'].includes(activePage) ? (
+        {activePage === 'colleges' ? (
+          <CollegeManager />
+        ) : ['home-cms', 'about-cms', 'gallery-cms', 'placement-page', 'research-page', 'innovation-page', 'student-desk-cms', 'contact-cms', 'footer-cms'].includes(activePage) ? (
           <WebControl 
             webContent={webContent} 
             setWebContent={setWebContent} 
@@ -231,10 +253,15 @@ const AdminPortal = () => {
           />
         ) : (
           <InquiriesTable 
-            studentLeads={studentLeads} 
+            studentLeads={studentLeads.filter(l => {
+              if (activePage === 'messages') return l.leadType === 'Message';
+              if (activePage === 'inquiries') return l.leadType === 'Admission';
+              return true;
+            })} 
             loading={loading} 
             handleUpdateStatus={handleUpdateStatus} 
             handleDeleteLead={handleDeleteLead} 
+            mode={activePage === 'messages' ? 'Message' : 'Admission'}
           />
         )}
 

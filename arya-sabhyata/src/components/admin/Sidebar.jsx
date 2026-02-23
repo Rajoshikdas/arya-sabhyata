@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { LayoutDashboard, Users, Settings, CheckCircle, LogOut } from 'lucide-react';
+import { LayoutDashboard, Users, Settings, CheckCircle, LogOut, GraduationCap, MessageSquare } from 'lucide-react';
 
 const Sidebar = ({ activePage, logout }) => {
   return (
@@ -12,12 +12,19 @@ const Sidebar = ({ activePage, logout }) => {
         />
         <p className="text-[10px] font-black uppercase text-slate-500 tracking-[3px]">Management Suite</p>
       </div>
-      <nav className="flex-1 p-4 space-y-2">
+      <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
         <Link to="/admin" className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg ${activePage === 'admin' || activePage === 'overview' ? 'bg-amber-600' : 'hover:bg-slate-800'}`}>
           <LayoutDashboard className="w-5 h-5" /> <span>Overview</span>
         </Link>
         <Link to="/admin/inquiries" className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg ${activePage === 'inquiries' ? 'bg-amber-600' : 'hover:bg-slate-800'}`}>
-          <Users className="w-5 h-5" /> <span>Admissions</span>
+          <Users className="w-5 h-5" /> <span>Admission Inquiries</span>
+        </Link>
+        <Link to="/admin/messages" className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg ${activePage === 'messages' ? 'bg-amber-600' : 'hover:bg-slate-800'}`}>
+          <MessageSquare className="w-5 h-5" /> <span>General Messages</span>
+        </Link>
+
+        <Link to="/admin/colleges" className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg ${activePage === 'colleges' ? 'bg-amber-600' : 'hover:bg-slate-800'}`}>
+          <GraduationCap className="w-5 h-5" /> <span>Colleges & Schools</span>
         </Link>
         
         <div className="pt-4 pb-2 px-4">
@@ -47,6 +54,9 @@ const Sidebar = ({ activePage, logout }) => {
         </Link>
         <Link to="/admin/contact-cms" className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg ${activePage === 'contact-cms' ? 'bg-amber-600' : 'hover:bg-slate-800'}`}>
           <LayoutDashboard className="w-5 h-5" /> <span>Contact Page</span>
+        </Link>
+        <Link to="/admin/footer-cms" className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg ${activePage === 'footer-cms' ? 'bg-amber-600' : 'hover:bg-slate-800'}`}>
+          <LayoutDashboard className="w-5 h-5" /> <span>Footer Editor</span>
         </Link>
 
         <div className="pt-4 pb-2 px-4">

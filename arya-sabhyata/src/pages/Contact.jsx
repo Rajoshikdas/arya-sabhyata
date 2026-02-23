@@ -9,6 +9,16 @@ import api from '../utils/axios';
 const Contact = () => {
     const [isScrolled, setIsScrolled] = useState(false);
     const [isInquiryOpen, setIsInquiryOpen] = useState(false);
+    const [formData, setFormData] = useState({
+        name: '',
+        email: '',
+        phone: '',
+        college: '',
+        subject: '',
+        message: ''
+    });
+    const [activeColleges, setActiveColleges] = useState([]);
+    const [availablePrograms, setAvailablePrograms] = useState([]);
     const [content, setContent] = useState({});
     const [formStatus, setFormStatus] = useState(null);
 
@@ -17,8 +27,41 @@ const Contact = () => {
         const handleScroll = () => setIsScrolled(window.scrollY > 50);
         window.addEventListener('scroll', handleScroll);
         fetchContent();
+        fetchColleges();
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
+
+    const fetchColleges = async () => {
+        try {
+            const res = await api.get('/colleges/active');
+            setActiveColleges(res.data.data);
+            
+            if (res.data.data.length > 0) {
+                const firstCollege = res.data.data[0];
+                setFormData(prev => ({ 
+                    ...prev, 
+                    college: firstCollege.name,
+                    subject: firstCollege.programs && firstCollege.programs.length > 0 ? firstCollege.programs[0] : firstCollege.name
+                }));
+                setAvailablePrograms(firstCollege.programs || []);
+            }
+        } catch (err) {
+            console.error('Failed to fetch colleges', err);
+        }
+    };
+
+    const handleCollegeChange = (e) => {
+        const collegeName = e.target.value;
+        const selectedCollege = activeColleges.find(c => c.name === collegeName);
+        
+        const progs = selectedCollege?.programs || [];
+        setAvailablePrograms(progs);
+        setFormData({
+            ...formData,
+            college: collegeName,
+            subject: progs.length > 0 ? progs[0] : collegeName
+        });
+    };
 
     const fetchContent = async () => {
         try {
@@ -33,21 +76,13 @@ const Contact = () => {
         }
     };
 
-    const colleges = (() => {
+    const collegesList = (() => {
         try {
             return content.colleges_list ? JSON.parse(content.colleges_list) : [];
         } catch(e) {
             return [];
         }
     })();
-
-    const [formData, setFormData] = useState({
-        name: '',
-        email: '',
-        phone: '',
-        subject: 'General Inquiry',
-        message: ''
-    });
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -60,7 +95,9 @@ const Contact = () => {
             // Map subject to program for the backend model
             const submissionData = {
                 ...formData,
-                program: formData.subject
+                program: formData.subject,
+                college: formData.college,
+                leadType: 'Message'
             };
             await api.post('/leads/submit', submissionData);
             setFormStatus('success');
@@ -68,7 +105,8 @@ const Contact = () => {
                 name: '',
                 email: '',
                 phone: '',
-                subject: 'General Inquiry',
+                college: activeColleges[0]?.name || '',
+                subject: activeColleges[0]?.programs?.[0] || activeColleges[0]?.name || 'General Inquiry',
                 message: ''
             });
             setTimeout(() => setFormStatus(null), 5000);
@@ -80,10 +118,9 @@ const Contact = () => {
 
     return (
         <div className="min-h-screen bg-slate-50 font-sans text-slate-900">
-            {!isScrolled && <TopBar data={{ news: content.ticker_news, email: content.contact_email, phone: content.contact_phone }} />}
+            {!isScrolled && <TopBar data={content} />}
             <Header 
                 isScrolled={isScrolled} 
-                setMobileMenuOpen={() => {}} 
                 onApply={() => setIsInquiryOpen(true)}
                 email={content.contact_email}
                 phone={content.contact_phone}
@@ -192,6 +229,45 @@ const Contact = () => {
                                     </div>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                                         <div className="space-y-2">
+                                            <label className="text-[10px] font-black uppercase text-slate-500">Select Institution *</label>
+                                            <select 
+                                                name="college"
+                                                value={formData.college}
+                                                onChange={handleCollegeChange}
+                                                required
+                                                className="w-full border-b-2 border-slate-100 py-4 outline-none focus:border-[#cc0000] font-bold text-sm bg-slate-50 px-4"
+                                            >
+                                                {activeColleges.length > 0 ? (
+                                                    activeColleges.map((c, idx) => (
+                                                        <option key={idx} value={c.name}>{c.name}</option>
+                                                    ))
+                                                ) : (
+                                                    <option value="">No Colleges Available</option>
+                                                )}
+                                            </select>
+                                        </div>
+                                        <div className="space-y-2">
+                                            <label className="text-[10px] font-black uppercase text-slate-500">Select Program *</label>
+                                            <select 
+                                                name="subject"
+                                                value={formData.subject}
+                                                onChange={handleChange}
+                                                required
+                                                className="w-full border-b-2 border-slate-100 py-4 outline-none focus:border-[#cc0000] font-bold text-sm bg-slate-50 px-4"
+                                            >
+                                                {availablePrograms.length > 0 ? (
+                                                    availablePrograms.map((p, idx) => (
+                                                        <option key={idx} value={p}>{p}</option>
+                                                    ))
+                                                ) : (
+                                                    <option value={formData.college}>{formData.college || 'N/A'}</option>
+                                                )}
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 md:grid-cols-1 gap-8">
+                                        <div className="space-y-2">
                                             <label className="text-[10px] font-black uppercase text-slate-500">Phone Number *</label>
                                             <input 
                                                 type="tel" 
@@ -202,20 +278,6 @@ const Contact = () => {
                                                 className="w-full border-b-2 border-slate-100 py-4 outline-none focus:border-[#cc0000] font-bold text-sm bg-slate-50 px-4" 
                                                 placeholder="+91 00000 00000" 
                                             />
-                                        </div>
-                                        <div className="space-y-2">
-                                            <label className="text-[10px] font-black uppercase text-slate-500">Subject</label>
-                                            <select 
-                                                name="subject"
-                                                value={formData.subject}
-                                                onChange={handleChange}
-                                                className="w-full border-b-2 border-slate-100 py-4 outline-none focus:border-[#cc0000] font-bold text-sm bg-slate-50 px-4"
-                                            >
-                                                <option>General Inquiry</option>
-                                                <option>Admission Support</option>
-                                                <option>Placement Portal Issue</option>
-                                                <option>Alumni Section</option>
-                                            </select>
                                         </div>
                                     </div>
                                     <div className="space-y-2">
@@ -271,7 +333,7 @@ const Contact = () => {
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {colleges.map((cat, idx) => (
+                        {collegesList.map((cat, idx) => (
                             <div key={idx} className="space-y-6">
                                 <div className="bg-slate-900 text-white py-3 px-6 rounded-sm inline-block">
                                     <h4 className="text-[10px] font-black uppercase tracking-widest">{cat.category || 'Institutional Group'}</h4>
@@ -306,11 +368,7 @@ const Contact = () => {
                 </div>
             </section>
 
-            <Footer data={{ 
-                phone: content.contact_phone, 
-                email: content.contact_email,
-                address: content.contact_address
-            }} />
+            <Footer data={content} />
 
             <EnquiryModal isOpen={isInquiryOpen} onClose={() => setIsInquiryOpen(false)} />
         </div>

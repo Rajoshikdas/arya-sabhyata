@@ -4,8 +4,6 @@ import { Link } from 'react-router-dom';
 
 const Header = ({ 
     isScrolled, 
-    mobileMenuOpen, 
-    setMobileMenuOpen, 
     onApply, 
     colleges = [], 
     placements = [],
@@ -17,6 +15,7 @@ const Header = ({
     phone = '+91 91234 56789'
 }) => {
     const [activeDropdown, setActiveDropdown] = useState(null);
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
     const parseSafe = (data) => {
         if (!data) return [];
@@ -31,12 +30,12 @@ const Header = ({
     const navLinks = [
         { name: 'Home', href: '/' },
         { name: 'About', href: '/about' },
-        { name: 'Academic', key: 'academic', hasDropdown: true },
+        { name: 'ACADEMIC', key: 'academic', hasDropdown: true },
         { name: 'Student Desk', href: '/student-desk' },
         { name: 'Placements', href: '/placements' },
         { name: 'News & Events', href: '/news-events' },
-        { name: 'Gallery', href: '/#gallery' },
-        { name: 'Research', key: 'research', hasDropdown: true },
+        { name: 'Gallery', href: '/gallery' },
+        { name: 'RESEARCH', key: 'research', hasDropdown: true },
         { name: 'Contact', href: '/contact' },
     ];
 

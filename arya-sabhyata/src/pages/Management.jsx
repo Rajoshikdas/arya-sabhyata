@@ -41,10 +41,9 @@ const Management = () => {
 
     return (
         <div className="min-h-screen bg-white font-sans text-slate-900">
-            {!isScrolled && <TopBar data={{ news: content.ticker_news, email: content.contact_email, phone: content.contact_phone }} />}
+            {!isScrolled && <TopBar data={content} />}
             <Header 
                 isScrolled={isScrolled} 
-                setMobileMenuOpen={() => {}} 
                 onApply={() => setIsInquiryOpen(true)}
                 email={content.contact_email}
                 phone={content.contact_phone}
@@ -117,7 +116,7 @@ const Management = () => {
                 </div>
             </section>
 
-            <Footer />
+            <Footer data={content} />
 
             <EnquiryModal isOpen={isInquiryOpen} onClose={() => setIsInquiryOpen(false)} />
         </div>

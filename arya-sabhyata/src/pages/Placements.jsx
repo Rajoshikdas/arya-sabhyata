@@ -42,10 +42,9 @@ const Placements = () => {
 
     return (
         <div className="min-h-screen bg-white font-sans text-slate-900">
-            {!isScrolled && <TopBar data={{ news: content.ticker_news, email: content.contact_email, phone: content.contact_phone }} />}
+            {!isScrolled && <TopBar data={content} />}
             <Header 
                 isScrolled={isScrolled} 
-                setMobileMenuOpen={() => {}} 
                 onApply={() => setIsInquiryOpen(true)}
                 email={content.contact_email}
                 phone={content.contact_phone}
@@ -117,30 +116,78 @@ const Placements = () => {
                 </div>
             </section>
 
-            {/* Recruiter Logos Placeholder */}
-            <section className="py-16 bg-white border-t border-slate-100 overflow-hidden">
+            {/* Recruiter Logos */}
+            <section className="py-24 bg-slate-900 overflow-hidden">
                 <div className="max-w-7xl mx-auto px-4">
-                    <h3 className="text-center text-slate-400 font-black uppercase text-[10px] tracking-[6px] mb-12">Our Top Recruiters</h3>
-                    <div className="flex flex-wrap justify-center gap-16 opacity-30 grayscale contrast-125">
+                    <h3 className="text-center text-white/30 font-black uppercase text-[10px] tracking-[8px] mb-16">Global Placement Partners</h3>
+                    <div className="flex flex-wrap justify-center gap-12 md:gap-20 items-center">
                         {( () => {
                             try {
                                 const recruiters = content.placements_recruiters ? JSON.parse(content.placements_recruiters) : [];
-                                return recruiters.length > 0 ? recruiters : ['TECH MAHINDRA', 'INFOSYS', 'TCS', 'WIPRO', 'COGNIZANT', 'AWS', 'MICROSOFT'];
+                                if (recruiters.length === 0) return ['TECH MAHINDRA', 'INFOSYS', 'TCS', 'WIPRO', 'COGNIZANT'].map((text, i) => <span key={i} className="text-xl font-black text-white/20">{text}</span>);
+                                return recruiters.map((logo, i) => (
+                                    <img 
+                                        key={i} 
+                                        src={getFullUrl(logo)} 
+                                        className="h-8 md:h-12 w-auto object-contain filter brightness-0 invert opacity-40 hover:opacity-100 transition-all duration-500" 
+                                        alt="Recruiter" 
+                                    />
+                                ));
                             } catch(e) {
-                                return ['TECH MAHINDRA', 'INFOSYS', 'TCS', 'WIPRO', 'COGNIZANT', 'AWS', 'MICROSOFT'];
+                                return ['TECH MAHINDRA', 'INFOSYS', 'TCS', 'WIPRO', 'COGNIZANT'].map((text, i) => <span key={i} className="text-xl font-black text-white/20">{text}</span>);
                             }
-                        })().map((logo, i) => (
-                            <span key={i} className="text-xl font-black">{logo}</span>
-                        ))}
+                        })() }
                     </div>
                 </div>
             </section>
 
-            <Footer data={{ 
-                phone: content.contact_phone, 
-                email: content.contact_email,
-                address: content.contact_address
-            }} />
+            {/* Success Stories Section */}
+            <section className="py-24 bg-slate-50">
+                <div className="max-w-7xl mx-auto px-4">
+                    <div className="text-center mb-20">
+                        <h4 className="text-amber-500 font-black uppercase tracking-[5px] text-[10px] mb-4">Wall of Fame</h4>
+                        <h2 className="text-5xl font-black text-slate-900 uppercase tracking-tighter">Student <span className="text-[#cc0000]">Success</span> Stories</h2>
+                        <div className="h-1.5 w-24 bg-slate-900 mx-auto mt-6"></div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+                        {(() => {
+                            try {
+                                const stories = content.placements_success_stories ? JSON.parse(content.placements_success_stories) : [];
+                                if (stories.length === 0) return (
+                                    <div className="col-span-full py-20 text-center bg-white border border-dashed border-slate-200 rounded-sm">
+                                        <p className="text-slate-400 font-bold uppercase tracking-widest text-xs">No success stories added yet.</p>
+                                    </div>
+                                );
+                                return stories.map((story, i) => (
+                                    <div key={i} className="bg-white p-8 border border-slate-100 shadow-xl relative group hover:-translate-y-2 transition-all duration-500">
+                                        <div className="absolute top-0 right-10 w-16 h-20 bg-[#cc0000] flex items-center justify-center text-white font-black text-lg shadow-lg">
+                                            {story.package}<span className="text-[10px] ml-1">LPA</span>
+                                        </div>
+                                        <div className="flex items-center space-x-6 mb-8">
+                                            <div className="w-20 h-20 rounded-full overflow-hidden border-4 border-slate-50 shadow-inner">
+                                                <img src={getFullUrl(story.image) || "https://placehold.co/100x100?text=Student"} className="w-full h-full object-cover" alt={story.name} />
+                                            </div>
+                                            <div>
+                                                <h4 className="text-lg font-black text-slate-900 uppercase tracking-tighter">{story.name}</h4>
+                                                <p className="text-[10px] font-black text-[#cc0000] uppercase tracking-widest mt-1">{story.company}</p>
+                                            </div>
+                                        </div>
+                                        <div className="relative">
+                                            <p className="text-slate-500 italic font-medium leading-relaxed relative z-10">"{story.text}"</p>
+                                            <div className="absolute -top-4 -left-2 text-6xl text-slate-100 font-serif leading-none z-0 opacity-50">"</div>
+                                        </div>
+                                    </div>
+                                ));
+                            } catch(e) {
+                                return null;
+                            }
+                        })()}
+                    </div>
+                </div>
+            </section>
+
+            <Footer data={content} />
 
             <EnquiryModal isOpen={isInquiryOpen} onClose={() => setIsInquiryOpen(false)} />
         </div>

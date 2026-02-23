@@ -42,10 +42,9 @@ const Innovations = () => {
 
     return (
         <div className="min-h-screen bg-white font-sans text-slate-900">
-            {!isScrolled && <TopBar data={{ news: content.ticker_news, email: content.contact_email, phone: content.contact_phone }} />}
+            {!isScrolled && <TopBar data={content} />}
             <Header 
                 isScrolled={isScrolled} 
-                setMobileMenuOpen={() => {}} 
                 onApply={() => setIsInquiryOpen(true)}
                 email={content.contact_email}
                 phone={content.contact_phone}
@@ -151,11 +150,7 @@ const Innovations = () => {
                 </div>
             </section>
 
-            <Footer data={{ 
-                phone: content.contact_phone, 
-                email: content.contact_email,
-                address: content.contact_address
-            }} />
+            <Footer data={content} />
 
             <EnquiryModal isOpen={isInquiryOpen} onClose={() => setIsInquiryOpen(false)} />
         </div>

@@ -5,6 +5,8 @@ const leadSchema = new mongoose.Schema({
     email: { type: String, required: true },
     phone: { type: String, required: true },
     program: { type: String, required: true },
+    college: { type: String },
+    leadType: { type: String, enum: ['Admission', 'Message'], default: 'Admission' },
     status: { type: String, default: 'New' }, 
     priority: { type: String, default: 'Medium' },
     message: String,

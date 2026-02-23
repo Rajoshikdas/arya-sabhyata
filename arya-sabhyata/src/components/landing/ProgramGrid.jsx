@@ -1,7 +1,7 @@
 import React from 'react';
 import { School, GraduationCap, Users, Globe, ArrowRight } from 'lucide-react';
 
-const ProgramGrid = () => {
+const ProgramGrid = ({ onInquiry }) => {
     return (
         <section className="relative -mt-16 z-20 max-w-7xl mx-auto px-4">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-0 shadow-3xl">
@@ -11,7 +11,11 @@ const ProgramGrid = () => {
                     { title: 'Medical Sciences', icon: GraduationCap, color: 'bg-amber-500' },
                     { title: 'Global Education', icon: Globe, color: 'bg-slate-900' }
                 ].map((box, i) => (
-                    <div key={i} className={`${box.color} p-10 text-white group cursor-pointer hover:-translate-y-2 transition-all duration-500 relative overflow-hidden`}>
+                    <div 
+                        key={i} 
+                        onClick={onInquiry}
+                        className={`${box.color} p-10 text-white group cursor-pointer hover:-translate-y-2 transition-all duration-500 relative overflow-hidden`}
+                    >
                         <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
                             <box.icon size={120} />
                         </div>
