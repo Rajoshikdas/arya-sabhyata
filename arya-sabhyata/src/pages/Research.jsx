@@ -3,7 +3,7 @@ import Header from '../components/landing/Header';
 import TopBar from '../components/landing/TopBar';
 import Footer from '../components/landing/Footer';
 import EnquiryModal from '../components/landing/EnquiryModal';
-import { Microscope, BookOpen, Lightbulb, Award, CheckCircle, Globe, FlaskConical } from 'lucide-react';
+import { Microscope, BookOpen, Lightbulb, Award, Globe, FlaskConical } from 'lucide-react';
 import api from '../utils/axios';
 import getFullUrl from '../utils/formatUrl';
 

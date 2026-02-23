@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Menu, X, ChevronRight, Send, Phone, Mail, ExternalLink, ChevronDown } from 'lucide-react';
+import { Menu, X, Send, Phone, Mail, ExternalLink, ChevronDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const Header = ({ 
