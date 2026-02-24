@@ -6,7 +6,6 @@ import api from '../utils/axios';
 import TopBar from './landing/TopBar';
 import Header from './landing/Header';
 import Hero from './landing/Hero';
-import HomePortals from './landing/HomePortals';
 import HomeAbout from './landing/HomeAbout';
 import CourseSections from './landing/CourseSections';
 import SuccessMarquee from './landing/SuccessMarquee';
@@ -68,13 +67,6 @@ const Landing = () => {
         }
     })();
 
-    const homePortals = (() => {
-        try {
-            return content.home_portals ? JSON.parse(content.home_portals) : [];
-        } catch(e) {
-            return [];
-        }
-    })();
 
     return (
         <div className="min-h-screen bg-slate-50 font-sans text-slate-900 overflow-x-hidden">
@@ -109,9 +101,6 @@ const Landing = () => {
                 btn2Text: content.hero_btn2_text,
                 years: content.stats_years
             }} />
-
-            {/* 4. DYNAMIC PORTAL GRID (Quick Access) - REMOVED AS PER USER REQUEST */}
-            {/* <HomePortals portals={homePortals} /> */}
 
             {/* 5. CONTENT SECTION / ABOUT */}
             <HomeAbout data={{ 
