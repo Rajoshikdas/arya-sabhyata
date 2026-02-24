@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Image as ImageIcon, Video, Play, ExternalLink, Upload, Check, Loader2, LayoutDashboard, Settings, XCircle, Plus, TrendingUp, Microscope, Rocket, Info, MessageSquare } from 'lucide-react';
+import { Image as ImageIcon, Video, Play, ExternalLink, Upload, Check, Loader2, LayoutDashboard, Settings, XCircle, Plus, TrendingUp, Microscope, Rocket, Info } from 'lucide-react';
 import api from '../../utils/axios';
 
 const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingWeb, mode = 'home-cms' }) => {
@@ -316,7 +316,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                                     {webContent.hero_bg_type === 'video' ? (
                                         webContent.hero_video ? (
                                             <video 
-                                                src={webContent.hero_video.startsWith('http') ? webContent.hero_video : `http://localhost:5000${webContent.hero_video}`} 
+                                                src={webContent.hero_video.startsWith('http') ? webContent.hero_video : `https://landing-page-02pm.onrender.com${webContent.hero_video}`} 
                                                 className="w-full h-full object-cover" 
                                                 controls 
                                             />
@@ -329,7 +329,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                                     ) : (
                                         webContent.hero_image ? (
                                             <img 
-                                                src={webContent.hero_image.startsWith('http') ? webContent.hero_image : `http://localhost:5000${webContent.hero_image}`} 
+                                                src={webContent.hero_image.startsWith('http') ? webContent.hero_image : `https://landing-page-02pm.onrender.com${webContent.hero_image}`} 
                                                 className="w-full h-full object-cover" 
                                                 alt="Hero Preview" 
                                             />
@@ -531,7 +531,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                                     <div className="flex gap-6 mb-6">
                                         <div className="w-20 h-20 bg-white border border-slate-200 rounded-full overflow-hidden flex-shrink-0 relative group/img">
                                             {story.image ? (
-                                                <img src={story.image.startsWith('/uploads') ? `http://localhost:5000${story.image}` : story.image} className="w-full h-full object-cover" alt="Student" />
+                                                <img src={story.image.startsWith('/uploads') ? `https://landing-page-02pm.onrender.com${story.image}` : story.image} className="w-full h-full object-cover" alt="Student" />
                                             ) : (
                                                 <div className="w-full h-full flex flex-col items-center justify-center text-slate-300">
                                                     <ImageIcon size={20} />
@@ -653,7 +653,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                                         <div className="col-span-1">
                                             <div className="aspect-[3/4] bg-slate-100 rounded-sm overflow-hidden mb-2 relative group">
                                                 {member.image ? (
-                                                    <img src={member.image.startsWith('/uploads') ? `http://localhost:5000${member.image}` : member.image} className="w-full h-full object-cover" alt="Member" />
+                                                    <img src={member.image.startsWith('/uploads') ? `https://landing-page-02pm.onrender.com${member.image}` : member.image} className="w-full h-full object-cover" alt="Member" />
                                                 ) : (
                                                     <div className="w-full h-full flex flex-col items-center justify-center text-slate-400">
                                                         <ImageIcon size={24} />
@@ -703,7 +703,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                             <label className="block text-[10px] font-black uppercase text-slate-500 mb-4 tracking-tighter">Hero Background Image</label>
                             <div className="aspect-video bg-slate-200 rounded-sm relative group overflow-hidden border border-slate-300">
                                 {webContent.placements_hero_image ? (
-                                    <img src={webContent.placements_hero_image.startsWith('/uploads') ? `http://localhost:5000${webContent.placements_hero_image}` : webContent.placements_hero_image} className="w-full h-full object-cover" alt="Placement Hero" />
+                                    <img src={webContent.placements_hero_image.startsWith('/uploads') ? `https://landing-page-02pm.onrender.com${webContent.placements_hero_image}` : webContent.placements_hero_image} className="w-full h-full object-cover" alt="Placement Hero" />
                                 ) : (
                                     <div className="w-full h-full flex items-center justify-center text-slate-400 uppercase font-bold text-xs">No Image Selected</div>
                                 )}
@@ -752,7 +752,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                                 <label className="block text-[10px] font-black uppercase text-slate-500 mb-4 tracking-tighter italic">Side Showcase Image</label>
                                 <div className="aspect-[4/5] bg-slate-100 rounded-sm overflow-hidden border border-slate-200 relative group">
                                     {webContent.placements_side_image ? (
-                                        <img src={webContent.placements_side_image.startsWith('/uploads') ? `http://localhost:5000${webContent.placements_side_image}` : webContent.placements_side_image} className="w-full h-full object-cover" alt="Side" />
+                                        <img src={webContent.placements_side_image.startsWith('/uploads') ? `https://landing-page-02pm.onrender.com${webContent.placements_side_image}` : webContent.placements_side_image} className="w-full h-full object-cover" alt="Side" />
                                     ) : (
                                         <div className="w-full h-full flex flex-col items-center justify-center opacity-20">
                                             <ImageIcon size={64} />
@@ -774,7 +774,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                     <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
                         {recruiterLogos.map((logo, idx) => (
                             <div key={idx} className="relative group aspect-video bg-white/5 border border-white/10 rounded-sm overflow-hidden p-4">
-                                <img src={logo.startsWith('http') ? logo : `http://localhost:5000${logo}`} className="w-full h-full object-contain filter brightness-0 invert" alt="Recruiter" />
+                                <img src={logo.startsWith('http') ? logo : `https://landing-page-02pm.onrender.com${logo}`} className="w-full h-full object-contain filter brightness-0 invert" alt="Recruiter" />
                                 <button type="button" onClick={() => removeRecruiterLogo(idx)} className="absolute inset-0 bg-red-600/90 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white font-black text-[10px] uppercase tracking-tighter">
                                     Remove Logo
                                 </button>
@@ -806,7 +806,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                                 <div className="flex gap-6 mb-6">
                                     <div className="w-24 h-24 bg-white border border-slate-200 rounded-full overflow-hidden flex-shrink-0 relative group/img">
                                         {story.image ? (
-                                            <img src={story.image.startsWith('/uploads') ? `http://localhost:5000${story.image}` : story.image} className="w-full h-full object-cover" alt="Student" />
+                                            <img src={story.image.startsWith('/uploads') ? `https://landing-page-02pm.onrender.com${story.image}` : story.image} className="w-full h-full object-cover" alt="Student" />
                                         ) : (
                                             <div className="w-full h-full flex flex-col items-center justify-center text-slate-300">
                                                 <ImageIcon size={20} />
@@ -861,7 +861,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                             <label className="block text-[10px] font-black uppercase text-white/50 mb-3">Hero Poster</label>
                             <div className="aspect-video bg-white/5 border border-white/10 rounded-sm overflow-hidden relative group">
                                 {webContent.research_hero_image ? (
-                                    <img src={webContent.research_hero_image.startsWith('/uploads') ? `http://localhost:5000${webContent.research_hero_image}` : webContent.research_hero_image} className="w-full h-full object-cover" alt="Research Hero" />
+                                    <img src={webContent.research_hero_image.startsWith('/uploads') ? `https://landing-page-02pm.onrender.com${webContent.research_hero_image}` : webContent.research_hero_image} className="w-full h-full object-cover" alt="Research Hero" />
                                 ) : (
                                     <div className="w-full h-full flex items-center justify-center text-white/20 font-black uppercase">No Image</div>
                                 )}
@@ -913,7 +913,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                                 <label className="block text-[10px] font-black uppercase text-slate-500 mb-4 tracking-tighter italic">Showcase Image</label>
                                 <div className="aspect-square bg-slate-100 border-2 border-dashed border-slate-200 flex flex-col items-center justify-center relative group overflow-hidden">
                                     {webContent.research_intro_image ? (
-                                        <img src={webContent.research_intro_image.startsWith('/uploads') ? `http://localhost:5000${webContent.research_intro_image}` : webContent.research_intro_image} className="w-full h-full object-cover" alt="Research Showcase" />
+                                        <img src={webContent.research_intro_image.startsWith('/uploads') ? `https://landing-page-02pm.onrender.com${webContent.research_intro_image}` : webContent.research_intro_image} className="w-full h-full object-cover" alt="Research Showcase" />
                                     ) : (
                                         <div className="text-slate-300 flex flex-col items-center">
                                             <Microscope size={48} />
@@ -941,7 +941,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                             <label className="block text-[10px] font-black uppercase text-slate-500 mb-4 tracking-tighter">Hero Background Image</label>
                             <div className="aspect-video bg-slate-200 rounded-sm relative group overflow-hidden border border-slate-300">
                                 {webContent.innovations_hero_image ? (
-                                    <img src={webContent.innovations_hero_image.startsWith('/uploads') ? `http://localhost:5000${webContent.innovations_hero_image}` : webContent.innovations_hero_image} className="w-full h-full object-cover" alt="Innovation Hero" />
+                                    <img src={webContent.innovations_hero_image.startsWith('/uploads') ? `https://landing-page-02pm.onrender.com${webContent.innovations_hero_image}` : webContent.innovations_hero_image} className="w-full h-full object-cover" alt="Innovation Hero" />
                                 ) : (
                                     <div className="w-full h-full flex items-center justify-center text-slate-400 uppercase font-bold text-xs">No Image Selected</div>
                                 )}
@@ -990,7 +990,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                                 <label className="block text-[10px] font-black uppercase text-slate-500 mb-4 tracking-tighter italic">Intro Showcase Image</label>
                                 <div className="aspect-video bg-slate-100 rounded-sm overflow-hidden border border-slate-200 relative group">
                                     {webContent.innovations_intro_image ? (
-                                        <img src={webContent.innovations_intro_image.startsWith('/uploads') ? `http://localhost:5000${webContent.innovations_intro_image}` : webContent.innovations_intro_image} className="w-full h-full object-cover" alt="Intro" />
+                                        <img src={webContent.innovations_intro_image.startsWith('/uploads') ? `https://landing-page-02pm.onrender.com${webContent.innovations_intro_image}` : webContent.innovations_intro_image} className="w-full h-full object-cover" alt="Intro" />
                                     ) : (
                                         <div className="w-full h-full flex flex-col items-center justify-center opacity-20">
                                             <Rocket size={64} />
@@ -1082,7 +1082,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                     <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
                         {galleryImages.map((img, idx) => (
                             <div key={idx} className="relative group aspect-video bg-white border border-slate-200 rounded-sm overflow-hidden">
-                                <img src={img.startsWith('http') ? img : `http://localhost:5000${img}`} className="w-full h-full object-cover" alt="Gallery item" />
+                                <img src={img.startsWith('http') ? img : `https://landing-page-02pm.onrender.com${img}`} className="w-full h-full object-cover" alt="Gallery item" />
                                 <button type="button" onClick={() => removeGalleryImage(idx)} className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white font-black text-[10px] uppercase">
                                     Remove
                                 </button>

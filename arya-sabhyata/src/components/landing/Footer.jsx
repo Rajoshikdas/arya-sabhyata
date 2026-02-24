@@ -60,7 +60,7 @@ const Footer = ({ data = {} }) => {
                             ) : (
                                 <>
                                     <li className="hover:text-[#cc0000] cursor-pointer transition-colors">Admission Policy</li>
-                                    <li className="hover:text-[#cc0000] cursor-pointer transition-colors">Research & R&D</li>
+                                    <li className="hover:text-[#cc0000] cursor-pointer transition-colors"><a href="/research">Research & R&D</a></li>
                                     <li className="hover:text-[#cc0000] cursor-pointer transition-colors">Placement Cells</li>
                                     <li className="hover:text-[#cc0000] cursor-pointer transition-colors">Academic Calendar</li>
                                 </>

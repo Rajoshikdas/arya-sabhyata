@@ -4,7 +4,7 @@ import TopBar from '../components/landing/TopBar';
 import Footer from '../components/landing/Footer';
 import api from '../utils/axios';
 import getFullUrl from '../utils/formatUrl';
-import { Image, Maximize2, X } from 'lucide-react';
+import { Maximize2, X } from 'lucide-react';
 
 const Gallery = () => {
     const [isScrolled, setIsScrolled] = useState(false);

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Menu, X, Send, Phone, Mail, ExternalLink, ChevronDown } from 'lucide-react';
+import { Menu, X, Send, Phone, Mail, ExternalLink, ChevronDown, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const Header = ({ 
@@ -35,7 +35,8 @@ const Header = ({
         { name: 'Placements', href: '/placements' },
         { name: 'News & Events', href: '/news-events' },
         { name: 'Gallery', href: '/gallery' },
-        { name: 'RESEARCH', key: 'research', hasDropdown: true },
+        { name: 'RESEARCH', href: '/research', key: 'research', hasDropdown: true },
+        { name: 'INNOVATIONS', href: '/innovations', key: 'innovations', hasDropdown: true },
         { name: 'Contact', href: '/contact' },
     ];
 
@@ -109,16 +110,25 @@ const Header = ({
                 
                 {/* Desktop Menu */}
                 <div className="hidden lg:flex items-center space-x-1 uppercase text-[12px] font-bold h-full">
-                    {navLinks.map((link) => (
-                        link.hasDropdown ? (
+                    {navLinks.map((link) => {
+                        const dropdownData = link.hasDropdown ? getDropdownData(link.key) : [];
+                        const hasDropdownContent = dropdownData.length > 0;
+
+                        return (link.hasDropdown && hasDropdownContent) ? (
                             <div key={link.name} className="group relative h-full flex items-center">
-                                <button className="px-4 h-full hover:text-[#cc0000] flex items-center transition-colors">
-                                    {link.name} <ChevronDown size={14} className="ml-1 group-hover:rotate-180 transition-transform" />
-                                </button>
+                                {link.href ? (
+                                    <Link to={link.href} className="px-4 h-full hover:text-[#cc0000] flex items-center transition-colors">
+                                        {link.name} <ChevronDown size={14} className="ml-1 group-hover:rotate-180 transition-transform" />
+                                    </Link>
+                                ) : (
+                                    <button className="px-4 h-full hover:text-[#cc0000] flex items-center transition-colors">
+                                        {link.name} <ChevronDown size={14} className="ml-1 group-hover:rotate-180 transition-transform" />
+                                    </button>
+                                )}
                                 
                                 {/* MEGA DROPDOWN */}
                                 <div className="absolute top-full left-1/2 -translate-x-1/2 w-[600px] bg-white shadow-2xl invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all border-t-4 border-[#cc0000] z-[100] grid grid-cols-2 gap-0 p-2 mt-0">
-                                    {(getDropdownData(link.key).length > 0 ? getDropdownData(link.key) : getFallbackData(link.key)).map((cat, idx) => (
+                                    {dropdownData.map((cat, idx) => (
                                         <div key={idx} className="p-4 border-r last:border-r-0 border-slate-100">
                                             <h4 className="text-[#003366] text-[10px] tracking-widest mb-4 border-b border-slate-100 pb-2">{cat.category}</h4>
                                             <div className="space-y-1">
@@ -140,13 +150,15 @@ const Header = ({
                                 </div>
                             </div>
                         ) : (
-                            link.href.startsWith('#') ? (
-                                <a key={link.name} href={link.href} className="px-4 py-2 hover:text-[#cc0000] transition-colors whitespace-nowrap">{link.name}</a>
-                            ) : (
-                                <Link key={link.name} to={link.href} className="px-4 py-2 hover:text-[#cc0000] transition-colors whitespace-nowrap">{link.name}</Link>
-                            )
-                        )
-                    ))}
+                            link.href ? (
+                                link.href.startsWith('#') ? (
+                                    <a key={link.name} href={link.href} className="px-4 py-2 hover:text-[#cc0000] transition-colors whitespace-nowrap">{link.name}</a>
+                                ) : (
+                                    <Link key={link.name} to={link.href} className="px-4 py-2 hover:text-[#cc0000] transition-colors whitespace-nowrap">{link.name}</Link>
+                                )
+                            ) : null
+                        );
+                    })}
                     <button 
                         onClick={handleApplyClick}
                         className="ml-4 bg-[#cc0000] text-white px-5 py-1.5 flex items-center hover:bg-[#003366] transition-colors shadow-lg text-[11px] whitespace-nowrap"
@@ -164,8 +176,11 @@ const Header = ({
             {/* Mobile Menu Overlay */}
             <div className={`fixed inset-0 top-12 bg-white z-40 lg:hidden transition-transform duration-300 ease-in-out transform ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
                 <div className="flex flex-col p-6 space-y-4 h-full overflow-y-auto pb-32 focus:outline-none">
-                    {navLinks.map((link) => (
-                        link.hasDropdown ? (
+                    {navLinks.map((link) => {
+                        const dropdownData = link.hasDropdown ? getDropdownData(link.key) : [];
+                        const hasDropdownContent = dropdownData.length > 0;
+
+                        return (link.hasDropdown && hasDropdownContent) ? (
                             <div key={link.name} className="border-b border-slate-100 pb-2">
                                 <button 
                                     onClick={() => setActiveDropdown(activeDropdown === link.key ? null : link.key)}
@@ -177,7 +192,18 @@ const Header = ({
                                 
                                 {activeDropdown === link.key && (
                                     <div className="pl-4 space-y-6 mt-4 pb-4">
-                                        {(getDropdownData(link.key).length > 0 ? getDropdownData(link.key) : getFallbackData(link.key)).map((cat, idx) => (
+                                        {link.href && (
+                                            <div className="mb-4">
+                                                <Link 
+                                                    to={link.href} 
+                                                    onClick={() => setMobileMenuOpen(false)}
+                                                    className="flex items-center text-[15px] font-black text-[#cc0000] uppercase tracking-tighter"
+                                                >
+                                                    View {link.name} Hub <ArrowRight size={14} className="ml-2" />
+                                                </Link>
+                                            </div>
+                                        )}
+                                        {dropdownData.map((cat, idx) => (
                                             <div key={idx}>
                                                 <p className="text-[10px] tracking-widest text-slate-400 uppercase font-black mb-3">{cat.category}</p>
                                                 <div className="space-y-3">
@@ -200,27 +226,29 @@ const Header = ({
                                 )}
                             </div>
                         ) : (
-                            link.href.startsWith('#') ? (
-                                <a 
-                                    key={link.name} 
-                                    href={link.href} 
-                                    onClick={() => setMobileMenuOpen(false)}
-                                    className="text-lg font-bold uppercase text-slate-800 border-b border-slate-100 pb-3 hover:text-[#cc0000]"
-                                >
-                                    {link.name}
-                                </a>
-                            ) : (
-                                <Link 
-                                    key={link.name} 
-                                    to={link.href} 
-                                    onClick={() => setMobileMenuOpen(false)}
-                                    className="text-lg font-bold uppercase text-slate-800 border-b border-slate-100 pb-3 hover:text-[#cc0000]"
-                                >
-                                    {link.name}
-                                </Link>
-                            )
-                        )
-                    ))}
+                            link.href ? (
+                                link.href.startsWith('#') ? (
+                                    <a 
+                                        key={link.name} 
+                                        href={link.href} 
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className="text-lg font-bold uppercase text-slate-800 border-b border-slate-100 pb-3 hover:text-[#cc0000]"
+                                    >
+                                        {link.name}
+                                    </a>
+                                ) : (
+                                    <Link 
+                                        key={link.name} 
+                                        to={link.href} 
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className="text-lg font-bold uppercase text-slate-800 border-b border-slate-100 pb-3 hover:text-[#cc0000]"
+                                    >
+                                        {link.name}
+                                    </Link>
+                                )
+                            ) : null
+                        );
+                    })}
                     <button 
                         onClick={() => {
                             setMobileMenuOpen(false);
