@@ -9,7 +9,7 @@ const Footer = ({ data = {} }) => {
                     <div className="space-y-8">
                         <div className="flex items-center space-x-4">
                             <img 
-                                src={data.site_logo ? (data.site_logo.startsWith('http') ? data.site_logo : `http://localhost:5000${data.site_logo}`) : "/logo.png"} 
+                                src={data.site_logo ? (data.site_logo.startsWith('http') ? data.site_logo : `https://landing-page-02pm.onrender.com${data.site_logo}`) : "/logo.png"} 
                                 alt="Arya Sabhyata" 
                                 className="h-16 w-auto" 
                                 onError={(e) => { e.target.src = "https://placehold.co/180x60/003366/ffffff?text=AS+Group"; }}

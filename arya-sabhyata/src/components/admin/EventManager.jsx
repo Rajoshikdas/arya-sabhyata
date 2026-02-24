@@ -203,7 +203,7 @@ const EventManager = () => {
               <div className="flex items-center space-x-4">
                 <div className="w-20 h-20 bg-slate-100 border border-slate-200 rounded-sm overflow-hidden flex items-center justify-center">
                   {formData.image ? (
-                    <img src={formData.image.startsWith('http') ? formData.image : `http://localhost:5000${formData.image}`} className="w-full h-full object-cover" alt="Event" />
+                    <img src={formData.image.startsWith('http') ? formData.image : `https://landing-page-02pm.onrender.com${formData.image}`} className="w-full h-full object-cover" alt="Event" />
                   ) : (
                     <ImageIcon size={24} className="text-slate-300" />
                   )}
@@ -269,7 +269,7 @@ const EventManager = () => {
               <div key={event._id} className="p-6 flex items-start justify-between hover:bg-slate-50/50 transition-colors group">
                 <div className="flex gap-6 items-start">
                   <div className="w-24 h-24 bg-slate-100 border border-slate-200 rounded-sm overflow-hidden flex-shrink-0">
-                    <img src={event.image?.startsWith('http') ? event.image : `http://localhost:5000${event.image}`} className="w-full h-full object-cover" alt="" />
+                    <img src={event.image?.startsWith('http') ? event.image : `https://landing-page-02pm.onrender.com${event.image}`} className="w-full h-full object-cover" alt="" />
                   </div>
                   <div>
                     <h4 className="text-lg font-black text-slate-900 uppercase tracking-tight">{event.title}</h4>

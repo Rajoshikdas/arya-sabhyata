@@ -110,8 +110,8 @@ const Landing = () => {
                 years: content.stats_years
             }} />
 
-            {/* 4. DYNAMIC PORTAL GRID (Quick Access) */}
-            <HomePortals portals={homePortals} />
+            {/* 4. DYNAMIC PORTAL GRID (Quick Access) - REMOVED AS PER USER REQUEST */}
+            {/* <HomePortals portals={homePortals} /> */}
 
             {/* 5. CONTENT SECTION / ABOUT */}
             <HomeAbout data={{ 
