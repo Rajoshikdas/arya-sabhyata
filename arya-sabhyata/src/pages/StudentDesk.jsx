@@ -3,7 +3,7 @@ import Header from '../components/landing/Header';
 import TopBar from '../components/landing/TopBar';
 import Footer from '../components/landing/Footer';
 import EnquiryModal from '../components/landing/EnquiryModal';
-import { User, Book, GraduationCap, Calendar, FileText, ClipboardList, Laptop, Bell } from 'lucide-react';
+import { User, Mail } from 'lucide-react';
 import api from '../utils/axios';
 
 const StudentDesk = () => {
@@ -32,16 +32,6 @@ const StudentDesk = () => {
         }
     };
 
-    const modules = [
-        { name: 'Student ERP Login', icon: User, color: 'bg-blue-600', description: 'Access attendance, fees, and marks.' },
-        { name: 'Digital Library', icon: Book, color: 'bg-[#cc0000]', description: 'E-books, journals and research papers.' },
-        { name: 'LMS - Learning Management', icon: Laptop, color: 'bg-green-600', description: 'Course materials and online assignments.' },
-        { name: 'Exam Portal', icon: FileText, color: 'bg-amber-600', description: 'Results, admit cards and schedules.' },
-        { name: 'Training & Placements', icon: GraduationCap, color: 'bg-slate-900', description: 'Career guidance and drive registrations.' },
-        { name: 'Academic Calendar', icon: Calendar, color: 'bg-purple-600', description: 'Holiday list and session events.' },
-        { name: 'Scholarship Details', icon: ClipboardList, color: 'bg-teal-600', description: 'Government and institutional aid.' },
-        { name: 'Student Feedback', icon: Bell, color: 'bg-rose-600', description: 'Grievance and quality improvement portal.' },
-    ];
 
     return (
         <div className="min-h-screen bg-slate-50 font-sans text-slate-900">
@@ -76,23 +66,6 @@ const StudentDesk = () => {
                 </div>
             </header>
 
-            {/* Portal Grid */}
-            <section className="py-24 relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-[#cc0000] opacity-[0.02] rounded-full translate-x-1/2 -translate-y-1/2"></div>
-                <div className="max-w-7xl mx-auto px-4 relative z-10">
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-                        {modules.map((m, i) => (
-                            <div key={i} className="bg-white p-8 group hover:shadow-2xl transition-all duration-500 border-b-4 border-slate-100 hover:border-[#cc0000] cursor-pointer">
-                                <div className={`${m.color} w-14 h-14 flex items-center justify-center text-white rounded-sm mb-6 group-hover:scale-110 transition-transform shadow-lg`}>
-                                    <m.icon size={24} />
-                                </div>
-                                <h4 className="text-lg font-black uppercase text-slate-900 mb-3 tracking-tighter">{m.name}</h4>
-                                <p className="text-slate-500 text-xs font-medium leading-relaxed uppercase tracking-wider">{m.description}</p>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </section>
 
             {/* Notice Board Section */}
             <section className="py-24 bg-white border-y border-slate-200">
