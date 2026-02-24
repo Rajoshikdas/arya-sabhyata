@@ -60,27 +60,7 @@ const Header = ({
         return `https://${url}`;
     };
 
-    const getFallbackData = (key) => {
-        switch(key) {
-            case 'academic': return [
-                { category: "Engineering Colleges", colleges: [{ name: "Arya Institute of Engineering & Technology", url: "https://www.aryacollege.in/" }, { name: "Arya College of Engineering & IT", url: "https://www.aryacollege.org/" }] },
-                { category: "Management Schools", colleges: [{ name: "Arya Graduate School", url: "https://www.aryacollege.in/management" }] }
-            ];
-            case 'placements': return [
-                { category: "Our Recruiters", colleges: [{ name: "Fortune 500 Companies", url: "#" }, { name: "Placement Highlights", url: "#" }] },
-                { category: "Success Stories", colleges: [{ name: "Student Testimonials", url: "#" }, { name: "Recent Offers", url: "#" }] }
-            ];
-            case 'research': return [
-                { category: "Research Centers", colleges: [{ name: "AI & ML Lab", url: "#" }, { name: "IoT Innovation Hub", url: "#" }] },
-                { category: "Publication & Journals", colleges: [{ name: "Academic Journals", url: "#" }, { name: "Conference Papers", url: "#" }] }
-            ];
-            case 'innovations': return [
-                { category: "Entrepreneurship", colleges: [{ name: "Incubation Cell", url: "#" }, { name: "Startup Support", url: "#" }] },
-                { category: "Tech Innovations", colleges: [{ name: "Patents & Projects", url: "#" }, { name: "Student Prototypes", url: "#" }] }
-            ];
-            default: return [];
-        }
-    };
+
 
     const handleApplyClick = () => {
         if (applyUrl) {
