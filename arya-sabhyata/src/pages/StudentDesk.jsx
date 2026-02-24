@@ -3,7 +3,7 @@ import Header from '../components/landing/Header';
 import TopBar from '../components/landing/TopBar';
 import Footer from '../components/landing/Footer';
 import EnquiryModal from '../components/landing/EnquiryModal';
-import { User, Mail, FileText, Download } from 'lucide-react';
+import { User, FileText, Download } from 'lucide-react';
 import api from '../utils/axios';
 
 const StudentDesk = () => {
