@@ -17,6 +17,7 @@ const EventManager = () => {
     image: '',
     category: 'Event',
     isActive: true,
+    
   });
 
   useEffect(() => {
