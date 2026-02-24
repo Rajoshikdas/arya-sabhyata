@@ -17,14 +17,15 @@ const storage = multer.diskStorage({
 const upload = multer({ 
   storage: storage,
   fileFilter: function (req, file, cb) {
-    const filetypes = /jpeg|jpg|png|mp4|webm|ogg/;
-    const mimetype = filetypes.test(file.mimetype);
+    const filetypes = /jpeg|jpg|png|mp4|webm|ogg|pdf/;
+    const allowedMimes = /image\/(jpeg|jpg|png)|video\/(mp4|webm|ogg)|application\/pdf/;
+    const mimetype = allowedMimes.test(file.mimetype);
     const extname = filetypes.test(path.extname(file.originalname).toLowerCase());
 
     if (mimetype && extname) {
       return cb(null, true);
     }
-    cb(new Error("Error: File upload only supports the following filetypes - " + filetypes));
+    cb(new Error("Error: File upload only supports images, videos, and PDFs"));
   }
 });
 

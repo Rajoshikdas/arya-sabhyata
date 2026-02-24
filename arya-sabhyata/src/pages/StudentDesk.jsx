@@ -3,7 +3,7 @@ import Header from '../components/landing/Header';
 import TopBar from '../components/landing/TopBar';
 import Footer from '../components/landing/Footer';
 import EnquiryModal from '../components/landing/EnquiryModal';
-import { User, Mail } from 'lucide-react';
+import { User, Mail, FileText, Download } from 'lucide-react';
 import api from '../utils/axios';
 
 const StudentDesk = () => {
@@ -31,6 +31,15 @@ const StudentDesk = () => {
             console.error("Failed to load web content", err);
         }
     };
+
+    // Parse PDFs
+    const studentDeskPdfs = (() => {
+        try {
+            return content.student_desk_pdfs ? JSON.parse(content.student_desk_pdfs) : [];
+        } catch(e) {
+            return [];
+        }
+    })();
 
 
     return (
@@ -104,6 +113,45 @@ const StudentDesk = () => {
                 </div>
             </section>
 
+            {/* Downloads & Circulars Section */}
+            {studentDeskPdfs.length > 0 && (
+                <section className="py-24 bg-slate-50">
+                    <div className="max-w-7xl mx-auto px-4">
+                        <div className="text-center mb-16">
+                            <h3 className="text-3xl font-black uppercase tracking-tighter mb-4">Downloads & <span className="text-[#cc0000]">Circulars</span></h3>
+                            <p className="text-slate-500 font-medium max-w-xl mx-auto">Download important documents, notices, syllabi, and circulars published by the university administration.</p>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            {studentDeskPdfs.map((pdf, idx) => (
+                                <a
+                                    key={idx}
+                                    href={pdf.url.startsWith('http') ? pdf.url : `https://landing-page-02pm.onrender.com${pdf.url}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="group bg-white border border-slate-200 rounded-sm p-6 hover:shadow-xl hover:border-[#cc0000]/30 transition-all duration-300 flex items-start space-x-5"
+                                >
+                                    <div className="w-14 h-14 bg-[#cc0000]/10 rounded-sm flex items-center justify-center flex-shrink-0 group-hover:bg-[#cc0000] transition-colors duration-300">
+                                        <FileText className="w-6 h-6 text-[#cc0000] group-hover:text-white transition-colors duration-300" />
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                        <h4 className="font-bold text-slate-900 text-sm mb-1 group-hover:text-[#cc0000] transition-colors truncate">
+                                            {pdf.title || 'Untitled Document'}
+                                        </h4>
+                                        <p className="text-[9px] font-black uppercase text-slate-400 tracking-widest mb-3">
+                                            {pdf.uploadedAt ? new Date(pdf.uploadedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'PDF Document'}
+                                        </p>
+                                        <div className="flex items-center text-[10px] font-black uppercase tracking-widest text-[#003366] group-hover:text-[#cc0000] transition-colors">
+                                            <Download size={12} className="mr-2" />
+                                            Download PDF
+                                        </div>
+                                    </div>
+                                </a>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            )}
+
             <Footer data={content} />
 
             <EnquiryModal isOpen={isInquiryOpen} onClose={() => setIsInquiryOpen(false)} />
@@ -112,3 +160,4 @@ const StudentDesk = () => {
 };
 
 export default StudentDesk;
+

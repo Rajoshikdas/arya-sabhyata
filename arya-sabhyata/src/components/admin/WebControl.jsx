@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Image as ImageIcon, Video, Play, ExternalLink, Upload, Check, Loader2, LayoutDashboard, Settings, XCircle, Plus, TrendingUp, Microscope, Rocket, Info } from 'lucide-react';
+import { Image as ImageIcon, Video, Play, ExternalLink, Upload, Check, Loader2, LayoutDashboard, Settings, XCircle, Plus, TrendingUp, Microscope, Rocket, Info, FileText, Download, Trash2 } from 'lucide-react';
 import api from '../../utils/axios';
 
 const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingWeb, mode = 'home-cms' }) => {
@@ -45,6 +45,15 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
     const affiliationLogos = (() => {
         try {
             return webContent.home_affiliations ? JSON.parse(webContent.home_affiliations) : [];
+        } catch(e) {
+            return [];
+        }
+    })();
+
+    // Parse Student Desk PDFs
+    const studentDeskPdfs = (() => {
+        try {
+            return webContent.student_desk_pdfs ? JSON.parse(webContent.student_desk_pdfs) : [];
         } catch(e) {
             return [];
         }
@@ -183,6 +192,45 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
     const removeAffiliationLogo = (index) => {
         const updated = affiliationLogos.filter((_, i) => i !== index);
         setWebContent(prev => ({ ...prev, home_affiliations: JSON.stringify(updated) }));
+    };
+
+    const handlePdfUpload = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (file.type !== 'application/pdf') {
+            alert('Please upload a PDF file only.');
+            return;
+        }
+        const formData = new FormData();
+        formData.append('file', file);
+        setUploading(true);
+        try {
+            const res = await api.post('/upload', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
+            const newPdf = {
+                title: file.name.replace('.pdf', '').replace(/-|_/g, ' '),
+                url: res.data.url,
+                uploadedAt: new Date().toISOString()
+            };
+            const updated = [...studentDeskPdfs, newPdf];
+            setWebContent(prev => ({ ...prev, student_desk_pdfs: JSON.stringify(updated) }));
+            alert('PDF uploaded successfully!');
+        } catch (err) {
+            console.error('PDF upload failed', err);
+            alert('PDF upload failed. Please try again.');
+        } finally {
+            setUploading(false);
+        }
+    };
+
+    const handlePdfTitleUpdate = (index, newTitle) => {
+        const updated = [...studentDeskPdfs];
+        updated[index].title = newTitle;
+        setWebContent(prev => ({ ...prev, student_desk_pdfs: JSON.stringify(updated) }));
+    };
+
+    const removePdf = (index) => {
+        const updated = studentDeskPdfs.filter((_, i) => i !== index);
+        setWebContent(prev => ({ ...prev, student_desk_pdfs: JSON.stringify(updated) }));
     };
 
     const handleAffiliationUpload = async (e) => {
@@ -1319,6 +1367,78 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                             <p className="text-[8px] font-black uppercase text-slate-400 mt-2">Example: Admit Cards Released | Technical Fest Registrations | New Policy Update</p>
                         </div>
                     </div>
+                </div>
+
+                {/* PDF DOCUMENTS MANAGEMENT */}
+                <div className="bg-white p-8 border border-slate-200 mt-8">
+                    <div className="flex items-center justify-between mb-8">
+                        <div>
+                            <h4 className="text-sm font-black uppercase text-[#003366] flex items-center">
+                                <FileText className="w-5 h-5 mr-2 text-[#cc0000]" />
+                                Downloadable Documents (PDFs)
+                            </h4>
+                            <p className="text-[9px] font-bold uppercase text-slate-400 mt-1 tracking-widest">Upload circulars, notices, syllabi, and other PDF documents for students to download.</p>
+                        </div>
+                        <label className={`cursor-pointer flex items-center justify-center px-6 py-3 rounded-sm transition-all shadow-md ${uploading ? 'bg-slate-100 text-slate-400' : 'bg-[#cc0000] text-white hover:bg-slate-900'}`}>
+                            {uploading ? (
+                                <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                            ) : (
+                                <Upload className="w-4 h-4 mr-2" />
+                            )}
+                            <span className="text-[10px] font-black uppercase tracking-widest">
+                                {uploading ? 'Uploading...' : 'Upload PDF'}
+                            </span>
+                            <input type="file" className="hidden" accept=".pdf,application/pdf" onChange={handlePdfUpload} disabled={uploading} />
+                        </label>
+                    </div>
+
+                    {studentDeskPdfs.length === 0 ? (
+                        <div className="border-2 border-dashed border-slate-200 rounded-sm p-12 text-center">
+                            <FileText className="w-12 h-12 text-slate-200 mx-auto mb-4" />
+                            <p className="text-sm font-bold text-slate-400">No documents uploaded yet</p>
+                            <p className="text-[10px] text-slate-300 mt-1 uppercase tracking-widest">Upload your first PDF using the button above</p>
+                        </div>
+                    ) : (
+                        <div className="space-y-3">
+                            {studentDeskPdfs.map((pdf, idx) => (
+                                <div key={idx} className="flex items-center p-4 bg-slate-50 border border-slate-100 rounded-sm hover:bg-white hover:shadow-sm transition-all group">
+                                    <div className="w-10 h-10 bg-[#cc0000]/10 rounded-sm flex items-center justify-center mr-4 flex-shrink-0">
+                                        <FileText className="w-5 h-5 text-[#cc0000]" />
+                                    </div>
+                                    <div className="flex-1 mr-4">
+                                        <input 
+                                            type="text" 
+                                            className="w-full border-b border-transparent hover:border-slate-200 focus:border-[#cc0000] outline-none font-bold text-sm py-1 bg-transparent transition-colors" 
+                                            value={pdf.title || ''} 
+                                            onChange={e => handlePdfTitleUpdate(idx, e.target.value)} 
+                                            placeholder="Document Title" 
+                                        />
+                                        <p className="text-[8px] font-black uppercase text-slate-300 mt-1">
+                                            Uploaded: {pdf.uploadedAt ? new Date(pdf.uploadedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Unknown'}
+                                        </p>
+                                    </div>
+                                    <a 
+                                        href={pdf.url.startsWith('http') ? pdf.url : `https://landing-page-02pm.onrender.com${pdf.url}`} 
+                                        target="_blank" 
+                                        rel="noopener noreferrer" 
+                                        className="text-[#003366] hover:text-[#cc0000] p-2 transition-colors mr-1"
+                                        title="Preview PDF"
+                                    >
+                                        <Download size={16} />
+                                    </a>
+                                    <button 
+                                        type="button"
+                                        onClick={() => removePdf(idx)}
+                                        className="text-slate-300 hover:text-red-500 p-2 transition-colors opacity-0 group-hover:opacity-100"
+                                        title="Remove PDF"
+                                    >
+                                        <Trash2 size={16} />
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                    <p className="text-[8px] font-black uppercase text-slate-300 mt-6 tracking-widest">These PDFs will appear on the Student Desk page with download links for students.</p>
                 </div>
             </section>
         )}
