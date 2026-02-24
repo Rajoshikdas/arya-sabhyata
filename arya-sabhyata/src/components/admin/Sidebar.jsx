@@ -26,6 +26,9 @@ const Sidebar = ({ activePage, logout }) => {
         <Link to="/admin/colleges" className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg ${activePage === 'colleges' ? 'bg-amber-600' : 'hover:bg-slate-800'}`}>
           <GraduationCap className="w-5 h-5" /> <span>Colleges & Schools</span>
         </Link>
+        <Link to="/admin/events" className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg ${activePage === 'events' ? 'bg-amber-600' : 'hover:bg-slate-800'}`}>
+          <LayoutDashboard className="w-5 h-5" /> <span>Events Management</span>
+        </Link>
         
         <div className="pt-4 pb-2 px-4">
           <p className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Website CMS</p>

@@ -15,6 +15,7 @@ import WebControl from './admin/WebControl';
 import InstitutionalStructure from './admin/InstitutionalStructure';
 import LeadModal from './admin/LeadModal';
 import CollegeManager from './admin/CollegeManager';
+import EventManager from './admin/EventManager';
 
 const AdminPortal = () => {
   const { logout } = useAuth();
@@ -198,8 +199,9 @@ const AdminPortal = () => {
                activePage === 'placement-cms' ? 'Placement Portals' :
                activePage === 'research-cms' ? 'Research & Development' :
                activePage === 'journals-cms' ? 'Publication & Journals' :
-               activePage === 'innovations-cms' ? 'Innovations Hub' :
+                activePage === 'innovations-cms' ? 'Innovations Hub' :
                activePage === 'colleges' ? 'College & School Manager' :
+               activePage === 'events' ? 'Events Management' :
                activePage === 'institutional-setup' ? 'Institutional Structure' : 
                activePage === 'messages' ? 'General Messages' :
                'Admission Management'}
@@ -229,6 +231,8 @@ const AdminPortal = () => {
 
         {activePage === 'colleges' ? (
           <CollegeManager />
+        ) : activePage === 'events' ? (
+          <EventManager />
         ) : ['home-cms', 'about-cms', 'gallery-cms', 'placement-page', 'research-page', 'innovation-page', 'student-desk-cms', 'contact-cms', 'footer-cms'].includes(activePage) ? (
           <WebControl 
             webContent={webContent} 

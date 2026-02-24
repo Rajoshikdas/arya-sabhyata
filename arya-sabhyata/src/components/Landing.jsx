@@ -6,11 +6,14 @@ import api from '../utils/axios';
 import TopBar from './landing/TopBar';
 import Header from './landing/Header';
 import Hero from './landing/Hero';
-import ProgramGrid from './landing/ProgramGrid';
+import HomePortals from './landing/HomePortals';
 import HomeAbout from './landing/HomeAbout';
 import CourseSections from './landing/CourseSections';
 import SuccessMarquee from './landing/SuccessMarquee';
 import GallerySlider from './landing/GallerySlider';
+import Affiliations from './landing/Affiliations';
+import Recruiters from './landing/Recruiters';
+import Events from './landing/Events';
 import Footer from './landing/Footer';
 import EnquiryModal from './landing/EnquiryModal';
 
@@ -49,6 +52,30 @@ const Landing = () => {
         }
     })();
 
+    const recruiterLogos = (() => {
+        try {
+            return content.placements_recruiters ? JSON.parse(content.placements_recruiters) : [];
+        } catch(e) {
+            return [];
+        }
+    })();
+
+    const affiliationLogos = (() => {
+        try {
+            return content.home_affiliations ? JSON.parse(content.home_affiliations) : [];
+        } catch(e) {
+            return [];
+        }
+    })();
+
+    const homePortals = (() => {
+        try {
+            return content.home_portals ? JSON.parse(content.home_portals) : [];
+        } catch(e) {
+            return [];
+        }
+    })();
+
     return (
         <div className="min-h-screen bg-slate-50 font-sans text-slate-900 overflow-x-hidden">
             
@@ -59,6 +86,7 @@ const Landing = () => {
             <Header 
                 isScrolled={isScrolled} 
                 onApply={() => setIsInquiryOpen(true)}
+                logo={content.site_logo}
                 colleges={content.colleges_list}
                 placements={content.placements_list}
                 research={content.research_list}
@@ -82,8 +110,8 @@ const Landing = () => {
                 years: content.stats_years
             }} />
 
-            {/* 4. COLORED BOX GRID */}
-            <ProgramGrid onInquiry={() => setIsInquiryOpen(true)} />
+            {/* 4. DYNAMIC PORTAL GRID (Quick Access) */}
+            <HomePortals portals={homePortals} />
 
             {/* 5. CONTENT SECTION / ABOUT */}
             <HomeAbout data={{ 
@@ -110,6 +138,15 @@ const Landing = () => {
                     return [];
                 }
             })()} />
+
+            {/* 7.2 AFFILIATIONS */}
+            <Affiliations logos={affiliationLogos} />
+
+            {/* 7.3 EVENTS */}
+            <Events />
+
+            {/* 7.4 RECRUITERS */}
+            <Recruiters logos={recruiterLogos} />
 
             {/* 7.5 SUCCESS MARQUEE */}
             <SuccessMarquee stories={successStories} />

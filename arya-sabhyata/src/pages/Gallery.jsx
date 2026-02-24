@@ -58,6 +58,7 @@ const Gallery = () => {
             <Header 
                 isScrolled={isScrolled} 
                 onApply={() => {}}
+                logo={content.site_logo}
                 colleges={content.colleges_list}
                 placements={content.placements_list}
                 research={content.research_list}

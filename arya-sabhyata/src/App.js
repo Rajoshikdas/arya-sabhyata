@@ -14,6 +14,7 @@ import Innovations from './pages/Innovations';
 import Contact from './pages/Contact';
 import StudentDesk from './pages/StudentDesk';
 import Gallery from './pages/Gallery';
+import NewsEvents from './pages/NewsEvents';
 import NotFound from './components/NotFound';
 import './App.css';
 
@@ -34,7 +35,7 @@ function App() {
           <Route path="/contact" element={<Contact />} />
           <Route path="/student-desk" element={<StudentDesk />} />
           <Route path="/gallery" element={<Gallery />} />
-          <Route path="/news-events" element={<Placements />} /> {/* Placeholder to prevent 404 */}
+          <Route path="/news-events" element={<NewsEvents />} />
           
           {/* Protected Admin Routes */}
           <Route element={<ProtectedRoute />}>

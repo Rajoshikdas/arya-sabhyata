@@ -45,6 +45,7 @@ const Management = () => {
             <Header 
                 isScrolled={isScrolled} 
                 onApply={() => setIsInquiryOpen(true)}
+                logo={content.site_logo}
                 email={content.contact_email}
                 phone={content.contact_phone}
                 applyUrl={content.apply_url}

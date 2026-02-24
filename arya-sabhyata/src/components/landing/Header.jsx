@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 const Header = ({ 
     isScrolled, 
     onApply, 
+    logo,
     colleges = [], 
     placements = [],
     research = [],
@@ -14,6 +15,7 @@ const Header = ({
     email = 'admissions@aryasabhyata.edu.in',
     phone = '+91 91234 56789'
 }) => {
+    const displayLogo = logo ? (logo.startsWith('http') ? logo : `http://localhost:5000${logo}`) : "/logo.png";
     const [activeDropdown, setActiveDropdown] = useState(null);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -76,7 +78,7 @@ const Header = ({
                 <div className="flex items-center space-x-5">
                     <Link to="/" onClick={() => setMobileMenuOpen(false)}>
                         <img 
-                            src="/logo.png" alt="Arya Sabhyata" className="h-[30px] sm:h-[40px] w-auto object-contain"
+                            src={displayLogo} alt="Arya Sabhyata" className="h-[30px] sm:h-[40px] w-auto object-contain"
                             onError={(e) => { e.target.src = "https://placehold.co/240x80/ffffff/cc0000?text=Arya+Sabhyata+Group"; }}
                         />
                     </Link>
