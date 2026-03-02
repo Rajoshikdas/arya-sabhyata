@@ -1,4 +1,5 @@
 import React from 'react';
+import getFullUrl from '../../utils/formatUrl';
 
 const AffiliationsBase = ({ logos = [] }) => {
     if (logos.length === 0) return null;
@@ -22,7 +23,7 @@ const AffiliationsBase = ({ logos = [] }) => {
                     {logos.map((logo, idx) => (
                         <div key={idx} className="h-20 flex items-center justify-center grayscale hover:grayscale-0 transition-all duration-500 group">
                             <img 
-                                src={logo.startsWith('http') ? logo : `https://landing-page-02pm.onrender.com${logo}`} 
+                                src={getFullUrl(logo)} 
                                 alt="Accreditation" 
                                 className="max-h-full max-w-full object-contain transform group-hover:scale-110 transition-transform" 
                             />

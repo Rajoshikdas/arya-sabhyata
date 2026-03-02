@@ -67,6 +67,14 @@ const Landing = () => {
         }
     })();
 
+    const courseCards = (() => {
+        try {
+            return content.home_course_cards ? JSON.parse(content.home_course_cards) : [];
+        } catch(e) {
+            return [];
+        }
+    })();
+
 
     return (
         <div className="min-h-screen bg-slate-50 font-sans text-slate-900 overflow-x-hidden">
@@ -116,6 +124,7 @@ const Landing = () => {
             {/* 6. COURSE GRID */}
             <CourseSections 
                 onInquiry={() => setIsInquiryOpen(true)}
+                courses={courseCards}
                 data={{ title: content.course_section_title, highlight: content.course_section_highlight }} 
             />
 

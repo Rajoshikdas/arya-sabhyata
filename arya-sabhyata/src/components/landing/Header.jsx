@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Menu, X, Send, Phone, Mail, ExternalLink, ChevronDown, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import getFullUrl from '../../utils/formatUrl';
 
 const Header = ({ 
     isScrolled, 
@@ -15,7 +16,7 @@ const Header = ({
     email = 'admissions@aryasabhyata.edu.in',
     phone = '+91 91234 56789'
 }) => {
-    const displayLogo = logo ? (logo.startsWith('http') ? logo : `https://landing-page-02pm.onrender.com${logo}`) : "/logo.png";
+    const displayLogo = logo ? getFullUrl(logo) : "/logo.png";
     const [activeDropdown, setActiveDropdown] = useState(null);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 

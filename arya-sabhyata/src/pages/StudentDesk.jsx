@@ -6,6 +6,7 @@ import Footer from '../components/landing/Footer';
 import EnquiryModal from '../components/landing/EnquiryModal';
 import { User, FileText, Download } from 'lucide-react';
 import api from '../utils/axios';
+import getFullUrl from '../utils/formatUrl';
 
 const StudentDesk = () => {
     const [isScrolled, setIsScrolled] = useState(false);
@@ -126,7 +127,7 @@ const StudentDesk = () => {
                             {studentDeskPdfs.map((pdf, idx) => (
                                 <a
                                     key={idx}
-                                    href={pdf.url.startsWith('http') ? pdf.url : `https://landing-page-02pm.onrender.com${pdf.url}`}
+                                    href={getFullUrl(pdf.url)}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="group bg-white border border-slate-200 rounded-sm p-6 hover:shadow-xl hover:border-[#cc0000]/30 transition-all duration-300 flex items-start space-x-5"

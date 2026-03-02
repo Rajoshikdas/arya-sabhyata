@@ -1,4 +1,5 @@
 import React from 'react';
+import getFullUrl from '../../utils/formatUrl';
 
 const Recruiters = ({ logos = [] }) => {
     if (logos.length === 0) return null;
@@ -18,12 +19,14 @@ const Recruiters = ({ logos = [] }) => {
 
                 <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-x-10 gap-y-16 items-center">
                     {logos.map((logo, idx) => (
-                        <div key={idx} className="h-12 flex items-center justify-center filter brightness-0 invert opacity-40 hover:opacity-100 transition-opacity duration-500 group">
-                            <img 
-                                src={logo.startsWith('http') ? logo : `https://landing-page-02pm.onrender.com${logo}`} 
-                                alt="Recruiter Logo" 
-                                className="max-h-full max-w-full object-contain transform group-hover:scale-110 transition-transform" 
-                            />
+                        <div key={idx} className="h-16 flex items-center justify-center group">
+                            <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3 w-full h-full flex items-center justify-center hover:bg-white/20 transition-all duration-500 border border-white/5 hover:border-white/15">
+                                <img 
+                                    src={getFullUrl(logo)} 
+                                    alt="Recruiter Logo" 
+                                    className="max-h-full max-w-full object-contain transform group-hover:scale-110 transition-transform" 
+                                />
+                            </div>
                         </div>
                     ))}
                 </div>
