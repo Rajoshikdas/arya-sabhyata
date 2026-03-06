@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Image as ImageIcon, Video, Play, ExternalLink, Upload, Check, Loader2, LayoutDashboard, Settings, XCircle, Plus, TrendingUp, Microscope, Rocket, Info, FileText, Download, Trash2 } from 'lucide-react';
+import { Image as ImageIcon, Video, Play, ExternalLink, Upload, Check, Loader2, LayoutDashboard, Settings, TrendingUp, Microscope, Rocket, Info } from 'lucide-react';
 import api from '../../utils/axios';
 import getFullUrl from '../../utils/formatUrl';
 

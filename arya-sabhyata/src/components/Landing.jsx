@@ -13,7 +13,6 @@ import Events from './landing/Events';
 import Footer from './landing/Footer';
 import EnquiryModal from './landing/EnquiryModal';
 import FounderTalk from './landing/FounderTalk';
-import StudentSpotlight from './landing/StudentSpotlight';
 
 const Landing = () => {
     const [isScrolled, setIsScrolled] = useState(false);
