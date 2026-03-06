@@ -6,15 +6,14 @@ import api from '../utils/axios';
 import TopBar from './landing/TopBar';
 import Header from './landing/Header';
 import Hero from './landing/Hero';
-import HomeAbout from './landing/HomeAbout';
 import CourseSections from './landing/CourseSections';
-import SuccessMarquee from './landing/SuccessMarquee';
 import GallerySlider from './landing/GallerySlider';
 import Affiliations from './landing/Affiliations';
-import Recruiters from './landing/Recruiters';
 import Events from './landing/Events';
 import Footer from './landing/Footer';
 import EnquiryModal from './landing/EnquiryModal';
+import FounderTalk from './landing/FounderTalk';
+import StudentSpotlight from './landing/StudentSpotlight';
 
 const Landing = () => {
     const [isScrolled, setIsScrolled] = useState(false);
@@ -43,22 +42,6 @@ const Landing = () => {
         }
     };
 
-    const successStories = (() => {
-        try {
-            return content.placements_success_stories ? JSON.parse(content.placements_success_stories) : [];
-        } catch(e) {
-            return [];
-        }
-    })();
-
-    const recruiterLogos = (() => {
-        try {
-            return content.placements_recruiters ? JSON.parse(content.placements_recruiters) : [];
-        } catch(e) {
-            return [];
-        }
-    })();
-
     const affiliationLogos = (() => {
         try {
             return content.home_affiliations ? JSON.parse(content.home_affiliations) : [];
@@ -70,6 +53,14 @@ const Landing = () => {
     const courseCards = (() => {
         try {
             return content.home_course_cards ? JSON.parse(content.home_course_cards) : [];
+        } catch(e) {
+            return [];
+        }
+    })();
+
+    const studentSpotlightData = (() => {
+        try {
+            return content.home_student_spotlight ? JSON.parse(content.home_student_spotlight) : [];
         } catch(e) {
             return [];
         }
@@ -88,10 +79,6 @@ const Landing = () => {
                 onApply={() => setIsInquiryOpen(true)}
                 logo={content.site_logo}
                 colleges={content.colleges_list}
-                placements={content.placements_list}
-                research={content.research_list}
-                journals={content.journals_list}
-                innovations={content.innovations_list}
                 applyUrl={content.apply_url || ''}
                 email={content.contact_email}
                 phone={content.contact_phone}
@@ -107,19 +94,22 @@ const Landing = () => {
                 description: content.hero_description,
                 btn1Text: content.hero_btn1_text,
                 btn2Text: content.hero_btn2_text,
+                years: content.stats_years,
+                alumni: content.stats_alumni,
+                campuses: content.stats_campuses,
+                faculty: content.stats_faculty
+            }} />
+
+            {/* 5. CONTENT SECTION / FOUNDER TALK */}
+            <FounderTalk data={{
+                name: content.founder_name,
+                role: content.founder_role,
+                image: content.founder_image,
+                message: content.founder_message,
+                badge: content.founder_title_badge,
                 years: content.stats_years
             }} />
 
-            {/* 5. CONTENT SECTION / ABOUT */}
-            <HomeAbout data={{ 
-                years: content.stats_years, 
-                description: content.about_description, 
-                image: content.about_image,
-                titleMain: content.about_title_main,
-                titleAccent: content.about_title_accent,
-                placement: content.about_placement,
-                industry: content.about_industry
-            }} />
 
             {/* 6. COURSE GRID */}
             <CourseSections 
@@ -143,14 +133,8 @@ const Landing = () => {
             {/* 7.3 EVENTS */}
             <Events />
 
-            {/* 7.4 RECRUITERS */}
-            <Recruiters logos={recruiterLogos} />
-
-            {/* 7.5 SUCCESS MARQUEE */}
-            <SuccessMarquee stories={successStories} />
-
             {/* 8. FOOTER */}
-            <Footer data={content} />
+            <Footer data={{...content, student_spotlight: studentSpotlightData}} />
 
             {/* 9. ADMISSION ENQUIRY TAB (Techno India Style) */}
             <button 

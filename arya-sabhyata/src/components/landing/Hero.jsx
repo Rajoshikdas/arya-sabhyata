@@ -29,10 +29,10 @@ const Hero = ({ data = {} }) => {
     };
 
     const stats = [
-        { icon: Award, value: data.years ? `${data.years}+` : '25+', label: 'Years Legacy' },
-        { icon: GraduationCap, value: '15K+', label: 'Alumni' },
-        { icon: Building2, value: '8+', label: 'Campuses' },
-        { icon: Users, value: '500+', label: 'Faculty' },
+        { icon: Award, value: data.years ? `${data.years}+` : '20++', label: 'Years Legacy' },
+        { icon: GraduationCap, value: data.alumni || '15K+', label: 'Alumni' },
+        { icon: Building2, value: data.campuses || '8+', label: 'Campuses' },
+        { icon: Users, value: data.faculty || '500+', label: 'Faculty' },
     ];
 
     return (
@@ -94,8 +94,9 @@ const Hero = ({ data = {} }) => {
                         
                         {/* Main Headline with staggered animation */}
                         <div className={`transition-all duration-700 delay-300 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
-                            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-black text-white leading-[0.95] uppercase tracking-tighter">
-                                {(data.title || 'Building Pillars of Life.').split(' ').map((word, i) => (
+                            <p className="text-[#cc0000] font-black uppercase tracking-[8px] text-[10px] mb-2 drop-shadow-lg">Welcome to</p>
+                            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-black text-white leading-[1] uppercase tracking-tighter">
+                                {(data.title || 'Arya Sabhyata Group of Institutions').split(' ').map((word, i) => (
                                     <span key={i} className="inline-block mr-[0.25em]" style={{
                                         animationDelay: `${300 + i * 100}ms`
                                     }}>
@@ -110,7 +111,7 @@ const Hero = ({ data = {} }) => {
                             <div className="relative max-w-xl">
                                 <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-[#cc0000] via-amber-400 to-transparent rounded-full"></div>
                                 <p className="pl-6 text-[13px] sm:text-[14px] md:text-[15px] text-white/80 font-medium leading-[1.8] tracking-wide">
-                                    {data.description || 'Arya Sabhyata Group of Institutions - Delivering Academic Excellence, Innovation and Global Placements since 25 years.'}
+                                    {data.description || 'Delivering Academic Excellence and Holistic Growth. Shaping the leaders of tomorrow with quality education.'}
                                 </p>
                             </div>
                         </div>

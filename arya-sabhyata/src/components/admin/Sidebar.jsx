@@ -43,15 +43,6 @@ const Sidebar = ({ activePage, logout }) => {
         <Link to="/admin/gallery-cms" className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg ${activePage === 'gallery-cms' ? 'bg-amber-600' : 'hover:bg-slate-800'}`}>
           <Settings className="w-5 h-5" /> <span>Gallery Slider</span>
         </Link>
-        <Link to="/admin/placement-page" className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg ${activePage === 'placement-page' ? 'bg-amber-600' : 'hover:bg-slate-800'}`}>
-          <LayoutDashboard className="w-5 h-5" /> <span>Placement Page</span>
-        </Link>
-        <Link to="/admin/research-page" className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg ${activePage === 'research-page' ? 'bg-amber-600' : 'hover:bg-slate-800'}`}>
-          <LayoutDashboard className="w-5 h-5" /> <span>Research Page</span>
-        </Link>
-        <Link to="/admin/innovation-page" className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg ${activePage === 'innovation-page' ? 'bg-amber-600' : 'hover:bg-slate-800'}`}>
-          <LayoutDashboard className="w-5 h-5" /> <span>Innovation Page</span>
-        </Link>
         <Link to="/admin/student-desk-cms" className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg ${activePage === 'student-desk-cms' ? 'bg-amber-600' : 'hover:bg-slate-800'}`}>
           <LayoutDashboard className="w-5 h-5" /> <span>Student Desk</span>
         </Link>
@@ -68,18 +59,6 @@ const Sidebar = ({ activePage, logout }) => {
 
         <Link to="/admin/academic-links" className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg ${activePage === 'academic-links' ? 'bg-amber-600' : 'hover:bg-slate-800'}`}>
           <CheckCircle className="w-5 h-5" /> <span>Academic Links</span>
-        </Link>
-        <Link to="/admin/placement-cms" className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg ${activePage === 'placement-cms' ? 'bg-amber-600' : 'hover:bg-slate-800'}`}>
-          <CheckCircle className="w-5 h-5" /> <span>Placements Gateway</span>
-        </Link>
-        <Link to="/admin/research-cms" className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg ${activePage === 'research-cms' ? 'bg-amber-600' : 'hover:bg-slate-800'}`}>
-          <CheckCircle className="w-5 h-5" /> <span>Research Centers</span>
-        </Link>
-        <Link to="/admin/journals-cms" className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg ${activePage === 'journals-cms' ? 'bg-amber-600' : 'hover:bg-slate-800'}`}>
-          <CheckCircle className="w-5 h-5" /> <span>Publication & Journals</span>
-        </Link>
-        <Link to="/admin/innovations-cms" className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg ${activePage === 'innovations-cms' ? 'bg-amber-600' : 'hover:bg-slate-800'}`}>
-          <CheckCircle className="w-5 h-5" /> <span>Innovations Hub</span>
         </Link>
       </nav>
       <div className="p-4 border-t border-slate-800">

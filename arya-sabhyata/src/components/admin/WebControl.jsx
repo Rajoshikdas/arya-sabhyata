@@ -89,6 +89,50 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
 
     const courseIconOptions = ['BookOpen', 'Globe', 'Briefcase', 'GraduationCap', 'Cpu', 'FlaskConical', 'Palette', 'Stethoscope', 'Scale', 'Building2'];
 
+    // Parse Student Spotlight
+    const studentSpotlight = (() => {
+        try {
+            return webContent.home_student_spotlight ? JSON.parse(webContent.home_student_spotlight) : [
+                { image: '', name: 'Student 1', role: 'B.Tech CSE' },
+                { image: '', name: 'Student 2', role: 'MBA' },
+                { image: '', name: 'Student 3', role: 'B.Pharm' }
+            ];
+        } catch(e) {
+            return [
+                { image: '', name: 'Student 1', role: 'B.Tech CSE' },
+                { image: '', name: 'Student 2', role: 'MBA' },
+                { image: '', name: 'Student 3', role: 'B.Pharm' }
+            ];
+        }
+    })();
+
+    const handleStudentSpotlightUpload = async (e, index) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const formData = new FormData();
+        formData.append('file', file);
+        setUploading(true);
+        try {
+            const res = await api.post('/upload', formData, {
+                headers: { 'Content-Type': 'multipart/form-data' }
+            });
+            const updated = [...studentSpotlight];
+            updated[index].image = res.data.url;
+            setWebContent(prev => ({ ...prev, home_student_spotlight: JSON.stringify(updated) }));
+        } catch(err) {
+            console.error("Student upload failed", err);
+            alert('Upload failed');
+        } finally {
+            setUploading(false);
+        }
+    };
+
+    const updateStudentSpotlight = (index, field, value) => {
+        const updated = [...studentSpotlight];
+        updated[index][field] = value;
+        setWebContent(prev => ({ ...prev, home_student_spotlight: JSON.stringify(updated) }));
+    };
+
     const handleFileUpload = async (e, targetField, isArray = false) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -516,19 +560,9 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                                 <div>
-                                    <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Badge Text</label>
-                                    <input 
-                                        type="text" 
-                                        className="w-full border-b-2 border-slate-100 py-3 outline-none focus:border-[#cc0000] font-bold text-sm bg-white px-4"
-                                        value={webContent.hero_badge || ''}
-                                        placeholder="ESTD 1998"
-                                        onChange={e => setWebContent({...webContent, hero_badge: e.target.value})}
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Stats Years</label>
+                                    <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Years Legacy</label>
                                     <input 
                                         type="text" 
                                         className="w-full border-b-2 border-slate-100 py-3 outline-none focus:border-[#cc0000] font-bold text-sm bg-white px-4"
@@ -537,10 +571,50 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                                         onChange={e => setWebContent({...webContent, stats_years: e.target.value})}
                                     />
                                 </div>
+                                <div>
+                                    <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Total Alumni</label>
+                                    <input 
+                                        type="text" 
+                                        className="w-full border-b-2 border-slate-100 py-3 outline-none focus:border-[#cc0000] font-bold text-sm bg-white px-4"
+                                        value={webContent.stats_alumni || ''}
+                                        placeholder="15K+"
+                                        onChange={e => setWebContent({...webContent, stats_alumni: e.target.value})}
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Campuses</label>
+                                    <input 
+                                        type="text" 
+                                        className="w-full border-b-2 border-slate-100 py-3 outline-none focus:border-[#cc0000] font-bold text-sm bg-white px-4"
+                                        value={webContent.stats_campuses || ''}
+                                        placeholder="8+"
+                                        onChange={e => setWebContent({...webContent, stats_campuses: e.target.value})}
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Total Faculty</label>
+                                    <input 
+                                        type="text" 
+                                        className="w-full border-b-2 border-slate-100 py-3 outline-none focus:border-[#cc0000] font-bold text-sm bg-white px-4"
+                                        value={webContent.stats_faculty || ''}
+                                        placeholder="500+"
+                                        onChange={e => setWebContent({...webContent, stats_faculty: e.target.value})}
+                                    />
+                                </div>
                             </div>
                         </div>
 
                         <div className="space-y-6">
+                            <div>
+                                <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Display Badge (e.g. ESTD 1998)</label>
+                                <input 
+                                    type="text" 
+                                    className="w-full border-b-2 border-slate-100 py-3 outline-none focus:border-[#cc0000] font-bold text-sm bg-white px-4"
+                                    value={webContent.hero_badge || ''}
+                                    placeholder="ESTD 1998"
+                                    onChange={e => setWebContent({...webContent, hero_badge: e.target.value})}
+                                />
+                            </div>
                             <div>
                                 <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Main Headline / Title</label>
                                 <input 
@@ -636,7 +710,55 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                     </div>
                 </section>
 
+                {/* 3.5. FOUNDER MESSAGE */}
+                <section>
+                    <h4 className="text-sm font-black uppercase text-[#003366] mb-6 flex items-center">
+                        <span className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center mr-3 text-xs">3.5</span>
+                        Founder's Message / Talk
+                    </h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-10 bg-slate-50 p-8 rounded-sm border border-slate-100">
+                        <div className="space-y-6">
+                            <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Founder Image</label>
+                            <div className="flex items-center space-x-6 mb-4">
+                                <div className="w-32 h-40 bg-slate-100 flex items-center justify-center rounded-sm border-2 border-slate-200 overflow-hidden">
+                                    <img 
+                                        src={webContent.founder_image ? getFullUrl(webContent.founder_image) : "https://placehold.co/400x500/003366/ffffff?text=Founder"} 
+                                        className="w-full h-full object-cover" 
+                                        alt="Founder Preview" 
+                                    />
+                                </div>
+                                <label className={`cursor-pointer px-6 py-3 bg-slate-900 text-white rounded-sm text-[10px] font-black uppercase hover:bg-[#cc0000] transition-all flex items-center ${uploading ? 'opacity-50' : ''}`}>
+                                    {uploading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Upload className="w-4 h-4 mr-2" />}
+                                    Update Image
+                                    <input type="file" className="hidden" accept="image/*" onChange={(e) => handleFileUpload(e, 'founder_image')} disabled={uploading} />
+                                </label>
+                            </div>
+                        </div>
+                        <div className="space-y-6">
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Founder Name</label>
+                                    <input type="text" className="w-full border-b border-slate-200 bg-white py-2 px-3 outline-none focus:border-[#cc0000] font-bold text-sm" value={webContent.founder_name || ''} placeholder="Ex: Mr. Prem Agarwal" onChange={e => setWebContent({...webContent, founder_name: e.target.value})} />
+                                </div>
+                                <div>
+                                    <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Designation</label>
+                                    <input type="text" className="w-full border-b border-slate-200 bg-white py-2 px-3 outline-none focus:border-[#cc0000] font-bold text-sm" value={webContent.founder_role || ''} placeholder="Founder & Chairman" onChange={e => setWebContent({...webContent, founder_role: e.target.value})} />
+                                </div>
+                            </div>
+                            <div>
+                                <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Title Badge</label>
+                                <input type="text" className="w-full border-b border-slate-200 bg-white py-2 px-3 outline-none focus:border-[#cc0000] font-bold text-sm" value={webContent.founder_title_badge || ''} placeholder="MEET OUR VISIONARY FOUNDER" onChange={e => setWebContent({...webContent, founder_title_badge: e.target.value})} />
+                            </div>
+                            <div>
+                                <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Message / Talk Content</label>
+                                <textarea rows="6" className="w-full border-b border-slate-200 bg-white py-3 px-4 outline-none focus:border-[#cc0000] font-bold text-sm resize-none leading-relaxed" value={webContent.founder_message || ''} placeholder="Write the founder's message here..." onChange={e => setWebContent({...webContent, founder_message: e.target.value})} />
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
                 {/* 4. GLOBAL CONTACT */}
+
                 <section>
                     <h4 className="text-sm font-black uppercase text-[#003366] mb-6 flex items-center">
                         <span className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center mr-3 text-xs">04</span>
@@ -1004,6 +1126,60 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                             </label>
                         </div>
                         <p className="text-[10px] text-slate-400 italic font-medium">This gallery is shared with the main Gallery Slider page. You can manage full moments there.</p>
+                    </div>
+                </section>
+
+                {/* 11. STUDENT SPOTLIGHT (3 IMAGES) */}
+                <section>
+                    <h4 className="text-sm font-black uppercase text-[#003366] mb-6 flex items-center">
+                        <span className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center mr-3 text-xs">11</span>
+                        Student Spotlight (3-Image Grid)
+                    </h4>
+                    <div className="bg-slate-50 p-8 border border-slate-100 rounded-sm">
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                            {studentSpotlight.map((student, idx) => (
+                                <div key={idx} className="bg-white p-6 border border-slate-200 rounded-sm shadow-sm space-y-6 relative group">
+                                    <div className="relative aspect-[4/5] bg-slate-100 rounded-sm overflow-hidden border-2 border-slate-100 group-hover:border-[#cc0000] transition-colors">
+                                        {student.image ? (
+                                            <img src={getFullUrl(student.image)} className="w-full h-full object-cover" alt={`Student ${idx+1}`} />
+                                        ) : (
+                                            <div className="w-full h-full flex flex-col items-center justify-center text-slate-300">
+                                                <ImageIcon size={48} />
+                                                <span className="text-[10px] font-black uppercase mt-2">No Image</span>
+                                            </div>
+                                        )}
+                                        <label className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center cursor-pointer">
+                                            <Upload className="text-white mb-2" size={24} />
+                                            <span className="text-white text-[10px] font-black uppercase tracking-widest">Update Portrait</span>
+                                            <input type="file" className="hidden" accept="image/*" onChange={(e) => handleStudentSpotlightUpload(e, idx)} />
+                                        </label>
+                                    </div>
+                                    <div className="space-y-4">
+                                        <div>
+                                            <label className="block text-[8px] font-black uppercase text-slate-400 mb-1 tracking-[2px]">Student Name</label>
+                                            <input 
+                                                type="text" 
+                                                className="w-full border-b border-slate-100 py-2 outline-none focus:border-[#cc0000] font-bold text-sm"
+                                                value={student.name || ''}
+                                                placeholder="Enter Name"
+                                                onChange={e => updateStudentSpotlight(idx, 'name', e.target.value)}
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-[8px] font-black uppercase text-slate-400 mb-1 tracking-[2px]">Program / Role</label>
+                                            <input 
+                                                type="text" 
+                                                className="w-full border-b border-slate-100 py-2 outline-none focus:border-[#cc0000] font-bold text-sm"
+                                                value={student.role || ''}
+                                                placeholder="e.g. B.Tech Computer Science"
+                                                onChange={e => updateStudentSpotlight(idx, 'role', e.target.value)}
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                        <p className="mt-6 text-[10px] text-slate-400 font-medium italic">This grid will showcase 3 featured students on the home page with high-impact visuals.</p>
                     </div>
                 </section>
             </>

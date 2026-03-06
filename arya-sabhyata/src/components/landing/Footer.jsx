@@ -6,7 +6,7 @@ const Footer = ({ data = {} }) => {
     return (
         <footer className="bg-slate-900 border-t-8 border-[#cc0000] pt-24 pb-12 text-white">
             <div className="max-w-7xl mx-auto px-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-16 mb-20">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-20">
                     <div className="space-y-8">
                         <div className="flex items-center space-x-4">
                             <img 
@@ -52,41 +52,62 @@ const Footer = ({ data = {} }) => {
                         </ul>
                     </div>
 
-                    <div>
-                        <h4 className="text-white font-black uppercase tracking-widest text-xs mb-10 border-b-2 border-[#cc0000] inline-block pb-2">Academics</h4>
-                        <ul className="space-y-4 text-sm text-slate-400 font-bold uppercase tracking-wider text-[11px]">
-                            {data.footer_acad_link1_text || data.footer_acad_link2_text || data.footer_acad_link3_text || data.footer_acad_link4_text ? (
-                                [1, 2, 3, 4].map(i => data[`footer_acad_link${i}_text`] && (
-                                    <li key={i} className="hover:text-[#cc0000] transition-colors">
-                                        <a href={data[`footer_acad_link${i}_url`] || '#!'}>{data[`footer_acad_link${i}_text`]}</a>
-                                    </li>
-                                ))
-                            ) : (
-                                <>
-                                    <li className="hover:text-[#cc0000] cursor-pointer transition-colors">Admission Policy</li>
-                                    <li className="hover:text-[#cc0000] cursor-pointer transition-colors"><a href="/research">Research & R&D</a></li>
-                                    <li className="hover:text-[#cc0000] cursor-pointer transition-colors">Placement Cells</li>
-                                    <li className="hover:text-[#cc0000] cursor-pointer transition-colors">Academic Calendar</li>
-                                </>
-                            )}
-                        </ul>
+                    <div className="space-y-12">
+                        <div>
+                            <h4 className="text-white font-black uppercase tracking-widest text-xs mb-10 border-b-2 border-[#cc0000] inline-block pb-2">Academics</h4>
+                            <ul className="space-y-4 text-sm text-slate-400 font-bold uppercase tracking-wider text-[11px]">
+                                {data.footer_acad_link1_text || data.footer_acad_link2_text || data.footer_acad_link3_text || data.footer_acad_link4_text ? (
+                                    [1, 2, 3, 4].map(i => data[`footer_acad_link${i}_text`] && (
+                                        <li key={i} className="hover:text-[#cc0000] transition-colors">
+                                            <a href={data[`footer_acad_link${i}_url`] || '#!'}>{data[`footer_acad_link${i}_text`]}</a>
+                                        </li>
+                                    ))
+                                ) : (
+                                    <>
+                                        <li className="hover:text-[#cc0000] cursor-pointer transition-colors">Admission Policy</li>
+                                        <li className="hover:text-[#cc0000] cursor-pointer transition-colors"><a href="/research">Research & R&D</a></li>
+                                        <li className="hover:text-[#cc0000] cursor-pointer transition-colors">Placement Cells</li>
+                                        <li className="hover:text-[#cc0000] cursor-pointer transition-colors">Academic Calendar</li>
+                                    </>
+                                )}
+                            </ul>
+                        </div>
+
+                        <div>
+                            <h4 className="text-white font-black uppercase tracking-widest text-[10px] mb-6 inline-block pb-1 border-b border-white/10">Reach Us</h4>
+                            <div className="space-y-4 text-sm text-slate-400 font-bold uppercase tracking-wider text-[10px]">
+                                <p className="flex items-start space-x-3">
+                                    <MapPin size={14} className="text-[#cc0000] flex-shrink-0" />
+                                    <span className="leading-tight">{data.contact_address || 'Salt Lake, Kolkata'}</span>
+                                </p>
+                                <p className="flex items-center space-x-3">
+                                    <Phone size={14} className="text-[#cc0000]" />
+                                    <span>{data.contact_phone || '+91 000 000 0000'}</span>
+                                </p>
+                            </div>
+                        </div>
                     </div>
 
                     <div>
-                        <h4 className="text-white font-black uppercase tracking-widest text-xs mb-10 border-b-2 border-[#cc0000] inline-block pb-2">Reach Us</h4>
-                        <div className="space-y-6 text-sm text-slate-400 font-bold uppercase tracking-wider text-[11px]">
-                            <p className="flex items-start space-x-3">
-                                <MapPin size={18} className="text-[#cc0000] flex-shrink-0" />
-                                <span>{data.contact_address || 'Sector-V, Salt Lake City, Kolkata - 700091, India'}</span>
-                            </p>
-                            <p className="flex items-center space-x-3">
-                                <Phone size={18} className="text-[#cc0000]" />
-                                <span>{data.contact_phone || '+91 91234 56789'}</span>
-                            </p>
-                            <p className="flex items-center space-x-3">
-                                <Mail size={18} className="text-[#cc0000]" />
-                                <span>{data.contact_email || 'admissions@aryasabhyata.edu.in'}</span>
-                            </p>
+                        <h4 className="text-white font-black uppercase tracking-widest text-xs mb-10 border-b-2 border-[#cc0000] inline-block pb-2">Top Achievers</h4>
+                        <div className="grid grid-cols-3 gap-3">
+                            {data.student_spotlight && data.student_spotlight.map((student, idx) => (
+                                <div key={idx} className="group relative">
+                                    <div className="aspect-[3/4] rounded-sm overflow-hidden border border-white/10 bg-white/5">
+                                        <img 
+                                            src={student.image ? getFullUrl(student.image) : "https://placehold.co/100x120/003366/ffffff?text=?"} 
+                                            alt={student.name}
+                                            className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500"
+                                        />
+                                    </div>
+                                    <div className="mt-2 text-[8px] font-black uppercase text-slate-500 group-hover:text-white transition-colors truncate">
+                                        {student.name}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                        <div className="mt-6 pt-4 border-t border-white/5">
+                            <span className="text-[10px] font-black text-amber-500 uppercase tracking-widest">Enrollment Open 2026</span>
                         </div>
                     </div>
                 </div>

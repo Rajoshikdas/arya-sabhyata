@@ -8,10 +8,6 @@ const Header = ({
     onApply, 
     logo,
     colleges = [], 
-    placements = [],
-    research = [],
-    journals = [],
-    innovations = [],
     applyUrl = '',
     email = 'admissions@aryasabhyata.edu.in',
     phone = '+91 91234 56789'
@@ -35,23 +31,14 @@ const Header = ({
         { name: 'About', href: '/about' },
         { name: 'ACADEMIC', key: 'academic', hasDropdown: true },
         { name: 'Student Desk', href: '/student-desk' },
-        { name: 'Placements', href: '/placements' },
         { name: 'News & Events', href: '/news-events' },
         { name: 'Gallery', href: '/gallery' },
-        { name: 'RESEARCH', href: '/research', key: 'research', hasDropdown: true },
-        { name: 'INNOVATIONS', href: '/innovations', key: 'innovations', hasDropdown: true },
         { name: 'Contact', href: '/contact' },
     ];
 
     const getDropdownData = (key) => {
         switch(key) {
             case 'academic': return parseSafe(colleges);
-            case 'placements': return parseSafe(placements);
-            case 'research': 
-                const resData = parseSafe(research);
-                const journalData = parseSafe(journals);
-                return [...resData, ...journalData];
-            case 'innovations': return parseSafe(innovations);
             default: return [];
         }
     };
