@@ -1,5 +1,5 @@
 import React from 'react';
-import { Facebook, Twitter, Instagram, MapPin, Phone, Mail } from 'lucide-react';
+import { Facebook, Twitter, Instagram, MapPin, Phone } from 'lucide-react';
 import getFullUrl from '../../utils/formatUrl';
 
 const Footer = ({ data = {} }) => {
