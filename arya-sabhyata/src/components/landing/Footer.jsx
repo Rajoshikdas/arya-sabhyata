@@ -3,6 +3,18 @@ import { Facebook, Twitter, Instagram, MapPin, Phone } from 'lucide-react';
 import getFullUrl from '../../utils/formatUrl';
 
 const Footer = ({ data = {} }) => {
+    // Parse student_spotlight whether it's a JSON string or already an array
+    const studentSpotlight = (() => {
+        if (Array.isArray(data.student_spotlight)) return data.student_spotlight;
+        if (data.home_student_spotlight) {
+            try { return JSON.parse(data.home_student_spotlight); } catch (e) { return []; }
+        }
+        if (typeof data.student_spotlight === 'string') {
+            try { return JSON.parse(data.student_spotlight); } catch (e) { return []; }
+        }
+        return [];
+    })();
+
     return (
         <footer className="bg-slate-900 border-t-8 border-[#cc0000] pt-24 pb-12 text-white">
             <div className="px-5">
@@ -91,7 +103,7 @@ const Footer = ({ data = {} }) => {
                     <div>
                         <h4 className="text-white font-black uppercase tracking-widest text-sm mb-10 border-b-2 border-[#cc0000] inline-block pb-2">Top Achievers</h4>
                         <div className="grid grid-cols-3 gap-2">
-                            {data.student_spotlight && data.student_spotlight.map((student, idx) => (
+                            {studentSpotlight.length > 0 && studentSpotlight.map((student, idx) => (
                                 <div key={idx} className="group relative">
                                     <div className="aspect-[3/4] rounded-sm overflow-hidden border border-white/10 bg-white/5">
                                         <img 

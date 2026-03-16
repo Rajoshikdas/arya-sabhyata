@@ -34,7 +34,7 @@ const Innovations = () => {
     };
 
     const stats = [
-        { label: 'Startups Incubated', value: content.innovations_startups || '25+', icon: Rocket },
+        { label: 'Startups Incubated', value: content.innovations_startups || '20+', icon: Rocket },
         { label: 'Tech Prototypes', value: content.innovations_prototypes || '120+', icon: Zap },
         { label: 'Industry Partners', value: content.innovations_partners || '80+', icon: Users },
         { label: 'Awards Won', value: content.innovations_awards || '15+', icon: Award }

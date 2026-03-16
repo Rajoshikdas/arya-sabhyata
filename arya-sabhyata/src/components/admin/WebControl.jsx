@@ -1561,7 +1561,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                             <div className="grid grid-cols-2 gap-6">
                                 <div>
                                     <label className="block text-[10px] font-black uppercase text-amber-600 mb-2">Startups Incubated</label>
-                                    <input type="text" className="w-full border-b-2 border-amber-200 bg-transparent py-2 outline-none focus:border-[#cc0000] font-bold text-lg" value={webContent.innovations_startups || ''} onChange={e => setWebContent({...webContent, innovations_startups: e.target.value})} placeholder="e.g. 25+" />
+                                    <input type="text" className="w-full border-b-2 border-amber-200 bg-transparent py-2 outline-none focus:border-[#cc0000] font-bold text-lg" value={webContent.innovations_startups || ''} onChange={e => setWebContent({...webContent, innovations_startups: e.target.value})} placeholder="e.g. 20+" />
                                 </div>
                                 <div>
                                     <label className="block text-[10px] font-black uppercase text-amber-600 mb-2">Tech Prototypes</label>
