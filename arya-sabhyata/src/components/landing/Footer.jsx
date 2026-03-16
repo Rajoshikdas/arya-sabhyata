@@ -5,8 +5,8 @@ import getFullUrl from '../../utils/formatUrl';
 const Footer = ({ data = {} }) => {
     return (
         <footer className="bg-slate-900 border-t-8 border-[#cc0000] pt-24 pb-12 text-white">
-            <div className="max-w-7xl mx-auto px-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-20">
+            <div className="px-5">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-20">
                     <div className="space-y-8">
                         <div className="flex items-center space-x-4">
                             <img 
@@ -33,8 +33,8 @@ const Footer = ({ data = {} }) => {
                     </div>
 
                     <div>
-                        <h4 className="text-white font-black uppercase tracking-widest text-xs mb-10 border-b-2 border-[#cc0000] inline-block pb-2">Institutional</h4>
-                        <ul className="space-y-4 text-sm text-slate-400 font-bold uppercase tracking-wider text-[11px]">
+                        <h4 className="text-white font-black uppercase tracking-widest text-sm mb-10 border-b-2 border-[#cc0000] inline-block pb-2">Institutional</h4>
+                        <ul className="space-y-4 text-slate-400 font-bold uppercase tracking-wider text-xs">
                             {data.footer_inst_link1_text || data.footer_inst_link2_text || data.footer_inst_link3_text || data.footer_inst_link4_text ? (
                                 [1, 2, 3, 4].map(i => data[`footer_inst_link${i}_text`] && (
                                     <li key={i} className="hover:text-[#cc0000] transition-colors">
@@ -54,8 +54,8 @@ const Footer = ({ data = {} }) => {
 
                     <div className="space-y-12">
                         <div>
-                            <h4 className="text-white font-black uppercase tracking-widest text-xs mb-10 border-b-2 border-[#cc0000] inline-block pb-2">Academics</h4>
-                            <ul className="space-y-4 text-sm text-slate-400 font-bold uppercase tracking-wider text-[11px]">
+                            <h4 className="text-white font-black uppercase tracking-widest text-sm mb-10 border-b-2 border-[#cc0000] inline-block pb-2">Academics</h4>
+                            <ul className="space-y-4 text-slate-400 font-bold uppercase tracking-wider text-xs">
                                 {data.footer_acad_link1_text || data.footer_acad_link2_text || data.footer_acad_link3_text || data.footer_acad_link4_text ? (
                                     [1, 2, 3, 4].map(i => data[`footer_acad_link${i}_text`] && (
                                         <li key={i} className="hover:text-[#cc0000] transition-colors">
@@ -74,8 +74,8 @@ const Footer = ({ data = {} }) => {
                         </div>
 
                         <div>
-                            <h4 className="text-white font-black uppercase tracking-widest text-[10px] mb-6 inline-block pb-1 border-b border-white/10">Reach Us</h4>
-                            <div className="space-y-4 text-sm text-slate-400 font-bold uppercase tracking-wider text-[10px]">
+                            <h4 className="text-white font-black uppercase tracking-widest text-xs mb-6 inline-block pb-1 border-b border-white/10">Reach Us</h4>
+                            <div className="space-y-4 text-slate-400 font-bold uppercase tracking-wider text-[11px]">
                                 <p className="flex items-start space-x-3">
                                     <MapPin size={14} className="text-[#cc0000] flex-shrink-0" />
                                     <span className="leading-tight">{data.contact_address || 'Salt Lake, Kolkata'}</span>
@@ -89,8 +89,8 @@ const Footer = ({ data = {} }) => {
                     </div>
 
                     <div>
-                        <h4 className="text-white font-black uppercase tracking-widest text-xs mb-10 border-b-2 border-[#cc0000] inline-block pb-2">Top Achievers</h4>
-                        <div className="grid grid-cols-3 gap-3">
+                        <h4 className="text-white font-black uppercase tracking-widest text-sm mb-10 border-b-2 border-[#cc0000] inline-block pb-2">Top Achievers</h4>
+                        <div className="grid grid-cols-3 gap-2">
                             {data.student_spotlight && data.student_spotlight.map((student, idx) => (
                                 <div key={idx} className="group relative">
                                     <div className="aspect-[3/4] rounded-sm overflow-hidden border border-white/10 bg-white/5">
@@ -100,20 +100,20 @@ const Footer = ({ data = {} }) => {
                                             className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500"
                                         />
                                     </div>
-                                    <div className="mt-2 text-[8px] font-black uppercase text-slate-500 group-hover:text-white transition-colors truncate">
+                                    <div className="mt-2 text-[10px] font-black uppercase text-slate-500 group-hover:text-white transition-colors truncate">
                                         {student.name}
                                     </div>
                                 </div>
                             ))}
                         </div>
-                        <div className="mt-6 pt-4 border-t border-white/5">
-                            <span className="text-[10px] font-black text-amber-500 uppercase tracking-widest">Enrollment Open 2026</span>
-                        </div>
+                        {/* <div className="mt-6 pt-4 border-t border-white/5">
+                            <span className="text-xs font-black text-amber-500 uppercase tracking-widest">Enrollment Open 2026</span>
+                        </div> */}
                     </div>
                 </div>
 
                 <div className="pt-10 border-t border-white/5 flex flex-col md:flex-row justify-between items-center text-[10px] font-black text-slate-500 uppercase tracking-[3px]">
-                    <p>{data.footer_copyright || '© 2026 Arya Sabhyata Group of Institutions. Corporate Design.'}</p>
+                    <p>{data.footer_copyright || '© 2026 Arya Sabhyata Group of Institutions.'}</p>
                     <p className="mt-4 md:mt-0">{data.footer_managed_by || 'Managed by Palit Education Trust'}</p>
                 </div>
             </div>

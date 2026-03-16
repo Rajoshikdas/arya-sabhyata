@@ -1,5 +1,6 @@
 import React from 'react';
 import { Quote, Send } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import getFullUrl from '../../utils/formatUrl';
 
 const FounderTalk = ({ data = {} }) => {
@@ -82,11 +83,13 @@ const FounderTalk = ({ data = {} }) => {
                         </div>
 
                         <div className="pt-6 flex flex-col sm:flex-row gap-6 items-center">
-                            <button className="w-full sm:w-auto px-12 py-5 bg-slate-900 text-white font-black uppercase text-[11px] tracking-[5px] hover:bg-[#cc0000] transition-all rounded-sm shadow-xl flex items-center justify-center group">
-                                Explore Our Vision
-                                <Send size={14} className="ml-3 group-hover:translate-x-2 group-hover:-translate-y-2 transition-transform" />
-                            </button>
-                            <div className="flex items-center gap-4 group cursor-pointer">
+                            <Link to="/about" className="w-full sm:w-auto">
+                                <button className="w-full sm:w-auto px-12 py-5 bg-slate-900 text-white font-black uppercase text-[11px] tracking-[5px] hover:bg-[#cc0000] transition-all rounded-sm shadow-xl flex items-center justify-center group">
+                                    Explore Our Vision
+                                    <Send size={14} className="ml-3 group-hover:translate-x-2 group-hover:-translate-y-2 transition-transform" />
+                                </button>
+                            </Link>
+                            <Link to="/about" className="flex items-center gap-4 group cursor-pointer">
                                 <div className="w-14 h-14 rounded-full border-2 border-slate-200 flex items-center justify-center group-hover:border-[#cc0000] transition-colors">
                                     <div className="w-10 h-10 bg-[#cc0000] rounded-full flex items-center justify-center text-white">
                                         <Quote size={18} fill="currentColor" />
@@ -96,7 +99,7 @@ const FounderTalk = ({ data = {} }) => {
                                     <div className="text-sm font-black text-slate-900 uppercase tracking-tighter">Read Full Story</div>
                                     <div className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">25 Years of Impact</div>
                                 </div>
-                            </div>
+                            </Link>
                         </div>
                     </div>
                 </div>
