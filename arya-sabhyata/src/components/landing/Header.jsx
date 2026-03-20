@@ -15,6 +15,7 @@ const Header = ({
     const displayLogo = logo ? getFullUrl(logo) : "/logo.png";
     const [activeDropdown, setActiveDropdown] = useState(null);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const [activeCategory, setActiveCategory] = useState(null);
 
     const parseSafe = (data) => {
         if (!data) return [];
@@ -97,26 +98,61 @@ const Header = ({
                                 )}
                                 
                                 {/* MEGA DROPDOWN */}
-                                <div className="absolute top-full left-1/2 -translate-x-1/2 w-[600px] bg-white shadow-2xl invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all border-t-4 border-[#cc0000] z-[100] grid grid-cols-2 gap-0 p-2 mt-0">
-                                    {dropdownData.map((cat, idx) => (
-                                        <div key={idx} className="p-4 border-r last:border-r-0 border-slate-100">
-                                            <h4 className="text-[#003366] text-[10px] tracking-widest mb-4 border-b border-slate-100 pb-2">{cat.category}</h4>
-                                            <div className="space-y-1">
-                                                {(cat.colleges || []).map((item, cIdx) => (
-                                                    <a 
-                                                        key={cIdx} 
-                                                        href={formatUrl(item.url)} 
-                                                        target="_blank" 
-                                                        rel="noopener noreferrer"
-                                                        className="flex items-center justify-between p-2 hover:bg-slate-50 text-slate-700 hover:text-[#cc0000] rounded-sm transition-all normal-case font-semibold text-[13px] group/link"
+                                <div 
+                                    className="absolute top-full left-1/2 -translate-x-1/2 w-[700px] bg-white shadow-2xl invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all border-t-4 border-[#cc0000] z-[100] flex mt-0 min-h-[350px]"
+                                    onMouseLeave={() => setActiveCategory(null)}
+                                >
+                                    {/* Left Column - Categories */}
+                                    <div className="w-1/3 bg-slate-50 border-r border-slate-100 py-4">
+                                        <ul className="flex flex-col w-full">
+                                            {dropdownData.map((cat, idx) => {
+                                                const isHovered = activeCategory === cat.category;
+                                                return (
+                                                    <li 
+                                                        key={idx}
+                                                        onMouseEnter={() => setActiveCategory(cat.category)}
+                                                        className={`px-6 py-4 cursor-pointer text-[12px] font-bold tracking-widest flex items-center justify-between transition-colors uppercase ${isHovered ? 'bg-white text-[#cc0000] shadow-sm ml-1 border-l-2 border-[#cc0000]' : 'text-[#003366] hover:bg-white border-l-2 border-transparent hover:text-[#cc0000]'}`}
                                                     >
-                                                        <span>{item.name}</span>
-                                                        <ExternalLink size={12} className="opacity-0 group-hover/link:opacity-100 transition-opacity" />
-                                                    </a>
-                                                ))}
+                                                        <span className="truncate pr-2">{cat.category}</span>
+                                                        <ChevronDown size={14} className={`shrink-0 transform -rotate-90 transition-transform ${isHovered ? 'text-[#cc0000]' : 'text-slate-300'}`} />
+                                                    </li>
+                                                );
+                                            })}
+                                        </ul>
+                                    </div>
+                                    
+                                    {/* Right Column - Colleges */}
+                                    <div className="w-2/3 p-6 bg-white overflow-y-auto max-h-[500px]">
+                                        {activeCategory ? (
+                                            <div className="animate-fadeIn">
+                                                <h4 className="text-[#003366] text-[12px] font-bold tracking-widest mb-4 border-b border-slate-100 pb-2 uppercase">
+                                                    {activeCategory}
+                                                </h4>
+                                                <div className="space-y-2">
+                                                    {dropdownData.find(cat => cat.category === activeCategory)?.colleges?.map((item, cIdx) => (
+                                                        <a 
+                                                            key={cIdx} 
+                                                            href={formatUrl(item.url)} 
+                                                            target="_blank" 
+                                                            rel="noopener noreferrer"
+                                                            className="flex items-center justify-between p-3 hover:bg-slate-50 border border-transparent hover:border-slate-100 text-slate-700 hover:text-[#cc0000] rounded-sm transition-all normal-case font-semibold text-[13px] group/link shadow-sm"
+                                                        >
+                                                            <span className="pr-4">{item.name}</span>
+                                                            <ExternalLink size={14} className="shrink-0 opacity-0 group-hover/link:opacity-100 transition-opacity" />
+                                                        </a>
+                                                    ))}
+                                                </div>
                                             </div>
-                                        </div>
-                                    ))}
+                                        ) : (
+                                            <div className="h-full flex flex-col items-center justify-center text-slate-400">
+                                                <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mb-3 text-slate-300">
+                                                    <ChevronDown size={24} className="-rotate-90" />
+                                                </div>
+                                                <p className="text-sm font-medium">Hover over a category</p>
+                                                <p className="text-xs mt-1">to view associated institutions</p>
+                                            </div>
+                                        )}
+                                    </div>
                                 </div>
                             </div>
                         ) : (
