@@ -25,7 +25,7 @@ const FounderTalk = ({ data = {} }) => {
                             <div className="rounded-[40px] overflow-hidden shadow-[0_50px_100px_-20px_rgba(0,0,0,0.15)] border-[12px] border-white aspect-[4/5] relative">
                                 <img 
                                     src={imageUrl || "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=1000&auto=format&fit=crop"} 
-                                    className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-1000 transform group-hover:scale-105" 
+                                    className="w-full h-full object-cover transition-all duration-1000 transform group-hover:scale-105" 
                                     alt={data.name || "Founder"} 
                                 />
                                 
