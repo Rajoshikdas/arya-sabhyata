@@ -4,20 +4,34 @@ import Header from '../components/landing/Header';
 import TopBar from '../components/landing/TopBar';
 import Footer from '../components/landing/Footer';
 import EnquiryModal from '../components/landing/EnquiryModal';
-import { User, FileText, Download } from 'lucide-react';
+import FeedbackModal from '../components/landing/FeedbackModal';
+import { User, FileText, Download, MessageSquare, Quote } from 'lucide-react';
 import api from '../utils/axios';
 import getFullUrl from '../utils/formatUrl';
 
 const StudentDesk = () => {
     const [isScrolled, setIsScrolled] = useState(false);
     const [isInquiryOpen, setIsInquiryOpen] = useState(false);
+    const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
     const [content, setContent] = useState({});
+    const [approvedPosts, setApprovedPosts] = useState([]);
+    const [colleges, setColleges] = useState([]);
+    
+    // Feedback form states
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [submitSuccess, setSubmitSuccess] = useState(false);
+    const [formData, setFormData] = useState({
+        name: '', studentCode: '', address: '', course: '', college: '', photo: '',
+        duration: '', year: '', place: '', company: '', feedback: ''
+    });
 
     useEffect(() => {
         window.scrollTo(0, 0);
         const handleScroll = () => setIsScrolled(window.scrollY > 50);
         window.addEventListener('scroll', handleScroll);
         fetchContent();
+        fetchApprovedPosts();
+        fetchColleges();
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
@@ -31,6 +45,47 @@ const StudentDesk = () => {
             setContent(contentMap);
         } catch (err) {
             console.error("Failed to load web content", err);
+        }
+    };
+
+    const fetchApprovedPosts = async () => {
+        try {
+            const res = await api.get('/student-posts/approved');
+            setApprovedPosts(res.data.data);
+        } catch (err) {
+            console.error("Failed to load approved posts", err);
+        }
+    };
+
+    const fetchColleges = async () => {
+        try {
+            const res = await api.get('/colleges/active');
+            setColleges(res.data.data || []);
+        } catch (err) {
+            console.error("Failed to load colleges", err);
+        }
+    };
+
+    const handleFormChange = (e) => {
+        setFormData({ ...formData, [e.target.name]: e.target.value });
+    };
+
+    const handleSubmitFeedback = async (e) => {
+        e.preventDefault();
+        setIsSubmitting(true);
+        try {
+            await api.post('/student-posts/submit', formData);
+            setSubmitSuccess(true);
+            setFormData({
+                name: '', studentCode: '', address: '', course: '', college: '', photo: '',
+                duration: '', year: '', place: '', company: '', feedback: ''
+            });
+            // Re-fetch posts just in case, though they won't appear until admin approval
+            fetchApprovedPosts();
+        } catch (err) {
+            alert("Failed to submit. Please try again.");
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -55,14 +110,10 @@ const StudentDesk = () => {
                 phone={content.contact_phone}
                 applyUrl={content.apply_url}
                 colleges={content.colleges_list}
-                placements={content.placements_list}
-                research={content.research_list}
-                journals={content.journals_list}
-                innovations={content.innovations_list}
             />
 
             {/* Hero Section */}
-            <header className="relative h-[400px] bg-slate-900 flex items-center overflow-hidden">
+            <header className="relative h-[450px] bg-slate-900 flex items-center overflow-hidden">
                 <div className="absolute inset-0 bg-[#003366]/90 z-10"></div>
                 <div className="max-w-7xl mx-auto px-4 relative z-20 w-full text-center">
                     <div className="bg-amber-400 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-8 shadow-2xl">
@@ -84,7 +135,7 @@ const StudentDesk = () => {
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-16">
                         <div className="lg:col-span-1">
                             <h3 className="text-3xl font-black uppercase tracking-tighter mb-6">Latest <span className="text-[#cc0000]">Updates</span></h3>
-                            <p className="text-slate-500 font-medium mb-8">Stay updated with the latest notifications, circulars and event schedules from the university admin.</p>
+                            <p className="text-slate-500 font-medium mb-8">Stay updated with the latest notifications, circulars and event schedules from the group administration.</p>
                             <Link to="/news-events" className="inline-block bg-slate-900 text-white px-10 py-4 font-black uppercase text-[10px] tracking-[4px] hover:bg-[#cc0000] transition-colors">
                                 View News Portal
                             </Link>
@@ -93,35 +144,99 @@ const StudentDesk = () => {
                             {(content.student_desk_ticker || '').split('|').filter(t => t.trim()).length > 0 ? (
                                 content.student_desk_ticker.split('|').map((n, i) => (
                                     <div key={i} className="flex items-center p-6 bg-slate-50 rounded-sm hover:bg-white hover:shadow-md transition-all border-l-4 border-amber-400">
-                                        <div className="text-[10px] font-black uppercase text-slate-400 w-24 border-r border-slate-200 mr-6">Latest</div>
+                                        <div className="text-[10px] font-black uppercase text-slate-400 w-24 border-r border-slate-200 mr-6">Notice</div>
                                         <div className="font-bold text-slate-800 text-sm">{n.trim()}</div>
                                     </div>
                                 ))
                             ) : (
-                                [
-                                    { date: '23 Feb 2026', title: 'Admit Cards for End Term Exams released.' },
-                                    { date: '21 Feb 2026', title: 'Circular regarding Annual Tech fest registration.' },
-                                    { date: '18 Feb 2026', title: 'New policy for Internal assessment submission.' },
-                                    { date: '14 Feb 2026', title: 'Placement drive for TCS and Infosys – Batch 2026.' }
-                                ].map((n, i) => (
-                                    <div key={i} className="flex items-center p-6 bg-slate-50 rounded-sm hover:bg-white hover:shadow-md transition-all border-l-4 border-amber-400">
-                                        <div className="text-[10px] font-black uppercase text-slate-400 w-24 border-r border-slate-200 mr-6">{n.date}</div>
-                                        <div className="font-bold text-slate-800 text-sm">{n.title}</div>
-                                    </div>
-                                ))
+                                <div className="p-12 text-center bg-slate-50 rounded-sm border-2 border-dashed border-slate-100">
+                                    <p className="text-[10px] font-black uppercase text-slate-300 tracking-[3px]">No Active Notices</p>
+                                </div>
                             )}
                         </div>
                     </div>
                 </div>
             </section>
 
+            {/* Student Feedback Entry Section */}
+            <section className="py-24 bg-slate-900 text-white relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-1/3 h-full opacity-10 pointer-events-none">
+                    <Quote size={400} className="text-white" />
+                </div>
+                <div className="max-w-7xl mx-auto px-4 relative z-10">
+                    <div className="flex flex-col md:flex-row items-center justify-between gap-12">
+                        <div className="max-w-2xl">
+                            <h3 className="text-4xl md:text-5xl font-black uppercase tracking-tighter mb-4 leading-none italic">Share Your <span className="text-[#cc0000]">Excellence</span> Story</h3>
+                            <p className="text-slate-400 font-bold uppercase text-xs tracking-widest leading-relaxed">Have you achieved success after your course? Or have some quality feedback for us? Your fellow students would love to hear from you!</p>
+                        </div>
+                        <button 
+                            onClick={() => setIsFeedbackOpen(true)}
+                            className="bg-[#cc0000] text-white px-12 py-6 font-black uppercase text-xs tracking-[5px] hover:bg-white hover:text-slate-900 transition-all shadow-[0_0_50px_rgba(204,0,0,0.3)] flex items-center group shrink-0"
+                        >
+                            <MessageSquare className="w-5 h-5 mr-3 group-hover:scale-125 transition-transform" />
+                            Give Feedback
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            {/* Student Wall / Approved Feedbacks */}
+            {approvedPosts.length > 0 && (
+                <section className="py-24 bg-white">
+                    <div className="max-w-7xl mx-auto px-4">
+                        <div className="text-center mb-16">
+                            <h3 className="text-3xl font-black uppercase tracking-tighter mb-4">Student <span className="text-[#cc0000]">Voice Wall</span></h3>
+                            <div className="w-24 h-1 bg-[#cc0000] mx-auto mt-6"></div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                            {approvedPosts.map((post, idx) => (
+                                <div key={idx} className="bg-white border border-slate-100 p-8 rounded-2xl shadow-sm hover:shadow-2xl transition-all duration-500 relative group overflow-hidden">
+                                     <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                                        <Quote size={60} className="text-slate-900" />
+                                    </div>
+                                    <div className="flex items-center gap-4 mb-6">
+                                        <div className="w-14 h-14 rounded-full bg-slate-900 overflow-hidden border-2 border-slate-50 flex items-center justify-center text-white font-black text-xs shrink-0">
+                                            {post.photo ? (
+                                                <img src={getFullUrl(post.photo)} alt={post.name} className="w-full h-full object-cover" />
+                                            ) : (
+                                                post.name.charAt(0)
+                                            )}
+                                        </div>
+                                        <div className="min-w-0">
+                                            <h4 className="font-extrabold text-[#003366] text-base uppercase tracking-tight mb-1 truncate">{post.name}</h4>
+                                            <div className="text-[7px] font-black text-[#cc0000] uppercase tracking-widest leading-tight">
+                                                {post.course} • {post.college}<br/>
+                                                Batch {post.year}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <p className="text-slate-600 font-medium text-sm leading-relaxed italic mb-8 border-l-2 border-slate-100 pl-4 py-1">
+                                        "{post.feedback}"
+                                    </p>
+                                    <div className="pt-6 border-t border-slate-50 flex flex-wrap gap-4">
+                                        <div className="flex-1">
+                                            <span className="block text-[7px] font-black uppercase text-slate-400 mb-1">Placed At</span>
+                                            <span className="block text-[10px] font-black text-slate-900 uppercase">{post.company}</span>
+                                        </div>
+                                        <div className="text-right">
+                                            <span className="block text-[7px] font-black uppercase text-slate-400 mb-1">Location</span>
+                                            <span className="block text-[10px] font-black text-slate-900 uppercase">{post.place}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            )}
+
             {/* Downloads & Circulars Section */}
             {studentDeskPdfs.length > 0 && (
-                <section className="py-24 bg-slate-50">
+                <section className="py-24 bg-slate-50 border-t border-slate-200">
                     <div className="max-w-7xl mx-auto px-4">
                         <div className="text-center mb-16">
                             <h3 className="text-3xl font-black uppercase tracking-tighter mb-4">Downloads & <span className="text-[#cc0000]">Circulars</span></h3>
-                            <p className="text-slate-500 font-medium max-w-xl mx-auto">Download important documents, notices, syllabi, and circulars published by the university administration.</p>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                             {studentDeskPdfs.map((pdf, idx) => (
@@ -139,12 +254,9 @@ const StudentDesk = () => {
                                         <h4 className="font-bold text-slate-900 text-sm mb-1 group-hover:text-[#cc0000] transition-colors truncate">
                                             {pdf.title || 'Untitled Document'}
                                         </h4>
-                                        <p className="text-[9px] font-black uppercase text-slate-400 tracking-widest mb-3">
-                                            {pdf.uploadedAt ? new Date(pdf.uploadedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'PDF Document'}
-                                        </p>
                                         <div className="flex items-center text-[10px] font-black uppercase tracking-widest text-[#003366] group-hover:text-[#cc0000] transition-colors">
                                             <Download size={12} className="mr-2" />
-                                            Download PDF
+                                            Download
                                         </div>
                                     </div>
                                 </a>
@@ -157,6 +269,20 @@ const StudentDesk = () => {
             <Footer data={content} />
 
             <EnquiryModal isOpen={isInquiryOpen} onClose={() => setIsInquiryOpen(false)} />
+            
+            <FeedbackModal 
+                isOpen={isFeedbackOpen} 
+                onClose={() => {
+                    setIsFeedbackOpen(false);
+                    setSubmitSuccess(false);
+                }}
+                onSubmit={handleSubmitFeedback}
+                formData={formData}
+                handleFormChange={handleFormChange}
+                isSubmitting={isSubmitting}
+                submitSuccess={submitSuccess}
+                colleges={colleges}
+            />
         </div>
     );
 };

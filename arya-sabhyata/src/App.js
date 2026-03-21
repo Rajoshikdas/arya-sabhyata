@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { AuthProvider } from './components/auth/AuthContext';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import AdminPortal from './components/AdminPortal';
@@ -16,38 +16,51 @@ import StudentDesk from './pages/StudentDesk';
 import Gallery from './pages/Gallery';
 import NewsEvents from './pages/NewsEvents';
 import NotFound from './components/NotFound';
+import WhatsAppButton from './components/landing/WhatsAppButton';
 import './App.css';
 
 function App() {
   return (
     <AuthProvider>
       <Router>
-        <Routes>
-          {/* Public Routes */}
-          <Route path="/" element={<Landing />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/engineering" element={<Engineering />} />
-          <Route path="/management" element={<Management />} />
-          <Route path="/placements" element={<Placements />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/research" element={<Research />} />
-          <Route path="/innovations" element={<Innovations />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/student-desk" element={<StudentDesk />} />
-          <Route path="/gallery" element={<Gallery />} />
-          <Route path="/news-events" element={<NewsEvents />} />
-          
-          {/* Protected Admin Routes */}
-          <Route element={<ProtectedRoute />}>
-            <Route path="/admin" element={<AdminPortal />} />
-            <Route path="/admin/*" element={<AdminPortal />} />
-          </Route>
-
-          {/* Fallback 404 */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <AppContent />
       </Router>
     </AuthProvider>
+  );
+}
+
+function AppContent() {
+  const location = useLocation();
+  const isWebAdmin = location.pathname.startsWith('/admin');
+  
+  return (
+    <>
+      <Routes>
+        {/* Public Routes */}
+        <Route path="/" element={<Landing />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/engineering" element={<Engineering />} />
+        <Route path="/management" element={<Management />} />
+        <Route path="/placements" element={<Placements />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/research" element={<Research />} />
+        <Route path="/innovations" element={<Innovations />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/student-desk" element={<StudentDesk />} />
+        <Route path="/gallery" element={<Gallery />} />
+        <Route path="/news-events" element={<NewsEvents />} />
+        
+        {/* Protected Admin Routes */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/admin" element={<AdminPortal />} />
+          <Route path="/admin/*" element={<AdminPortal />} />
+        </Route>
+
+        {/* Fallback 404 */}
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+      {!isWebAdmin && <WhatsAppButton />}
+    </>
   );
 }
 

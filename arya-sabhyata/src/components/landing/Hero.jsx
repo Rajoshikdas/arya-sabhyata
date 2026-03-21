@@ -95,14 +95,13 @@ const Hero = ({ data = {} }) => {
                         {/* Main Headline with staggered animation */}
                         <div className={`transition-all duration-700 delay-300 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
                             <p className="text-[#cc0000] font-black uppercase tracking-[8px] text-[10px] mb-2 drop-shadow-lg">Welcome to</p>
-                            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-black text-white leading-[1] uppercase tracking-tighter">
-                                {(data.title || 'Arya Sabhyata Group of Institutions').split(' ').map((word, i) => (
-                                    <span key={i} className="inline-block mr-[0.25em]" style={{
-                                        animationDelay: `${300 + i * 100}ms`
-                                    }}>
-                                        {word}
-                                    </span>
-                                ))}
+                            <h1 className="font-black leading-[1] tracking-tight" style={{ fontFamily: "'Playfair Display', serif" }}>
+                                <div className="text-3xl sm:text-5xl md:text-6xl lg:text-5xl xl:text-6xl text-[#cc0000] mb-4 drop-shadow-sm italic">
+                                    Arya&nbsp;&nbsp;Sabhyata
+                                </div>
+                                <div className="text-[9px] sm:text-[11px] md:text-[13px] lg:text-[15px] xl:text-[16px] text-white uppercase tracking-[12px] opacity-95 font-bold ml-1">
+                                    Group of Institutions
+                                </div>
                             </h1>
                         </div>
 

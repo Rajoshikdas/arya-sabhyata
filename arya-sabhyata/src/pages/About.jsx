@@ -169,7 +169,7 @@ const About = () => {
                         <p className="text-slate-500 font-medium mt-4">Our management team brings decades of experience from academia and industry to guide the group towards global benchmarks.</p>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
+                    <div className="flex flex-wrap justify-center gap-12">
                         {( () => {
                             try {
                                 const dynamicMembers = content.about_leadership_members ? JSON.parse(content.about_leadership_members) : [];
@@ -182,17 +182,17 @@ const About = () => {
                                 return [];
                             }
                         })().map((member, i) => (
-                            <div key={i} className="group cursor-pointer">
-                                <div className="relative overflow-hidden rounded-2xl mb-6">
+                            <div key={i} className="group cursor-pointer w-full md:w-[350px]">
+                                <div className="relative overflow-hidden rounded-2xl mb-6 shadow-2xl">
                                     <img 
                                         src={getFullUrl(member.image) || member.image || "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=400"} 
-                                        className="w-full h-[400px] object-cover grayscale group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105" 
+                                        className="w-full h-[450px] object-cover transition-all duration-700 group-hover:scale-105" 
                                         alt={member.name} 
                                     />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900 to-transparent opacity-60"></div>
-                                    <div className="absolute bottom-6 left-6 text-white">
-                                        <h4 className="text-xl font-black uppercase tracking-tight">{member.name || 'Leadership Member'}</h4>
-                                        <p className="text-amber-400 font-bold uppercase text-xs tracking-widest">{member.role || 'Board Member'}</p>
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent opacity-80"></div>
+                                    <div className="absolute bottom-6 left-6 text-white text-left">
+                                        <h4 className="text-xl font-black uppercase tracking-tight text-white mb-1">{member.name || 'Leadership Member'}</h4>
+                                        <p className="text-white/80 font-bold uppercase text-[10px] tracking-[3px] border-t border-white/20 pt-2 inline-block">{member.role || 'Board Member'}</p>
                                     </div>
                                 </div>
                             </div>

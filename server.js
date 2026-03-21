@@ -28,6 +28,7 @@ app.use('/api/content', require('./routes/contentRoutes'));
 app.use('/api/upload', require('./routes/uploadRoutes'));
 app.use('/api/colleges', require('./routes/collegeRoutes'));
 app.use('/api/events', require('./routes/eventRoutes'));
+app.use('/api/student-posts', require('./routes/studentPostRoutes'));
 
 // Port Setup
 const PORT = process.env.PORT || 5000;

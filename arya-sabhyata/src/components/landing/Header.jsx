@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Menu, X, Send, Phone, Mail, ExternalLink, ChevronDown, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import getFullUrl from '../../utils/formatUrl';
+
 
 const Header = ({ 
     isScrolled, 
@@ -12,7 +12,7 @@ const Header = ({
     email = 'admissions@aryasabhyata.edu.in',
     phone = '+91 91234 56789'
 }) => {
-    const displayLogo = logo ? getFullUrl(logo) : "/logo.png";
+    const displayLogo = "/logo.png";
     const [activeDropdown, setActiveDropdown] = useState(null);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [activeCategory, setActiveCategory] = useState(null);
@@ -123,36 +123,79 @@ const Header = ({
                                     
                                     {/* Right Column - Colleges */}
                                     <div className="w-2/3 p-6 bg-white overflow-y-auto max-h-[500px]">
-                                        {activeCategory ? (
-                                            <div className="animate-fadeIn">
-                                                <h4 className="text-[#003366] text-[12px] font-bold tracking-widest mb-4 border-b border-slate-100 pb-2 uppercase">
-                                                    {activeCategory}
-                                                </h4>
-                                                <div className="space-y-2">
-                                                    {dropdownData.find(cat => cat.category === activeCategory)?.colleges?.map((item, cIdx) => (
-                                                        <a 
-                                                            key={cIdx} 
-                                                            href={formatUrl(item.url)} 
-                                                            target="_blank" 
-                                                            rel="noopener noreferrer"
-                                                            className="flex items-center justify-between p-3 hover:bg-slate-50 border border-transparent hover:border-slate-100 text-slate-700 hover:text-[#cc0000] rounded-sm transition-all normal-case font-semibold text-[13px] group/link shadow-sm"
-                                                        >
-                                                            <span className="pr-4">{item.name}</span>
-                                                            <ExternalLink size={14} className="shrink-0 opacity-0 group-hover/link:opacity-100 transition-opacity" />
-                                                        </a>
-                                                    ))}
-                                                </div>
-                                            </div>
-                                        ) : (
-                                            <div className="h-full flex flex-col items-center justify-center text-slate-400">
-                                                <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mb-3 text-slate-300">
-                                                    <ChevronDown size={24} className="-rotate-90" />
-                                                </div>
-                                                <p className="text-sm font-medium">Hover over a category</p>
-                                                <p className="text-xs mt-1">to view associated institutions</p>
-                                            </div>
-                                        )}
-                                    </div>
+                                         {activeCategory ? (
+                                             <div className="animate-fadeIn">
+                                                 <h4 className="text-[#003366] text-[12px] font-bold tracking-widest mb-4 border-b border-slate-100 pb-2 uppercase flex items-center">
+                                                     {(() => {
+                                                         const activeCatData = dropdownData.find(cat => cat.category === activeCategory);
+                                                         if (activeCatData?.subCategories?.length === 1 && activeCatData.subCategories[0].name) {
+                                                             return activeCatData.subCategories[0].name;
+                                                         }
+                                                         return activeCategory;
+                                                     })()}
+                                                 </h4>
+                                                 <div className="space-y-6">
+                                                     {(() => {
+                                                         const activeCatData = dropdownData.find(cat => cat.category === activeCategory);
+                                                         const hasMultipleSubs = activeCatData?.subCategories?.length > 1;
+                                                         
+                                                         // If new structure (subCategories) exists
+                                                         if (activeCatData?.subCategories && activeCatData.subCategories.length > 0) {
+                                                             return activeCatData.subCategories.map((sub, sIdx) => (
+                                                                 <div key={sIdx} className="space-y-2">
+                                                                     {sub.name && hasMultipleSubs && (
+                                                                         <h5 className="text-[10px] font-black text-[#cc0000] uppercase tracking-widest mb-2 flex items-center">
+                                                                             <ArrowRight size={10} className="mr-1" /> {sub.name}
+                                                                         </h5>
+                                                                     )}
+                                                                     <div className="grid grid-cols-1 gap-2">
+                                                                         {(sub.items || []).map((item, iIdx) => (
+                                                                             <a 
+                                                                                 key={iIdx} 
+                                                                                 href={formatUrl(item.url)} 
+                                                                                 target="_blank" 
+                                                                                 rel="noopener noreferrer"
+                                                                                 className="flex items-center justify-between p-3 hover:bg-slate-50 border border-transparent hover:border-slate-100 text-slate-700 hover:text-[#cc0000] rounded-sm transition-all normal-case font-semibold text-[13px] group/link shadow-sm"
+                                                                             >
+                                                                                 <span className="pr-4">{item.name}</span>
+                                                                                 <ExternalLink size={14} className="shrink-0 opacity-0 group-hover/link:opacity-100 transition-opacity" />
+                                                                             </a>
+                                                                         ))}
+                                                                     </div>
+                                                                 </div>
+                                                             ));
+                                                         }
+                                                         
+                                                         // Fallback to old structure (colleges)
+                                                         return (
+                                                             <div className="space-y-2">
+                                                                 {activeCatData?.colleges?.map((item, cIdx) => (
+                                                                     <a 
+                                                                         key={cIdx} 
+                                                                         href={formatUrl(item.url)} 
+                                                                         target="_blank" 
+                                                                         rel="noopener noreferrer"
+                                                                         className="flex items-center justify-between p-3 hover:bg-slate-50 border border-transparent hover:border-slate-100 text-slate-700 hover:text-[#cc0000] rounded-sm transition-all normal-case font-semibold text-[13px] group/link shadow-sm"
+                                                                     >
+                                                                         <span className="pr-4">{item.name}</span>
+                                                                         <ExternalLink size={14} className="shrink-0 opacity-0 group-hover/link:opacity-100 transition-opacity" />
+                                                                     </a>
+                                                                 ))}
+                                                             </div>
+                                                         );
+                                                     })()}
+                                                 </div>
+                                             </div>
+                                         ) : (
+                                             <div className="h-full flex flex-col items-center justify-center text-slate-400">
+                                                 <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mb-3 text-slate-300">
+                                                     <ChevronDown size={24} className="-rotate-90" />
+                                                 </div>
+                                                 <p className="text-sm font-medium">Hover over a category</p>
+                                                 <p className="text-xs mt-1">to view associated institutions</p>
+                                             </div>
+                                         )}
+                                     </div>
                                 </div>
                             </div>
                         ) : (
@@ -212,19 +255,49 @@ const Header = ({
                                         {dropdownData.map((cat, idx) => (
                                             <div key={idx}>
                                                 <p className="text-[10px] tracking-widest text-slate-400 uppercase font-black mb-3">{cat.category}</p>
-                                                <div className="space-y-3">
-                                                    {(cat.colleges || []).map((item, cIdx) => (
-                                                        <a 
-                                                            key={cIdx} 
-                                                            href={formatUrl(item.url)} 
-                                                            target="_blank" 
-                                                            rel="noopener noreferrer"
-                                                            className="flex items-center text-[15px] font-bold text-[#003366] hover:text-[#cc0000] transition-colors"
-                                                        >
-                                                            {item.name}
-                                                            <ExternalLink size={12} className="ml-2 opacity-50" />
-                                                        </a>
-                                                    ))}
+                                                <div className="space-y-6">
+                                                    {(() => {
+                                                        const hasMultipleSubs = cat.subCategories?.length > 1;
+                                                        if (cat.subCategories && cat.subCategories.length > 0) {
+                                                            return cat.subCategories.map((sub, sIdx) => (
+                                                                <div key={sIdx} className="pl-2 border-l-2 border-slate-100">
+                                                                    {sub.name && hasMultipleSubs && <p className="text-[9px] font-black text-[#cc0000] uppercase mb-2 italic">{sub.name}</p>}
+                                                                    <div className="space-y-3">
+                                                                        {(sub.items || []).map((item, iIdx) => (
+                                                                            <a 
+                                                                                key={iIdx} 
+                                                                                href={formatUrl(item.url)} 
+                                                                                target="_blank" 
+                                                                                rel="noopener noreferrer"
+                                                                                className="flex items-center text-[15px] font-bold text-[#003366] hover:text-[#cc0000] transition-colors"
+                                                                            >
+                                                                                {item.name}
+                                                                                <ExternalLink size={12} className="ml-2 opacity-50" />
+                                                                            </a>
+                                                                        ))}
+                                                                    </div>
+                                                                </div>
+                                                            ));
+                                                        }
+                                                        
+                                                        // Fallback
+                                                        return (
+                                                            <div className="space-y-3">
+                                                                {(cat.colleges || []).map((item, cIdx) => (
+                                                                    <a 
+                                                                        key={cIdx} 
+                                                                        href={formatUrl(item.url)} 
+                                                                        target="_blank" 
+                                                                        rel="noopener noreferrer"
+                                                                        className="flex items-center text-[15px] font-bold text-[#003366] hover:text-[#cc0000] transition-colors"
+                                                                    >
+                                                                        {item.name}
+                                                                        <ExternalLink size={12} className="ml-2 opacity-50" />
+                                                                    </a>
+                                                                ))}
+                                                            </div>
+                                                        );
+                                                    })()}
                                                 </div>
                                             </div>
                                         ))}

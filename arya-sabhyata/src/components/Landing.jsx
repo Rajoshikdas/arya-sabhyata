@@ -8,11 +8,13 @@ import Header from './landing/Header';
 import Hero from './landing/Hero';
 import CourseSections from './landing/CourseSections';
 import GallerySlider from './landing/GallerySlider';
-import Affiliations from './landing/Affiliations';
+import LogoMarquee from './landing/LogoMarquee';
 import Events from './landing/Events';
 import Footer from './landing/Footer';
 import EnquiryModal from './landing/EnquiryModal';
 import FounderTalk from './landing/FounderTalk';
+import SuccessMarquee from './landing/SuccessMarquee';
+import AnnouncementPopup from './landing/AnnouncementPopup';
 
 const Landing = () => {
     const [isScrolled, setIsScrolled] = useState(false);
@@ -110,12 +112,13 @@ const Landing = () => {
             }} />
 
 
-            {/* 6. COURSE GRID */}
             <CourseSections 
                 onInquiry={() => setIsInquiryOpen(true)}
                 courses={courseCards}
                 data={{ title: content.course_section_title, highlight: content.course_section_highlight }} 
             />
+
+            {/* 7. PHOTO GALLERY SLIDER (Moments of Excellence) */}
 
             {/* 7. PHOTO GALLERY SLIDER (Moments of Excellence) */}
             <GallerySlider images={(() => {
@@ -127,10 +130,42 @@ const Landing = () => {
             })()} />
 
             {/* 7.2 AFFILIATIONS */}
-            <Affiliations logos={affiliationLogos} />
+            <LogoMarquee 
+                logos={affiliationLogos} 
+                title="Institutional" 
+                highlight="Affiliation" 
+                description="Our educational standards are recognized and validated by premier academic and regulatory bodies."
+            />
+
+            {/* 7.3 RECRUITERS */}
+            {content.home_recruiters_enabled === 'true' && (
+                <LogoMarquee 
+                    logos={(() => {
+                        try {
+                            return content.placements_recruiters ? JSON.parse(content.placements_recruiters) : [];
+                        } catch(e) {
+                            return [];
+                        }
+                    })()} 
+                    title="Prominent" 
+                    highlight="Recruiters" 
+                    description="Our students are recruited by global corporations, leading the way in industry-driven employability."
+                />
+            )}
 
             {/* 7.3 EVENTS */}
             <Events />
+
+            {/* 7.4 PLACEMENT MARQUEE (ADMIN CONTROLLED) */}
+            {content.placements_marquee_enabled === 'true' && (
+                <SuccessMarquee stories={(() => {
+                    try {
+                        return content.placements_success_stories ? JSON.parse(content.placements_success_stories) : [];
+                    } catch(e) {
+                        return [];
+                    }
+                })()} />
+            )}
 
             {/* 8. FOOTER */}
             <Footer data={{...content, student_spotlight: studentSpotlightData}} />
@@ -144,11 +179,13 @@ const Landing = () => {
                 <span className="[writing-mode:vertical-lr] rotate-180 uppercase font-black text-[10px] tracking-[4px]">Admission Enquiry</span>
             </button>
 
-            {/* 9. MODAL INQUIRY FORM */}
             <EnquiryModal 
                 isOpen={isInquiryOpen} 
                 onClose={() => setIsInquiryOpen(false)} 
             />
+
+            {/* 10. ANNOUNCEMENT POPUP (ADMIN CONTROLLED) */}
+            <AnnouncementPopup data={content} />
         </div>
     );
 };

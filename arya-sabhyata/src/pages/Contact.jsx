@@ -324,6 +324,28 @@ const Contact = () => {
                 </div>
             </section>
 
+            {/* Google Maps Live Preview */}
+            <section className="pb-24 px-4 bg-white">
+                <div className="max-w-7xl mx-auto">
+                    <div className="text-center mb-12">
+                        <p className="text-[10px] font-black uppercase tracking-[5px] text-[#cc0000] mb-2 leading-none italic">Live Campus View</p>
+                        <h4 className="text-2xl font-black uppercase text-slate-900 tracking-tighter">Find us on <span className="text-[#cc0000]">Maps</span></h4>
+                    </div>
+                    <div className="w-full h-[500px] shadow-2xl rounded-sm overflow-hidden border border-slate-100 relative group">
+                        <iframe 
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3682.490131746507!2d88.3146132!3d22.635507399999998!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39f882b82ccfe501%3A0x1ff4968b576b0e!2sAnandanagar%20Rd%2C%20Howrah%2C%20West%20Bengal!5e0!3m2!1sen!2sin!4v1774105458961!5m2!1sen!2sin" 
+                            width="100%" 
+                            height="100%" 
+                            style={{ border: 0 }} 
+                            allowFullScreen="" 
+                            loading="lazy" 
+                            referrerPolicy="no-referrer-when-downgrade"
+                            title="Arya Sabhyata Campus Location"
+                        ></iframe>
+                    </div>
+                </div>
+            </section>
+
             {/* Listwise Contact Info for Each College */}
             <section className="py-24 bg-white border-t border-slate-100">
                 <div className="max-w-7xl mx-auto px-4">

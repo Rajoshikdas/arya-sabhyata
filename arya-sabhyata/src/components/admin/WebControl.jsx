@@ -60,23 +60,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
         }
     })();
 
-    // Parse Home Portals (Quick Links)
-    const homePortals = (() => {
-        try {
-            return webContent.home_portals ? JSON.parse(webContent.home_portals) : [];
-        } catch(e) {
-            return [
-                { title: 'Student ERP Login', icon: 'User', desc: 'Access attendance, fees, and marks.', color: '#3b82f6', url: '/login' },
-                { title: 'Digital Library', icon: 'Book', desc: 'E-books, journals and research papers.', color: '#ef4444', url: '/library' },
-                { title: 'LMS - Learning Management', icon: 'Monitor', desc: 'Course materials and online assignments.', color: '#10b981', url: '/lms' },
-                { title: 'Exam Portal', icon: 'FileText', desc: 'Results, admit cards and schedules.', color: '#f59e0b', url: '/exams' },
-                { title: 'Training & Placements', icon: 'GraduationCap', desc: 'Career guidance and drive registrations.', color: '#0f172a', url: '/placements' },
-                { title: 'Academic Calendar', icon: 'Calendar', desc: 'Holiday list and session events.', color: '#a855f7', url: '/calendar' },
-                { title: 'Scholarship Details', icon: 'ClipboardCheck', desc: 'Government and institutional aid.', color: '#0d9488', url: '/scholarship' },
-                { title: 'Student Feedback', icon: 'Bell', desc: 'Grievance and quality improvement portal.', color: '#e11d48', url: '/feedback' }
-            ];
-        }
-    })();
+
 
     // Parse Course Cards
     const courseCards = (() => {
@@ -407,41 +391,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
         {/* HOME CMS MODE */}
         {mode === 'home-cms' && (
             <>
-                {/* 1. INSTITUTIONAL BRANDING */}
-                <section>
-                    <h4 className="text-sm font-black uppercase text-[#003366] mb-6 flex items-center">
-                        <span className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center mr-3 text-xs">01</span>
-                        Institutional Branding
-                    </h4>
-                    <div className="bg-white p-8 border border-slate-200 rounded-sm">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                            <div>
-                                <label className="block text-[10px] font-black uppercase text-slate-500 mb-4">Primary Group Logo</label>
-                                <div className="flex items-center space-x-6">
-                                    <div className="w-32 h-32 bg-slate-100 flex items-center justify-center rounded-sm border-2 border-slate-200 overflow-hidden">
-                                        <img 
-                                            src={webContent.site_logo ? getFullUrl(webContent.site_logo) : "/logo.png"} 
-                                            className="max-w-full max-h-full object-contain" 
-                                            alt="Logo Preview" 
-                                            onError={(e) => { e.target.src = "https://placehold.co/200x200/003366/ffffff?text=AS+Group"; }}
-                                        />
-                                    </div>
-                                    <label className={`cursor-pointer px-6 py-3 bg-slate-900 text-white rounded-sm text-[10px] font-black uppercase hover:bg-[#cc0000] transition-all flex items-center ${uploading ? 'opacity-50' : ''}`}>
-                                        {uploading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Upload className="w-4 h-4 mr-2" />}
-                                        Update Logo
-                                        <input type="file" className="hidden" accept="image/*" onChange={(e) => handleFileUpload(e, 'site_logo')} disabled={uploading} />
-                                    </label>
-                                </div>
-                            </div>
-                            <div className="space-y-4">
-                                <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Display Mode</label>
-                                <div className="p-4 bg-slate-50 border border-slate-100 rounded-sm italic text-[10px] text-slate-400 font-medium leading-loose">
-                                    The logo will be updated across Header, Footer, and all institutional pages. Recommended resolution: 500x150px (PNG with transparency).
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
+
 
                 {/* 2. NEWS & TICKER */}
                 <section>
@@ -449,7 +399,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                         <span className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center mr-3 text-xs">02</span>
                         News & Announcements
                     </h4>
-                    <div className="bg-slate-50 p-6 rounded-sm border border-slate-100">
+                    <div className="bg-slate-50 p-6 rounded-sm border border-slate-100 mb-8">
                         <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">News Ticker Headline</label>
                         <input 
                             type="text" 
@@ -458,6 +408,102 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                             placeholder="ADMISSIONS OPEN FOR 2026-27 | NEW INDUSTRY COLLABORATIONS..."
                             onChange={e => setWebContent({...webContent, ticker_news: e.target.value})}
                         />
+                    </div>
+
+                    {/* Announcement Popup Manager */}
+                    <div className="bg-white p-8 border border-slate-200 rounded-sm shadow-sm">
+                        <div className="flex items-center justify-between mb-8 border-b border-slate-100 pb-6">
+                            <div>
+                                <h5 className="text-xs font-black uppercase text-slate-900 tracking-wider">Announcement Popup</h5>
+                                <p className="text-[10px] font-bold text-slate-400 uppercase mt-1">This popup will appear when visitors first load the website.</p>
+                            </div>
+                            <div className="flex items-center space-x-3">
+                                <span className={`text-[10px] font-black uppercase ${webContent.popup_enabled === 'true' ? 'text-green-600' : 'text-slate-400'}`}>
+                                    {webContent.popup_enabled === 'true' ? 'Active' : 'Disabled'}
+                                </span>
+                                <button 
+                                    type="button"
+                                    onClick={() => setWebContent({...webContent, popup_enabled: webContent.popup_enabled === 'true' ? 'false' : 'true'})}
+                                    className={`w-14 h-7 rounded-full transition-all relative ${webContent.popup_enabled === 'true' ? 'bg-green-500' : 'bg-slate-200'}`}
+                                >
+                                    <div className={`absolute top-1 w-5 h-5 bg-white rounded-full transition-all ${webContent.popup_enabled === 'true' ? 'right-1' : 'left-1 shadow-sm'}`}></div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                            <div className="space-y-6">
+                                <div>
+                                    <label className="block text-[10px] font-black uppercase text-slate-500 mb-3 text-left">Popup Title</label>
+                                    <input 
+                                        type="text" 
+                                        className="w-full border-b-2 border-slate-100 py-3 outline-none focus:border-[#cc0000] font-bold text-sm bg-slate-50 px-4"
+                                        value={webContent.popup_title || ''}
+                                        placeholder="Important Notice"
+                                        onChange={e => setWebContent({...webContent, popup_title: e.target.value})}
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-[10px] font-black uppercase text-slate-500 mb-3 text-left">Popup Message</label>
+                                    <textarea 
+                                        rows="4"
+                                        className="w-full border-b-2 border-slate-100 py-3 outline-none focus:border-[#cc0000] font-bold text-sm bg-slate-50 px-4 resize-none"
+                                        value={webContent.popup_message || ''}
+                                        placeholder="Registration for the academic session 2026-27 is now open."
+                                        onChange={e => setWebContent({...webContent, popup_message: e.target.value})}
+                                    />
+                                </div>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-[10px] font-black uppercase text-slate-500 mb-2 text-left">Button Text</label>
+                                        <input 
+                                            type="text" 
+                                            className="w-full border-b border-slate-200 bg-slate-50 py-2 px-3 outline-none focus:border-[#cc0000] font-bold text-xs"
+                                            value={webContent.popup_btn_text || ''}
+                                            placeholder="Apply Now"
+                                            onChange={e => setWebContent({...webContent, popup_btn_text: e.target.value})}
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-[10px] font-black uppercase text-slate-500 mb-2 text-left">Redirect URL</label>
+                                        <input 
+                                            type="text" 
+                                            className="w-full border-b border-slate-200 bg-slate-50 py-2 px-3 outline-none focus:border-[#cc0000] font-bold text-xs"
+                                            value={webContent.popup_link || ''}
+                                            placeholder="/apply"
+                                            onChange={e => setWebContent({...webContent, popup_link: e.target.value})}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="space-y-4">
+                                <label className="block text-[10px] font-black uppercase text-slate-500 mb-2 text-left">Popup Image (Optional)</label>
+                                <div className="aspect-video bg-slate-100 rounded-sm overflow-hidden flex items-center justify-center border-2 border-dashed border-slate-200 relative group">
+                                    {webContent.popup_image ? (
+                                        <img src={getFullUrl(webContent.popup_image)} className="w-full h-full object-cover" alt="Popup" />
+                                    ) : (
+                                        <div className="text-center p-6">
+                                            <ImageIcon size={32} className="mx-auto text-slate-300 mb-2" />
+                                            <p className="text-[10px] font-bold text-slate-400 uppercase">Recommended: 800x600px</p>
+                                        </div>
+                                    )}
+                                    <label className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                                        <Upload className="text-white w-8 h-8" />
+                                        <input type="file" className="hidden" accept="image/*" onChange={(e) => handleFileUpload(e, 'popup_image')} />
+                                    </label>
+                                </div>
+                                {webContent.popup_image && (
+                                    <button 
+                                        type="button"
+                                        onClick={() => setWebContent({...webContent, popup_image: ''})}
+                                        className="text-[9px] font-black uppercase text-red-500 hover:underline"
+                                    >
+                                        Remove Image
+                                    </button>
+                                )}
+                            </div>
+                        </div>
                     </div>
                 </section>
 
@@ -786,11 +832,25 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
 
                 {/* 5. SUCCESS STORIES MARQUEE */}
                 <section>
-                    <h4 className="text-sm font-black uppercase text-[#003366] mb-6 flex items-center">
-                        <span className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center mr-3 text-xs">05</span>
-                        Student Success Stories (Home Marquee)
-                    </h4>
-                    <div className="bg-white p-8 border border-slate-200 rounded-sm">
+                    <div className="flex items-center justify-between mb-8 border-b border-slate-100 pb-6">
+                        <h4 className="text-sm font-black uppercase text-[#003366] flex items-center">
+                            <span className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center mr-3 text-xs">05</span>
+                            Student Success Stories (Home Marquee)
+                        </h4>
+                        <div className="flex items-center space-x-3">
+                            <span className={`text-[10px] font-black uppercase ${webContent.placements_marquee_enabled === 'true' ? 'text-green-600' : 'text-slate-400'}`}>
+                                {webContent.placements_marquee_enabled === 'true' ? 'Active' : 'Disabled'}
+                            </span>
+                            <button 
+                                type="button"
+                                onClick={() => setWebContent({...webContent, placements_marquee_enabled: webContent.placements_marquee_enabled === 'true' ? 'false' : 'true'})}
+                                className={`w-14 h-7 rounded-full transition-all relative ${webContent.placements_marquee_enabled === 'true' ? 'bg-green-500' : 'bg-slate-200'}`}
+                            >
+                                <div className={`absolute top-1 w-5 h-5 bg-white rounded-full transition-all ${webContent.placements_marquee_enabled === 'true' ? 'right-1' : 'left-1 shadow-sm'}`}></div>
+                            </button>
+                        </div>
+                    </div>
+                    <div className="bg-white p-8 border border-slate-200 rounded-sm shadow-sm">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
                             {successStories.map((story, idx) => (
                                 <div key={idx} className="bg-slate-50 p-6 border border-slate-200 rounded-sm relative group shadow-sm transition-all hover:shadow-md">
@@ -878,17 +938,31 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
 
                 {/* 7. OUR PROMINENT RECRUITERS */}
                 <section>
-                    <h4 className="text-sm font-black uppercase text-[#003366] mb-6 flex items-center">
-                        <span className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center mr-3 text-xs">07</span>
-                        Our Prominent Recruiters (Home)
-                    </h4>
+                    <div className="flex items-center justify-between mb-8 border-b border-slate-100 pb-6">
+                        <h4 className="text-sm font-black uppercase text-[#003366] flex items-center">
+                            <span className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center mr-3 text-xs">07</span>
+                            Our Prominent Recruiters (Home)
+                        </h4>
+                        <div className="flex items-center space-x-3">
+                            <span className={`text-[10px] font-black uppercase ${webContent.home_recruiters_enabled === 'true' ? 'text-green-600' : 'text-slate-400'}`}>
+                                {webContent.home_recruiters_enabled === 'true' ? 'Active' : 'Disabled'}
+                            </span>
+                            <button 
+                                type="button"
+                                onClick={() => setWebContent({...webContent, home_recruiters_enabled: webContent.home_recruiters_enabled === 'true' ? 'false' : 'true'})}
+                                className={`w-14 h-7 rounded-full transition-all relative ${webContent.home_recruiters_enabled === 'true' ? 'bg-green-500' : 'bg-slate-200'}`}
+                            >
+                                <div className={`absolute top-1 w-5 h-5 bg-white rounded-full transition-all ${webContent.home_recruiters_enabled === 'true' ? 'right-1' : 'left-1 shadow-sm'}`}></div>
+                            </button>
+                        </div>
+                    </div>
                     <div className="bg-slate-900 p-8 border border-slate-800 rounded-sm">
                         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
                             {recruiterLogos.map((logo, idx) => (
-                                <div key={idx} className="relative group aspect-video bg-white border border-slate-200 rounded-sm overflow-hidden p-3">
-                                    <img src={getFullUrl(logo)} className="w-full h-full object-contain" alt="Recruiter" />
+                                <div key={idx} className="relative group aspect-video bg-white border border-slate-200 rounded-sm overflow-hidden p-4 flex items-center justify-center shadow-lg hover:shadow-2xl transition-all duration-500">
+                                    <img src={getFullUrl(logo)} className="w-[80%] h-[80%] object-contain transform group-hover:scale-110 transition-transform" alt="Recruiter" />
                                     <button type="button" onClick={() => removeRecruiterLogo(idx)} className="absolute inset-0 bg-red-600/90 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white font-black text-[10px] uppercase tracking-tighter">
-                                        Remove
+                                        Remove Logo
                                     </button>
                                 </div>
                             ))}
@@ -901,120 +975,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                     </div>
                 </section>
 
-                {/* 8. QUICK ACCESS PORTALS (Grid of 8) */}
-                <section>
-                    <h4 className="text-sm font-black uppercase text-[#003366] mb-6 flex items-center">
-                        <span className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center mr-3 text-xs">08</span>
-                        Quick Access Portals (8-Grid)
-                    </h4>
-                    <div className="bg-slate-50 p-8 border border-slate-100 rounded-sm">
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                            {homePortals.map((portal, idx) => (
-                                <div key={idx} className="bg-white p-6 border border-slate-200 rounded-sm shadow-sm space-y-4 relative group">
-                                    <div className="flex justify-between items-center border-b border-slate-100 pb-3">
-                                        <div className="flex items-center space-x-2">
-                                            <div className="w-3 h-3 rounded-full" style={{ backgroundColor: portal.color }}></div>
-                                            <span className="text-[9px] font-black uppercase text-slate-400">Portal {idx + 1}</span>
-                                        </div>
-                                        <button 
-                                            onClick={() => {
-                                                const updated = homePortals.filter((_, i) => i !== idx);
-                                                setWebContent(prev => ({ ...prev, home_portals: JSON.stringify(updated) }));
-                                            }}
-                                            className="text-slate-300 hover:text-red-500 transition-colors"
-                                        >
-                                            <XCircle size={14} />
-                                        </button>
-                                    </div>
-                                    <div className="space-y-4">
-                                        <div className="grid grid-cols-2 gap-3">
-                                            <div>
-                                                <label className="block text-[8px] font-black uppercase text-slate-400 mb-1">Title</label>
-                                                <input 
-                                                    type="text" 
-                                                    className="w-full border-b border-slate-100 py-2 outline-none focus:border-[#cc0000] font-bold text-xs"
-                                                    value={portal.title || ''}
-                                                    onChange={e => {
-                                                        const updated = [...homePortals];
-                                                        updated[idx].title = e.target.value;
-                                                        setWebContent(prev => ({ ...prev, home_portals: JSON.stringify(updated) }));
-                                                    }}
-                                                />
-                                            </div>
-                                            <div>
-                                                <label className="block text-[8px] font-black uppercase text-slate-400 mb-1">Icon</label>
-                                                <input 
-                                                    type="text" 
-                                                    className="w-full border-b border-slate-100 py-2 outline-none focus:border-[#cc0000] font-bold text-xs"
-                                                    value={portal.icon || ''}
-                                                    placeholder="User, Book, Monitor..."
-                                                    onChange={e => {
-                                                        const updated = [...homePortals];
-                                                        updated[idx].icon = e.target.value;
-                                                        setWebContent(prev => ({ ...prev, home_portals: JSON.stringify(updated) }));
-                                                    }}
-                                                />
-                                            </div>
-                                        </div>
-                                        <div>
-                                            <label className="block text-[8px] font-black uppercase text-slate-400 mb-1">Description</label>
-                                            <textarea 
-                                                rows="2"
-                                                className="w-full border-b border-slate-100 py-2 outline-none focus:border-[#cc0000] font-bold text-xs resize-none leading-relaxed"
-                                                value={portal.desc || ''}
-                                                onChange={e => {
-                                                    const updated = [...homePortals];
-                                                    updated[idx].desc = e.target.value;
-                                                    setWebContent(prev => ({ ...prev, home_portals: JSON.stringify(updated) }));
-                                                }}
-                                            />
-                                        </div>
-                                        <div className="grid grid-cols-2 gap-3">
-                                            <div>
-                                                <label className="block text-[8px] font-black uppercase text-slate-400 mb-1">Color (Hex)</label>
-                                                <input 
-                                                    type="text" 
-                                                    className="w-full border-b border-slate-100 py-2 outline-none focus:border-[#cc0000] font-bold text-xs"
-                                                    value={portal.color || ''}
-                                                    onChange={e => {
-                                                        const updated = [...homePortals];
-                                                        updated[idx].color = e.target.value;
-                                                        setWebContent(prev => ({ ...prev, home_portals: JSON.stringify(updated) }));
-                                                    }}
-                                                />
-                                            </div>
-                                            <div>
-                                                <label className="block text-[8px] font-black uppercase text-slate-400 mb-1">URL</label>
-                                                <input 
-                                                    type="text" 
-                                                    className="w-full border-b border-slate-100 py-2 outline-none focus:border-[#cc0000] font-bold text-xs"
-                                                    value={portal.url || ''}
-                                                    onChange={e => {
-                                                        const updated = [...homePortals];
-                                                        updated[idx].url = e.target.value;
-                                                        setWebContent(prev => ({ ...prev, home_portals: JSON.stringify(updated) }));
-                                                    }}
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            ))}
-                            {homePortals.length < 12 && (
-                                <button 
-                                    onClick={() => {
-                                        const updated = [...homePortals, { title: 'New Portal', icon: 'Link', desc: 'Short description...', color: '#003366', url: '#' }];
-                                        setWebContent(prev => ({ ...prev, home_portals: JSON.stringify(updated) }));
-                                    }}
-                                    className="border-2 border-dashed border-slate-200 rounded-sm flex flex-col items-center justify-center py-10 hover:bg-white hover:border-[#cc0000] transition-all group"
-                                >
-                                    <Plus className="text-slate-300 group-hover:text-[#cc0000] mb-2" />
-                                    <span className="text-[10px] font-black uppercase text-slate-300 group-hover:text-[#cc0000]">Add Portal Card</span>
-                                </button>
-                            )}
-                        </div>
-                    </div>
-                </section>
+
 
                 {/* 9. COURSE CARDS (Choose Your Future Path) */}
                 <section>
@@ -1810,30 +1771,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <div className="bg-white p-8 border border-slate-100 shadow-sm">
-                        <h4 className="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-6 italic italic-offset-4 underline decoration-[#cc0000] decoration-2">Institutional Links</h4>
-                        <div className="space-y-4">
-                            {[1, 2, 3, 4].map(i => (
-                                <div key={i} className="flex space-x-2">
-                                    <input 
-                                        type="text" 
-                                        className="flex-1 border-b border-slate-200 py-2 outline-none focus:border-[#cc0000] text-xs font-bold" 
-                                        placeholder={`Link ${i} Label`} 
-                                        value={webContent[`footer_inst_link${i}_text`] || ''} 
-                                        onChange={e => setWebContent({...webContent, [`footer_inst_link${i}_text`]: e.target.value})}
-                                    />
-                                    <input 
-                                        type="text" 
-                                        className="flex-1 border-b border-slate-200 py-2 outline-none focus:border-[#cc0000] text-xs font-bold opacity-60" 
-                                        placeholder={`URL ${i}`} 
-                                        value={webContent[`footer_inst_link${i}_url`] || ''} 
-                                        onChange={e => setWebContent({...webContent, [`footer_inst_link${i}_url`]: e.target.value})}
-                                    />
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                    <div className="bg-white p-8 border border-slate-100 shadow-sm">
+                    <div className="bg-white p-8 border border-slate-100 shadow-sm md:col-span-2">
                         <h4 className="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-6 italic italic-offset-4 underline decoration-[#cc0000] decoration-2">Academic Links</h4>
                         <div className="space-y-4">
                             {[1, 2, 3, 4].map(i => (
@@ -1890,6 +1828,56 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
             </section>
         )}
 
+        {/* WHATSAPP CMS MODE */}
+        {mode === 'whatsapp-cms' && (
+            <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
+                <div className="bg-[#25D366] text-white p-10 rounded-sm shadow-2xl relative overflow-hidden">
+                    <div className="relative z-10">
+                        <h4 className="text-3xl font-black uppercase tracking-tighter mb-2 italic">WhatsApp Integration</h4>
+                        <p className="text-[10px] font-bold uppercase tracking-[4px] text-white/60">Configure Floating Communication Hub</p>
+                    </div>
+                </div>
+
+                <div className="bg-white p-8 border border-slate-200">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                        <div className="space-y-6">
+                            <div>
+                                <label className="block text-[10px] font-black uppercase text-slate-500 mb-3 tracking-widest leading-none italic">WhatsApp Number</label>
+                                <input 
+                                    type="text" 
+                                    className="w-full border-b-2 border-slate-100 py-3 outline-none focus:border-[#25D366] font-black text-2xl tracking-tighter" 
+                                    value={webContent.whatsapp_number || ''} 
+                                    onChange={e => setWebContent({...webContent, whatsapp_number: e.target.value})} 
+                                    placeholder="919876543210" 
+                                />
+                                <p className="text-[8px] font-black text-slate-400 mt-2 uppercase tracking-tight italic">Include country code (e.g. 91) without '+' or space.</p>
+                            </div>
+                            <div>
+                                <label className="block text-[10px] font-black uppercase text-slate-500 mb-3 tracking-widest leading-none italic">Pre-filled Response Message</label>
+                                <textarea 
+                                    rows="6" 
+                                    className="w-full bg-slate-50 border border-slate-100 p-5 outline-none focus:border-[#25D366] font-bold text-sm leading-relaxed" 
+                                    value={webContent.whatsapp_message || ''} 
+                                    onChange={e => setWebContent({...webContent, whatsapp_message: e.target.value})} 
+                                    placeholder="Hi! I want to know more about..." 
+                                />
+                                <p className="text-[8px] font-black text-slate-400 mt-2 uppercase tracking-tight italic">This message will appear in the user's chat box.</p>
+                            </div>
+                        </div>
+                        <div className="bg-[#f0fff4] border border-[#25D366]/20 p-8 flex flex-col items-center justify-center text-center">
+                            <div className="w-20 h-20 bg-[#25D366] rounded-full flex items-center justify-center text-white mb-6 shadow-xl shadow-[#25D366]/20 animate-pulse">
+                                <svg viewBox="0 0 24 24" width="40" height="40" fill="currentColor">
+                                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                            </div>
+                            <h6 className="text-[10px] font-black uppercase tracking-widest text-[#25D366] mb-2">Live Preview Available</h6>
+                            <p className="text-slate-500 font-bold text-[10px] leading-relaxed max-w-[200px] uppercase tracking-tighter">Your Floating Action Button will automatically use these settings across the entire platform.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        )}
+
+
         <div className="pt-10 border-t border-slate-100">
           <button 
             type="submit" 
@@ -1905,6 +1893,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
              mode === 'student-desk-cms' ? 'PUBLISH STUDENT DESK' :
              mode === 'contact-cms' ? 'PUBLISH CONTACT PAGE' :
              mode === 'footer-cms' ? 'PUBLISH FOOTER UPDATES' :
+             mode === 'whatsapp-cms' ? 'PUBLISH WHATSAPP SETTINGS' :
              'SAVE GALLERY UPDATES'}
           </button>
         </div>

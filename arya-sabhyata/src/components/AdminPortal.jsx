@@ -16,6 +16,7 @@ import InstitutionalStructure from './admin/InstitutionalStructure';
 import LeadModal from './admin/LeadModal';
 import CollegeManager from './admin/CollegeManager';
 import EventManager from './admin/EventManager';
+import StudentWallManager from './admin/StudentWallManager';
 
 const AdminPortal = () => {
   const { logout } = useAuth();
@@ -202,6 +203,7 @@ const AdminPortal = () => {
                 activePage === 'innovations-cms' ? 'Innovations Hub' :
                activePage === 'colleges' ? 'College & School Manager' :
                activePage === 'events' ? 'Events Management' :
+               activePage === 'student-posts' ? 'Student Wall Moderation' :
                activePage === 'institutional-setup' ? 'Institutional Structure' : 
                activePage === 'messages' ? 'General Messages' :
                'Admission Management'}
@@ -227,13 +229,13 @@ const AdminPortal = () => {
           )}
         </header>
 
-        <StatsGrid stats={stats} />
+        {activePage !== 'student-posts' && <StatsGrid stats={stats} />}
 
         {activePage === 'colleges' ? (
           <CollegeManager />
         ) : activePage === 'events' ? (
           <EventManager />
-        ) : ['home-cms', 'about-cms', 'gallery-cms', 'placement-page', 'research-page', 'innovation-page', 'student-desk-cms', 'contact-cms', 'footer-cms'].includes(activePage) ? (
+        ) : ['home-cms', 'about-cms', 'gallery-cms', 'placement-page', 'research-page', 'innovation-page', 'student-desk-cms', 'contact-cms', 'footer-cms', 'whatsapp-cms'].includes(activePage) ? (
           <WebControl 
             webContent={webContent} 
             setWebContent={setWebContent} 
@@ -255,6 +257,8 @@ const AdminPortal = () => {
             handleUpdateWebContent={handleUpdateWebContent}
             savingWeb={savingWeb}
           />
+        ) : activePage === 'student-posts' ? (
+          <StudentWallManager />
         ) : (
           <InquiriesTable 
             studentLeads={studentLeads.filter(l => {

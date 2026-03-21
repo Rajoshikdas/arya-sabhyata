@@ -86,60 +86,105 @@ const InstitutionalStructure = ({
               />
             </div>
             
-            <div className="space-y-4">
-              <label className="block text-[10px] font-black uppercase text-slate-500">Links / Items in this Category</label>
-              {(category.colleges || []).map((item, colIdx) => (
-                <div key={colIdx} className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-sm relative group">
+            <div className="space-y-8">
+              <label className="block text-[10px] font-black uppercase text-slate-500">Subcategories & Links</label>
+              {(category.subCategories || []).map((subCat, subIdx) => (
+                <div key={subIdx} className="border border-slate-200 p-5 rounded-sm bg-slate-50/30 relative group/sub">
                   <button 
                     onClick={() => {
                       const newList = JSON.parse(JSON.stringify(webContent[institutionalTab] || []));
-                      newList[catIdx].colleges.splice(colIdx, 1);
+                      newList[catIdx].subCategories.splice(subIdx, 1);
                       setWebContent({...webContent, [institutionalTab]: newList});
                     }}
-                    className="absolute -top-2 -right-2 bg-white text-red-500 p-1 rounded-full shadow-sm opacity-0 group-hover:opacity-100 transition-opacity border border-slate-100"
+                    className="absolute top-4 right-4 text-red-400 hover:text-red-600 p-1"
+                    title="Delete Subcategory"
                   >
                     <XCircle size={16} />
                   </button>
-                  <div>
-                      <label className="block text-[8px] font-bold uppercase text-slate-400 mb-1">Display Name</label>
-                      <input 
+
+                  <div className="mb-4 pr-10">
+                    <label className="block text-[8px] font-bold uppercase text-slate-400 mb-1">Subcategory Name (e.g. B.ED, BA LLB)</label>
+                    <input 
                       type="text" 
-                      placeholder="e.g. Admission Portal"
-                      className="w-full border-b border-slate-200 bg-transparent py-1 outline-none focus:border-[#cc0000] text-sm font-bold"
-                      value={item.name || ''}
+                      placeholder="Enter Subcategory Name..."
+                      className="w-full border-b border-slate-200 bg-transparent py-1 outline-none focus:border-[#cc0000] text-sm font-black uppercase"
+                      value={subCat.name || ''}
                       onChange={e => {
-                          const newList = JSON.parse(JSON.stringify(webContent[institutionalTab] || []));
-                          newList[catIdx].colleges[colIdx].name = e.target.value;
-                          setWebContent({...webContent, [institutionalTab]: newList});
+                        const newList = JSON.parse(JSON.stringify(webContent[institutionalTab] || []));
+                        newList[catIdx].subCategories[subIdx].name = e.target.value;
+                        setWebContent({...webContent, [institutionalTab]: newList});
                       }}
-                      />
+                    />
                   </div>
-                  <div>
-                      <label className="block text-[8px] font-bold uppercase text-slate-400 mb-1">Target Website URL</label>
-                      <input 
-                      type="text" 
-                      placeholder="e.g. www.aryacollege.in"
-                      className="w-full border-b border-slate-200 bg-transparent py-1 outline-none focus:border-[#cc0000] text-sm text-blue-600 font-semibold"
-                      value={item.url || ''}
-                      onChange={e => {
-                          const newList = JSON.parse(JSON.stringify(webContent[institutionalTab] || []));
-                          newList[catIdx].colleges[colIdx].url = e.target.value;
-                          setWebContent({...webContent, [institutionalTab]: newList});
+
+                  <div className="space-y-3 pl-4 border-l-2 border-slate-100">
+                    {(subCat.items || []).map((item, itemIdx) => (
+                      <div key={itemIdx} className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-white p-3 border border-slate-100 rounded-sm relative group/item shadow-sm">
+                        <button 
+                          onClick={() => {
+                            const newList = JSON.parse(JSON.stringify(webContent[institutionalTab] || []));
+                            newList[catIdx].subCategories[subIdx].items.splice(itemIdx, 1);
+                            setWebContent({...webContent, [institutionalTab]: newList});
+                          }}
+                          className="absolute -top-2 -right-2 bg-white text-red-500 p-1 rounded-full shadow-md opacity-0 group-hover/item:opacity-100 transition-opacity border border-slate-100"
+                        >
+                          <XCircle size={14} />
+                        </button>
+                        <div>
+                          <label className="block text-[7px] font-bold uppercase text-slate-400 mb-1">Item Name</label>
+                          <input 
+                            type="text" 
+                            placeholder="College or Portal Name"
+                            className="w-full border-b border-slate-100 py-1 outline-none focus:border-[#cc0000] text-xs font-bold"
+                            value={item.name || ''}
+                            onChange={e => {
+                              const newList = JSON.parse(JSON.stringify(webContent[institutionalTab] || []));
+                              newList[catIdx].subCategories[subIdx].items[itemIdx].name = e.target.value;
+                              setWebContent({...webContent, [institutionalTab]: newList});
+                            }}
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[7px] font-bold uppercase text-slate-400 mb-1">URL</label>
+                          <input 
+                            type="text" 
+                            placeholder="Website URL"
+                            className="w-full border-b border-slate-100 py-1 outline-none focus:border-[#cc0000] text-xs text-blue-600 font-semibold"
+                            value={item.url || ''}
+                            onChange={e => {
+                              const newList = JSON.parse(JSON.stringify(webContent[institutionalTab] || []));
+                              newList[catIdx].subCategories[subIdx].items[itemIdx].url = e.target.value;
+                              setWebContent({...webContent, [institutionalTab]: newList});
+                            }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                    <button 
+                      onClick={() => {
+                        const newList = JSON.parse(JSON.stringify(webContent[institutionalTab] || []));
+                        if (!newList[catIdx].subCategories[subIdx].items) newList[catIdx].subCategories[subIdx].items = [];
+                        newList[catIdx].subCategories[subIdx].items.push({ name: '', url: '' });
+                        setWebContent({...webContent, [institutionalTab]: newList});
                       }}
-                      />
+                      className="flex items-center text-[9px] font-black uppercase text-slate-400 hover:text-[#cc0000]"
+                    >
+                      <Plus size={12} className="mr-1" /> Add Item to {subCat.name || 'Subcategory'}
+                    </button>
                   </div>
                 </div>
               ))}
+              
               <button 
                 onClick={() => {
                   const newList = JSON.parse(JSON.stringify(webContent[institutionalTab] || []));
-                  if (!newList[catIdx].colleges) newList[catIdx].colleges = [];
-                  newList[catIdx].colleges.push({ name: '', url: '' });
+                  if (!newList[catIdx].subCategories) newList[catIdx].subCategories = [];
+                  newList[catIdx].subCategories.push({ name: '', items: [{ name: '', url: '' }] });
                   setWebContent({...webContent, [institutionalTab]: newList});
                 }}
-                className="flex items-center text-[10px] font-black uppercase text-[#003366] hover:text-[#cc0000] pt-2"
+                className="flex items-center justify-center w-full border border-dashed border-slate-300 py-4 text-[10px] font-black uppercase text-slate-500 hover:border-[#cc0000] hover:text-[#cc0000] bg-white transition-all"
               >
-                <Plus size={14} className="mr-1" /> Add New Link
+                <Plus size={14} className="mr-2" /> Add New Subcategory
               </button>
             </div>
           </div>
@@ -148,13 +193,17 @@ const InstitutionalStructure = ({
         <button 
           onClick={() => {
             const newList = JSON.parse(JSON.stringify(webContent[institutionalTab] || []));
-            newList.push({ category: '', colleges: [{ name: '', url: '' }] });
+            newList.push({ 
+              category: '', 
+              subCategories: [{ name: '', items: [{ name: '', url: '' }] }] 
+            });
             setWebContent({...webContent, [institutionalTab]: newList});
           }}
           className="w-full border-2 border-dashed border-slate-200 py-6 text-slate-400 font-bold uppercase text-xs hover:border-[#cc0000] hover:text-[#cc0000] transition-all flex items-center justify-center bg-slate-50/50"
         >
           <Plus size={20} className="mr-2" /> Create New {institutionalTab.split('_')[0]} Category
         </button>
+
       </div>
       
       <div className="mt-12 pt-10 border-t border-slate-100 flex items-center justify-between">
