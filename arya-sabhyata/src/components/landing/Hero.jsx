@@ -95,11 +95,11 @@ const Hero = ({ data = {} }) => {
                         {/* Main Headline with staggered animation */}
                         <div className={`transition-all duration-700 delay-300 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
                             <p className="text-[#cc0000] font-black uppercase tracking-[8px] text-[10px] mb-2 drop-shadow-lg">Welcome to</p>
-                            <h1 className="font-black leading-[1] tracking-tight" style={{ fontFamily: "'Playfair Display', serif" }}>
-                                <div className="text-3xl sm:text-5xl md:text-6xl lg:text-5xl xl:text-6xl text-[#cc0000] mb-4 drop-shadow-sm italic">
+                            <h1 className="leading-[1] tracking-tight">
+                                <div className="text-3xl sm:text-5xl md:text-6xl lg:text-5xl xl:text-8xl text-[#cc0000] mb-4 drop-shadow-sm italic font-black" style={{ fontFamily: "'Playfair Display', serif" }}>
                                     Arya&nbsp;&nbsp;Sabhyata
                                 </div>
-                                <div className="text-[9px] sm:text-[11px] md:text-[13px] lg:text-[15px] xl:text-[16px] text-white uppercase tracking-[12px] opacity-95 font-bold ml-1">
+                                <div className="text-[9px] sm:text-[11px] md:text-[13px] lg:text-[14px] xl:text-[15px] text-white uppercase tracking-[5px] opacity-90 font-medium ml-1 font-sans">
                                     Group of Institutions
                                 </div>
                             </h1>

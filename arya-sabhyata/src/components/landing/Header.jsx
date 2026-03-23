@@ -30,10 +30,12 @@ const Header = ({
     const navLinks = [
         { name: 'Home', href: '/' },
         { name: 'About', href: '/about' },
+       
         { name: 'ACADEMIC', key: 'academic', hasDropdown: true },
         { name: 'Student Desk', href: '/student-desk' },
         { name: 'News & Events', href: '/news-events' },
         { name: 'Gallery', href: '/gallery' },
+        { name: 'Blog', href: '/blog' },
         { name: 'Contact', href: '/contact' },
     ];
 

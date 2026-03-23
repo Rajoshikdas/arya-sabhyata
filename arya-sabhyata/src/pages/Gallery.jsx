@@ -10,6 +10,8 @@ const Gallery = () => {
     const [isScrolled, setIsScrolled] = useState(false);
     const [content, setContent] = useState({});
     const [galleryImages, setGalleryImages] = useState([]);
+    const [galleryAlbums, setGalleryAlbums] = useState([]);
+    const [currentAlbum, setCurrentAlbum] = useState(null);
     const [selectedImage, setSelectedImage] = useState(null);
 
     useEffect(() => {
@@ -36,6 +38,14 @@ const Gallery = () => {
                     console.error("Failed to parse gallery images", e);
                 }
             }
+
+            if (contentMap.gallery_albums) {
+                try {
+                    setGalleryAlbums(JSON.parse(contentMap.gallery_albums));
+                } catch (e) {
+                    console.error("Failed to parse gallery albums", e);
+                }
+            }
         } catch (err) {
             console.error("Failed to load web content", err);
         }
@@ -49,8 +59,6 @@ const Gallery = () => {
         "https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?q=80&w=1000&auto=format&fit=crop",
         "https://images.unsplash.com/photo-1509062522246-3755977927d7?q=80&w=1000&auto=format&fit=crop"
     ];
-
-    const displayImages = galleryImages.length > 0 ? galleryImages : defaultImages;
 
     return (
         <div className="min-h-screen bg-slate-50 font-sans text-slate-900">
@@ -86,36 +94,78 @@ const Gallery = () => {
                 </div>
             </header>
 
-            {/* Gallery Grid */}
+            {/* Gallery Section */}
             <section className="py-24">
                 <div className="max-w-7xl mx-auto px-4">
-                    <div className="columns-1 sm:columns-2 lg:columns-3 gap-8 space-y-8">
-                        {displayImages.map((img, idx) => (
-                            <div 
-                                key={idx} 
-                                className="relative group overflow-hidden bg-white shadow-xl break-inside-avoid animate-in fade-in slide-in-from-bottom-4 duration-700"
-                                style={{ animationDelay: `${idx * 100}ms` }}
+                    {/* Breadcrumbs / Navigation */}
+                    {currentAlbum && (
+                        <div className="mb-12">
+                            <button 
+                                onClick={() => setCurrentAlbum(null)}
+                                className="inline-flex items-center text-[#cc0000] font-black uppercase text-xs tracking-widest hover:translate-x-[-10px] transition-transform"
                             >
-                                <img 
-                                    src={getFullUrl(img)} 
-                                    alt={`Campus Gallery ${idx}`} 
-                                    className="w-full h-auto object-cover transform transition-transform duration-700 group-hover:scale-110"
-                                    loading="lazy"
-                                />
-                                <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                                    <button 
-                                        onClick={() => setSelectedImage(img)}
-                                        className="bg-[#cc0000] text-white p-4 rounded-full transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300"
-                                    >
-                                        <Maximize2 size={24} />
-                                    </button>
+                                <X size={16} className="mr-2" /> Back to Albums
+                            </button>
+                            <h2 className="text-4xl font-black uppercase tracking-tighter mt-4 italic">{currentAlbum.title}</h2>
+                        </div>
+                    )}
+
+                    {!currentAlbum ? (
+                        /* Album Grid */
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
+                            {(galleryAlbums.length > 0 ? galleryAlbums : [{title: 'Institutional Highlights', cover: defaultImages[0], images: galleryImages.length > 0 ? galleryImages : defaultImages}]).map((album, idx) => (
+                                <div 
+                                    key={idx}
+                                    onClick={() => setCurrentAlbum(album)}
+                                    className="group cursor-pointer"
+                                >
+                                    <div className="relative aspect-[4/5] overflow-hidden bg-slate-900 shadow-2xl border-b-8 border-[#cc0000]">
+                                        <img 
+                                            src={getFullUrl(album.cover || album.images?.[0])} 
+                                            className="w-full h-full object-cover transform transition-transform duration-1000 group-hover:scale-110 opacity-70 group-hover:opacity-100"
+                                            alt={album.title}
+                                        />
+                                        <div className="absolute inset-x-0 bottom-0 p-8 bg-gradient-to-t from-black/90 to-transparent">
+                                            <span className="bg-white/10 backdrop-blur-md text-white text-[10px] font-black uppercase tracking-[4px] px-3 py-1 inline-block mb-3 border border-white/20">
+                                                {album.images?.length || 0} Photos
+                                            </span>
+                                            <h3 className="text-white text-3xl font-black uppercase tracking-tighter leading-none italic">{album.title}</h3>
+                                        </div>
+                                    </div>
+                                    <div className="mt-4 flex justify-between items-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">View Collection</span>
+                                        <div className="h-[2px] w-12 bg-[#cc0000]"></div>
+                                    </div>
                                 </div>
-                                <div className="absolute top-4 left-4">
-                                    <span className="bg-[#cc0000] text-white text-[10px] font-black uppercase tracking-widest px-3 py-1">Campus Life</span>
+                            ))}
+                        </div>
+                    ) : (
+                        /* Image Grid for Selected Album */
+                        <div className="columns-1 sm:columns-2 lg:columns-3 gap-8 space-y-8">
+                            {currentAlbum.images.map((img, idx) => (
+                                <div 
+                                    key={idx} 
+                                    className="relative group overflow-hidden bg-white shadow-xl break-inside-avoid animate-in fade-in slide-in-from-bottom-4 duration-700"
+                                    style={{ animationDelay: `${idx * 100}ms` }}
+                                >
+                                    <img 
+                                        src={getFullUrl(img)} 
+                                        alt={`${currentAlbum.title} ${idx}`} 
+                                        className="w-full h-auto object-cover transform transition-transform duration-700 group-hover:scale-110"
+                                        loading="lazy"
+                                    />
+                                    <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                                        <button 
+                                            onClick={() => setSelectedImage(img)}
+                                            className="bg-[#cc0000] text-white p-4 rounded-full transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300"
+                                        >
+                                            <Maximize2 size={24} />
+                                        </button>
+                                    </div>
                                 </div>
-                            </div>
-                        ))}
-                    </div>
+                            ))}
+                        </div>
+                    )}
                 </div>
             </section>
 

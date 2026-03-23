@@ -14,12 +14,20 @@ import Footer from './landing/Footer';
 import EnquiryModal from './landing/EnquiryModal';
 import FounderTalk from './landing/FounderTalk';
 import SuccessMarquee from './landing/SuccessMarquee';
+import BlogSection from './landing/BlogSection';
+import StudentVoiceWall from './landing/StudentVoiceWall';
 import AnnouncementPopup from './landing/AnnouncementPopup';
 
 const Landing = () => {
     const [isScrolled, setIsScrolled] = useState(false);
     const [isInquiryOpen, setIsInquiryOpen] = useState(false);
+    const [inquiryContext, setInquiryContext] = useState(null);
     const [content, setContent] = useState({});
+
+    const handleInquiry = (context = null) => {
+        setInquiryContext(context);
+        setIsInquiryOpen(true);
+    };
 
     useEffect(() => {
         const handleScroll = () => {
@@ -77,7 +85,7 @@ const Landing = () => {
             {/* 2. MAIN NAVIGATION */}
             <Header 
                 isScrolled={isScrolled} 
-                onApply={() => setIsInquiryOpen(true)}
+                onApply={() => handleInquiry()}
                 logo={content.site_logo}
                 colleges={content.colleges_list}
                 applyUrl={content.apply_url || ''}
@@ -113,7 +121,7 @@ const Landing = () => {
 
 
             <CourseSections 
-                onInquiry={() => setIsInquiryOpen(true)}
+                onInquiry={(title) => handleInquiry(title)}
                 courses={courseCards}
                 data={{ title: content.course_section_title, highlight: content.course_section_highlight }} 
             />
@@ -136,6 +144,19 @@ const Landing = () => {
                 highlight="Affiliation" 
                 description="Our educational standards are recognized and validated by premier academic and regulatory bodies."
             />
+            {/* 7. BLOG & NEWS */}
+            {content.blog_enabled === 'true' && (
+                <BlogSection 
+                    posts={(() => {
+                        try {
+                            return content.blog_posts ? JSON.parse(content.blog_posts) : [];
+                        } catch(e) { return []; }
+                    })()} 
+                />
+            )}
+
+            {/* 7.2 STUDENT VOICE WALL */}
+            <StudentVoiceWall />
 
             {/* 7.3 RECRUITERS */}
             {content.home_recruiters_enabled === 'true' && (
@@ -172,7 +193,7 @@ const Landing = () => {
 
             {/* 9. ADMISSION ENQUIRY TAB (Techno India Style) */}
             <button 
-                onClick={() => setIsInquiryOpen(true)}
+                onClick={() => handleInquiry()}
                 className="fixed right-0 top-1/2 -translate-y-1/2 bg-[#cc0000] text-white py-6 px-3 flex flex-col items-center space-y-4 rounded-l-md shadow-2xl z-40 hover:bg-[#003366] transition-all group border-b-4 border-amber-400"
             >
                 <Mail size={20} className="group-hover:scale-110 transition-transform" />
@@ -182,6 +203,7 @@ const Landing = () => {
             <EnquiryModal 
                 isOpen={isInquiryOpen} 
                 onClose={() => setIsInquiryOpen(false)} 
+                initialProgram={inquiryContext}
             />
 
             {/* 10. ANNOUNCEMENT POPUP (ADMIN CONTROLLED) */}

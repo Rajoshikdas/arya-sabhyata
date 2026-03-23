@@ -76,7 +76,7 @@ const Footer = ({ data = {} }) => {
                             <div className="space-y-4 text-slate-400 font-bold uppercase tracking-wider text-[11px]">
                                 <p className="flex items-start space-x-3 group cursor-default">
                                     <MapPin size={14} className="text-[#cc0000] flex-shrink-0 group-hover:scale-110 transition-transform" />
-                                    <span className="leading-tight group-hover:text-white transition-colors">{data.contact_address || 'Salt Lake, Kolkata'}</span>
+                                    <span className="leading-tight group-hover:text-white transition-colors">{data.contact_address || "Anandanagar, Nischinda, Bally, Howrah, West Bengal 711227"}</span>
                                 </p>
                                 <p className="flex items-center space-x-3 group cursor-default">
                                     <Phone size={14} className="text-[#cc0000] flex-shrink-0 group-hover:scale-110 transition-transform" />

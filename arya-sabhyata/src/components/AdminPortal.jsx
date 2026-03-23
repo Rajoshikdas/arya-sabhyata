@@ -184,65 +184,75 @@ const AdminPortal = () => {
       <Sidebar activePage={activePage} logout={logout} />
 
       <main className="flex-1 ml-64 p-8">
-        <header className="flex justify-between items-center mb-10">
-          <div>
-            <h2 className="text-3xl font-black text-slate-900 uppercase tracking-tighter">
-              {activePage === 'overview' || activePage === 'admin' ? 'Institutional Overview' : 
-               activePage === 'home-cms' ? 'Home Page Management' : 
-               activePage === 'about-cms' ? 'About Page Editor' : 
-               activePage === 'gallery-cms' ? 'Gallery & Sliders' :                activePage === 'placement-page' ? 'Placement Page Editor' :
-               activePage === 'research-page' ? 'Research Page Editor' :
-               activePage === 'innovation-page' ? 'Innovation Hub Editor' :
-               activePage === 'student-desk-cms' ? 'Student Desk Portal' :
-               activePage === 'contact-cms' ? 'Contact Page Manager' :
-               activePage === 'footer-cms' ? 'Footer Content Editor' :
-               activePage === 'academic-links' ? 'Academic Institutions' :
-               activePage === 'placement-cms' ? 'Placement Portals' :
-               activePage === 'research-cms' ? 'Research & Development' :
-               activePage === 'journals-cms' ? 'Publication & Journals' :
-                activePage === 'innovations-cms' ? 'Innovations Hub' :
-               activePage === 'colleges' ? 'College & School Manager' :
-               activePage === 'events' ? 'Events Management' :
-               activePage === 'student-posts' ? 'Student Wall Moderation' :
-               activePage === 'institutional-setup' ? 'Institutional Structure' : 
-               activePage === 'messages' ? 'General Messages' :
-               'Admission Management'}
-            </h2>
-            <p className="text-slate-500 font-bold uppercase text-[10px] tracking-widest mt-1">Arya Sabhyata Group Portal</p>
-          </div>
-          
-          {!['home-cms', 'about-cms', 'gallery-cms', 'placement-page', 'research-page', 'innovation-page', 'student-desk-cms', 'contact-cms', 'footer-cms', 'academic-links', 'placement-cms', 'research-cms', 'journals-cms', 'innovations-cms', 'institutional-setup', 'colleges'].includes(activePage) && (
-            <div className="flex items-center space-x-4">
-              <button 
-                onClick={() => setIsModalOpen(true)}
-                className="bg-[#cc0000] text-white px-6 py-3 rounded-sm font-black uppercase text-xs tracking-widest flex items-center hover:bg-slate-900 transition-all shadow-xl"
-              >
-                <Plus className="w-4 h-4 mr-2" /> {activePage === 'messages' ? 'Add New Message' : 'Add New Inquiry'}
-              </button>
-              <button 
-                onClick={handleExport}
-                className="bg-white text-slate-900 border border-slate-200 px-6 py-3 rounded-sm font-black uppercase text-xs tracking-widest flex items-center hover:bg-slate-50 transition-all shadow-sm"
-              >
-                <Download className="w-4 h-4 mr-2" /> Export Excel
-              </button>
+        {activePage !== 'student-desk-cms' && (
+          <header className="flex justify-between items-center mb-10">
+            <div>
+              <h2 className="text-3xl font-black text-slate-900 uppercase tracking-tighter">
+                {activePage === 'overview' || activePage === 'admin' ? 'Institutional Overview' : 
+                 activePage === 'home-cms' ? 'Home Page Management' : 
+                 activePage === 'about-cms' ? 'About Page Editor' : 
+                 activePage === 'gallery-cms' ? 'Gallery & Sliders' :                activePage === 'placement-page' ? 'Placement Page Editor' :
+                 activePage === 'research-page' ? 'Research Page Editor' :
+                 activePage === 'innovation-page' ? 'Innovation Hub Editor' :
+                 activePage === 'student-desk-cms' ? 'Student Desk Portal' :
+                 activePage === 'contact-cms' ? 'Contact Page Manager' :
+                 activePage === 'footer-cms' ? 'Footer Content Editor' :
+                 activePage === 'blog-cms' ? 'Campus Blog & Journal Editor' :
+                 activePage === 'academic-links' ? 'Academic Institutions' :
+                 activePage === 'placement-cms' ? 'Placement Portals' :
+                 activePage === 'research-cms' ? 'Research & Development' :
+                 activePage === 'journals-cms' ? 'Publication & Journals' :
+                  activePage === 'innovations-cms' ? 'Innovations Hub' :
+                 activePage === 'colleges' ? 'College & School Manager' :
+                 activePage === 'events' ? 'Events Management' :
+                 activePage === 'student-posts' ? 'Student Wall Moderation' :
+                 activePage === 'institutional-setup' ? 'Institutional Structure' : 
+                 activePage === 'messages' ? 'General Messages' :
+                 'Admission Management'}
+              </h2>
+              <p className="text-slate-500 font-bold uppercase text-[10px] tracking-widest mt-1">Arya Sabhyata Group Portal</p>
             </div>
-          )}
-        </header>
+            
+            {!['home-cms', 'about-cms', 'gallery-cms', 'blog-cms', 'placement-page', 'research-page', 'innovation-page', 'student-desk-cms', 'contact-cms', 'footer-cms', 'academic-links', 'placement-cms', 'research-cms', 'journals-cms', 'innovations-cms', 'institutional-setup', 'colleges'].includes(activePage) && (
+              <div className="flex items-center space-x-4">
+                <button 
+                  onClick={() => setIsModalOpen(true)}
+                  className="bg-[#cc0000] text-white px-6 py-3 rounded-sm font-black uppercase text-xs tracking-widest flex items-center hover:bg-slate-900 transition-all shadow-xl"
+                >
+                  <Plus className="w-4 h-4 mr-2" /> {activePage === 'messages' ? 'Add New Message' : 'Add New Inquiry'}
+                </button>
+                <button 
+                  onClick={handleExport}
+                  className="bg-white text-slate-900 border border-slate-200 px-6 py-3 rounded-sm font-black uppercase text-xs tracking-widest flex items-center hover:bg-slate-50 transition-all shadow-sm"
+                >
+                  <Download className="w-4 h-4 mr-2" /> Export Excel
+                </button>
+              </div>
+            )}
+          </header>
+        )}
 
-        {activePage !== 'student-posts' && <StatsGrid stats={stats} />}
+        {activePage !== 'student-posts' && activePage !== 'blog-cms' && activePage !== 'student-desk-cms' && <StatsGrid stats={stats} />}
 
         {activePage === 'colleges' ? (
           <CollegeManager />
         ) : activePage === 'events' ? (
           <EventManager />
-        ) : ['home-cms', 'about-cms', 'gallery-cms', 'placement-page', 'research-page', 'innovation-page', 'student-desk-cms', 'contact-cms', 'footer-cms', 'whatsapp-cms'].includes(activePage) ? (
-          <WebControl 
-            webContent={webContent} 
-            setWebContent={setWebContent} 
-            handleUpdateWebContent={handleUpdateWebContent} 
-            savingWeb={savingWeb} 
-            mode={activePage}
-          />
+        ) : ['home-cms', 'about-cms', 'gallery-cms', 'blog-cms', 'placement-page', 'research-page', 'innovation-page', 'student-desk-cms', 'contact-cms', 'footer-cms', 'whatsapp-cms'].includes(activePage) ? (
+          <>
+            <WebControl 
+                webContent={webContent} 
+                setWebContent={setWebContent} 
+                handleUpdateWebContent={handleUpdateWebContent} 
+                savingWeb={savingWeb} 
+                mode={activePage}
+            />
+            {activePage === 'student-desk-cms' && (
+                <div>
+                    <StudentWallManager />
+                </div>
+            )}
+          </>
         ) : ['academic-links', 'placement-cms', 'research-cms', 'journals-cms', 'innovations-cms', 'institutional-setup'].includes(activePage) ? (
           <InstitutionalStructure 
             webContent={webContent}
@@ -257,8 +267,6 @@ const AdminPortal = () => {
             handleUpdateWebContent={handleUpdateWebContent}
             savingWeb={savingWeb}
           />
-        ) : activePage === 'student-posts' ? (
-          <StudentWallManager />
         ) : (
           <InquiriesTable 
             studentLeads={studentLeads.filter(l => {

@@ -45,11 +45,11 @@ const Sidebar = ({ activePage, logout }) => {
         <Link to="/admin/gallery-cms" className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg ${activePage === 'gallery-cms' ? 'bg-amber-600' : 'hover:bg-slate-800'}`}>
           <Settings className="w-5 h-5" /> <span>Gallery Slider</span>
         </Link>
+        <Link to="/admin/blog-cms" className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg ${activePage === 'blog-cms' ? 'bg-amber-600' : 'hover:bg-slate-800'}`}>
+          <MessageSquare className="w-5 h-5" /> <span>Blog Editor</span>
+        </Link>
         <Link to="/admin/student-desk-cms" className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg ${activePage === 'student-desk-cms' ? 'bg-amber-600' : 'hover:bg-slate-800'}`}>
           <LayoutDashboard className="w-5 h-5" /> <span>Student Desk</span>
-        </Link>
-        <Link to="/admin/student-posts" className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg ${activePage === 'student-posts' ? 'bg-amber-600' : 'hover:bg-slate-800'}`}>
-          <MessageSquare className="w-5 h-5" /> <span>Student Wall Posts</span>
         </Link>
         <Link to="/admin/contact-cms" className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg ${activePage === 'contact-cms' ? 'bg-amber-600' : 'hover:bg-slate-800'}`}>
           <LayoutDashboard className="w-5 h-5" /> <span>Contact Page</span>

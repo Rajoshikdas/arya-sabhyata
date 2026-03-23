@@ -38,9 +38,11 @@ const FounderTalk = ({ data = {} }) => {
                             {/* Floating Professional Badge */}
                             <div className="absolute -bottom-12 -right-6 lg:-right-12 bg-white p-8 rounded-3xl shadow-[0_20px_50px_-10px_rgba(204,0,0,0.2)] border-t-8 border-[#cc0000] min-w-[280px] animate-in slide-in-from-right duration-1000">
                                 <h4 className="text-3xl font-black text-slate-900 leading-none uppercase tracking-tighter">{data.name || 'Mr. Prem Agarwal'}</h4>
-                                <div className="flex items-center gap-3 mt-3">
-                                    <div className="h-[1px] w-12 bg-[#cc0000]"></div>
-                                    <span className="text-[10px] uppercase font-black text-[#cc0000] tracking-widest">{data.role || 'Founder & Chairman'}</span>
+                                <div className="flex items-start gap-4 mt-4">
+                                    <div className="h-[2px] w-8 bg-[#cc0000] mt-1.5 shrink-0"></div>
+                                    <span className="text-[10px] font-black text-[#cc0000] tracking-[3px] leading-tight whitespace-pre-line">
+                                        {data.role || 'Founder &\nChairman'}
+                                    </span>
                                 </div>
                             </div>
                             

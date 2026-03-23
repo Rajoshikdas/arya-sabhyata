@@ -1,15 +1,37 @@
-import React, { useState } from 'react';
-import { Image as ImageIcon, Video, Play, ExternalLink, Upload, Check, Loader2, LayoutDashboard, Settings, TrendingUp, Microscope, Rocket, Info, XCircle, Plus, FileText, Download, Trash2 } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Image as ImageIcon, Video, Play, ExternalLink, Upload, Check, Loader2, LayoutDashboard, Settings, TrendingUp, Microscope, Rocket, Info, XCircle, Plus, FileText, Download, Trash2, MessageSquare } from 'lucide-react';
 import api from '../../utils/axios';
 import getFullUrl from '../../utils/formatUrl';
 
 const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingWeb, mode = 'home-cms' }) => {
     const [uploading, setUploading] = useState(false);
+    const [allColleges, setAllColleges] = useState([]);
+
+    useEffect(() => {
+        const fetchColleges = async () => {
+            try {
+                const res = await api.get('/colleges/active');
+                setAllColleges(res.data.data);
+            } catch (err) {
+                console.error("Failed to fetch colleges", err);
+            }
+        };
+        fetchColleges();
+    }, []);
 
     // Parse gallery images
     const galleryImages = (() => {
         try {
             return webContent.gallery_images ? JSON.parse(webContent.gallery_images) : [];
+        } catch(e) {
+            return [];
+        }
+    })();
+
+    // Parse gallery albums (Categorized)
+    const galleryAlbums = (() => {
+        try {
+            return webContent.gallery_albums ? JSON.parse(webContent.gallery_albums) : [];
         } catch(e) {
             return [];
         }
@@ -115,6 +137,65 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
         const updated = [...studentSpotlight];
         updated[index][field] = value;
         setWebContent(prev => ({ ...prev, home_student_spotlight: JSON.stringify(updated) }));
+    };
+
+    const handleCourseCardUpload = async (e, index) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const formData = new FormData();
+        formData.append('file', file);
+        setUploading(true);
+        try {
+            const res = await api.post('/upload', formData, {
+                headers: { 'Content-Type': 'multipart/form-data' }
+            });
+            const updated = [...courseCards];
+            updated[index].logo = res.data.url;
+            setWebContent(prev => ({ ...prev, home_course_cards: JSON.stringify(updated) }));
+        } catch(err) {
+            console.error("Course logo upload failed", err);
+            alert('Upload failed');
+        } finally {
+            setUploading(false);
+        }
+    };
+
+    // Parse Blog Posts
+    const blogPosts = (() => {
+        try {
+            return webContent.blog_posts ? JSON.parse(webContent.blog_posts) : [];
+        } catch(e) { return []; }
+    })();
+
+    const handleBlogAction = (type, index, field, value) => {
+        const updated = [...blogPosts];
+        if (type === 'add') {
+            updated.push({ title: '', date: new Date().toLocaleDateString(), author: 'Campus Admin', excerpt: '', image: '' });
+        } else if (type === 'remove') {
+            updated.splice(index, 1);
+        } else if (type === 'update') {
+            updated[index][field] = value;
+        }
+        setWebContent({ ...webContent, blog_posts: JSON.stringify(updated) });
+    };
+
+    const handleBlogImageUpload = async (e, index) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const formData = new FormData();
+        formData.append('file', file);
+        setUploading(true);
+        try {
+            const res = await api.post('/upload', formData, {
+                headers: { 'Content-Type': 'multipart/form-data' }
+            });
+            handleBlogAction('update', index, 'image', res.data.url);
+        } catch(err) {
+            console.error("Blog upload failed", err);
+            alert('Upload failed');
+        } finally {
+            setUploading(false);
+        }
     };
 
     const handleFileUpload = async (e, targetField, isArray = false) => {
@@ -271,6 +352,49 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
     const removePdf = (index) => {
         const updated = studentDeskPdfs.filter((_, i) => i !== index);
         setWebContent(prev => ({ ...prev, student_desk_pdfs: JSON.stringify(updated) }));
+    };
+
+    const handleAlbumAction = (action, albumIdx, field, value) => {
+        let updated = [...galleryAlbums];
+        if (action === 'add') {
+            updated.push({ title: 'New Album ' + (updated.length + 1), cover: '', images: [] });
+        } else if (action === 'update') {
+            if (albumIdx !== undefined) {
+                updated[albumIdx][field] = value;
+            }
+        } else if (action === 'remove') {
+            updated.splice(albumIdx, 1);
+        } else if (action === 'remove-image') {
+            const imgIdx = field; // in this action field is imgIndex
+            updated[albumIdx].images = updated[albumIdx].images.filter((_, i) => i !== imgIdx);
+        }
+        setWebContent(prev => ({ ...prev, gallery_albums: JSON.stringify(updated) }));
+    };
+
+    const handleAlbumImageUpload = async (e, albumIdx, isCover = false) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const formData = new FormData();
+        formData.append('file', file);
+        setUploading(true);
+        try {
+            const res = await api.post('/upload', formData, { 
+                headers: { 'Content-Type': 'multipart/form-data' } 
+            });
+            const url = res.data.url;
+            
+            let updated = [...galleryAlbums];
+            if (isCover) {
+                updated[albumIdx].cover = url;
+            } else {
+                updated[albumIdx].images = [...updated[albumIdx].images, url];
+            }
+            setWebContent(prev => ({ ...prev, gallery_albums: JSON.stringify(updated) }));
+        } catch (err) {
+            alert('Upload failed');
+        } finally {
+            setUploading(false);
+        }
     };
 
     const handleAffiliationUpload = async (e) => {
@@ -788,7 +912,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                                 </div>
                                 <div>
                                     <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Designation</label>
-                                    <input type="text" className="w-full border-b border-slate-200 bg-white py-2 px-3 outline-none focus:border-[#cc0000] font-bold text-sm" value={webContent.founder_role || ''} placeholder="Founder & Chairman" onChange={e => setWebContent({...webContent, founder_role: e.target.value})} />
+                                    <textarea rows="2" className="w-full border-b border-slate-200 bg-white py-2 px-3 outline-none focus:border-[#cc0000] font-bold text-sm resize-none" value={webContent.founder_role || ''} placeholder="Founder & Chairman" onChange={e => setWebContent({...webContent, founder_role: e.target.value})} />
                                 </div>
                             </div>
                             <div>
@@ -1030,21 +1154,76 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                                                 }}
                                             />
                                         </div>
-                                        <div>
-                                            <label className="block text-[8px] font-black uppercase text-slate-400 mb-1">Icon</label>
-                                            <select
-                                                className="w-full border-b border-white/20 bg-slate-800 text-white py-2 outline-none focus:border-[#cc0000] font-bold text-xs"
-                                                value={card.icon || 'BookOpen'}
-                                                onChange={e => {
-                                                    const updated = [...courseCards];
-                                                    updated[idx].icon = e.target.value;
-                                                    setWebContent(prev => ({ ...prev, home_course_cards: JSON.stringify(updated) }));
-                                                }}
-                                            >
-                                                {courseIconOptions.map(icon => (
-                                                    <option key={icon} value={icon}>{icon}</option>
-                                                ))}
-                                            </select>
+                                        <div className="flex gap-4 items-start">
+                                            <div className="flex-1">
+                                                <label className="block text-[8px] font-black uppercase text-slate-400 mb-1">Associated Colleges</label>
+                                                <div className="flex flex-wrap gap-2 mb-2">
+                                                    {(card.colleges || (card.college ? [card.college] : [])).map((colName, cIdx) => (
+                                                        <div key={cIdx} className="bg-[#cc0000]/20 text-[#cc0000] text-[9px] font-black uppercase px-2 py-1 rounded-sm border border-[#cc0000]/30 flex items-center">
+                                                            {colName}
+                                                            <button 
+                                                                onClick={() => {
+                                                                    const currentCols = card.colleges || (card.college ? [card.college] : []);
+                                                                    const updatedCols = currentCols.filter((_, i) => i !== cIdx);
+                                                                    const updated = [...courseCards];
+                                                                    updated[idx].colleges = updatedCols;
+                                                                    delete updated[idx].college; // Clean up old field
+                                                                    setWebContent(prev => ({ ...prev, home_course_cards: JSON.stringify(updated) }));
+                                                                }}
+                                                                className="ml-2 hover:text-white"
+                                                            >
+                                                                <XCircle size={10} />
+                                                            </button>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                                <select 
+                                                    className="w-full border-b border-white/20 bg-slate-800 text-white py-2 outline-none focus:border-[#cc0000] font-bold text-xs"
+                                                    value=""
+                                                    onChange={e => {
+                                                        const val = e.target.value;
+                                                        if (!val) return;
+                                                        const currentCols = card.colleges || (card.college ? [card.college] : []);
+                                                        if (currentCols.includes(val)) return;
+                                                        const updatedCols = [...currentCols, val];
+                                                        const updated = [...courseCards];
+                                                        updated[idx].colleges = updatedCols;
+                                                        delete updated[idx].college; // Clean up old field
+                                                        setWebContent(prev => ({ ...prev, home_course_cards: JSON.stringify(updated) }));
+                                                    }}
+                                                >
+                                                    <option value="">+ Add More Colleges</option>
+                                                    {allColleges.map((c, i) => (
+                                                        <option key={i} value={c.name}>{c.name}</option>
+                                                    ))}
+                                                </select>
+                                            </div>
+                                            <div className="w-20">
+                                                <label className="block text-[8px] font-black uppercase text-slate-400 mb-1">Logo</label>
+                                                <div className="relative aspect-square bg-slate-800 rounded-sm overflow-hidden flex items-center justify-center border border-white/10 group/logo">
+                                                    {card.logo ? (
+                                                        <img src={getFullUrl(card.logo)} className="w-full h-full object-contain p-2" alt="Logo" />
+                                                    ) : (
+                                                        <ImageIcon size={16} className="text-white/20" />
+                                                    )}
+                                                    <label className="absolute inset-0 bg-black/60 opacity-0 group-hover/logo:opacity-100 transition-opacity flex items-center justify-center cursor-pointer">
+                                                        <Upload size={12} className="text-white" />
+                                                        <input type="file" className="hidden" accept="image/*" onChange={(e) => handleCourseCardUpload(e, idx)} />
+                                                    </label>
+                                                </div>
+                                                {card.logo && (
+                                                    <button 
+                                                        onClick={() => {
+                                                            const updated = [...courseCards];
+                                                            updated[idx].logo = '';
+                                                            setWebContent(prev => ({ ...prev, home_course_cards: JSON.stringify(updated) }));
+                                                        }}
+                                                        className="text-[7px] text-red-400 uppercase font-bold block mt-1 hover:underline"
+                                                    >
+                                                        Clear
+                                                    </button>
+                                                )}
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -1141,6 +1320,102 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                             ))}
                         </div>
                         <p className="mt-6 text-[10px] text-slate-400 font-medium italic">This grid will showcase 3 featured students on the home page with high-impact visuals.</p>
+                    </div>
+                </section>
+
+            </>
+        )}
+
+        {/* BLOG CMS MODE */}
+        {mode === 'blog-cms' && (
+            <>
+                <div className="bg-slate-900 text-white p-8 rounded-sm mb-12 relative overflow-hidden">
+                    <div className="relative z-10">
+                        <h4 className="text-2xl font-black uppercase tracking-tighter mb-2 italic underline underline-offset-8">Campus Blog & Journal Editor</h4>
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 max-w-xl">
+                            Create and manage the campus stories, news, and academic journals. Control article visibility and featured content.
+                        </p>
+                    </div>
+                    <div className="absolute right-[-20px] bottom-[-20px] opacity-10">
+                        <MessageSquare size={150} />
+                    </div>
+                </div>
+
+                <section>
+                    <div className="flex items-center justify-between mb-8 border-b border-slate-100 pb-6">
+                        <h4 className="text-sm font-black uppercase text-[#003366] flex items-center">
+                            <span className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center mr-3 text-xs">01</span>
+                            Campus Blog & Stories
+                        </h4>
+                        <div className="flex items-center space-x-3">
+                            <span className={`text-[10px] font-black uppercase ${webContent.blog_enabled === 'true' ? 'text-green-600' : 'text-slate-400'}`}>
+                                {webContent.blog_enabled === 'true' ? 'Active' : 'Disabled'}
+                            </span>
+                            <button 
+                                type="button" 
+                                onClick={() => setWebContent({...webContent, blog_enabled: webContent.blog_enabled === 'true' ? 'false' : 'true'})}
+                                className={`w-14 h-7 rounded-full transition-all relative ${webContent.blog_enabled === 'true' ? 'bg-green-500' : 'bg-slate-200'}`}
+                            >
+                                <div className={`absolute top-1 w-5 h-5 bg-white rounded-full transition-all ${webContent.blog_enabled === 'true' ? 'right-1' : 'left-1 shadow-sm'}`}></div>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div className="bg-white p-8 border border-slate-200 rounded-sm">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-8">
+                            {blogPosts.map((post, idx) => (
+                                <div key={idx} className="bg-slate-50 border border-slate-200 rounded-sm p-6 relative group border-t-4 border-t-[#cc0000]/20 hover:border-t-[#cc0000] transition-colors">
+                                    <button 
+                                        type="button" 
+                                        onClick={() => handleBlogAction('remove', idx)}
+                                        className="absolute top-2 right-2 text-red-500 hover:bg-red-50 p-1 rounded-sm opacity-0 group-hover:opacity-100 transition-opacity"
+                                    >
+                                        <XCircle size={16} />
+                                    </button>
+                                    
+                                    <div className="aspect-[4/3] bg-white border border-slate-200 rounded-sm overflow-hidden mb-4 relative group/img">
+                                        {post.image ? (
+                                            <img src={getFullUrl(post.image)} className="w-full h-full object-cover" alt="Blog" />
+                                        ) : (
+                                            <div className="w-full h-full flex items-center justify-center text-slate-300"><ImageIcon size={24} /></div>
+                                        )}
+                                        <label className="absolute inset-0 bg-black/60 opacity-0 group-hover/img:opacity-100 flex items-center justify-center cursor-pointer transition-opacity">
+                                            <Upload size={16} className="text-white" />
+                                            <input type="file" className="hidden" accept="image/*" onChange={(e) => handleBlogImageUpload(e, idx)} />
+                                        </label>
+                                    </div>
+                                    
+                                    <div className="space-y-4">
+                                        <div>
+                                            <label className="text-[7px] font-black uppercase text-slate-400">Article Title</label>
+                                            <input type="text" className="w-full border-b border-slate-200 bg-transparent text-xs font-bold py-1 outline-none focus:border-[#cc0000]" value={post.title || ''} onChange={e => handleBlogAction('update', idx, 'title', e.target.value)} />
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-4">
+                                            <div>
+                                                <label className="text-[7px] font-black uppercase text-slate-400">Date</label>
+                                                <input type="text" className="w-full border-b border-slate-200 bg-transparent text-xs font-bold py-1 outline-none focus:border-[#cc0000]" value={post.date || ''} onChange={e => handleBlogAction('update', idx, 'date', e.target.value)} />
+                                            </div>
+                                            <div>
+                                                <label className="text-[7px] font-black uppercase text-slate-400">Author</label>
+                                                <input type="text" className="w-full border-b border-slate-200 bg-transparent text-xs font-bold py-1 outline-none focus:border-[#cc0000]" value={post.author || ''} onChange={e => handleBlogAction('update', idx, 'author', e.target.value)} />
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label className="text-[7px] font-black uppercase text-slate-400">Excerpt / Summary</label>
+                                            <textarea rows="3" className="w-full border border-slate-200 bg-white p-2 text-[10px] font-medium outline-none focus:border-[#cc0000]" value={post.excerpt || ''} onChange={e => handleBlogAction('update', idx, 'excerpt', e.target.value)} />
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                            <button 
+                                type="button"
+                                onClick={() => handleBlogAction('add')}
+                                className="border-2 border-dashed border-slate-200 rounded-sm flex flex-col items-center justify-center py-12 hover:border-[#cc0000] hover:bg-slate-50 transition-all text-slate-400 hover:text-[#cc0000] group min-h-[300px]"
+                            >
+                                <Plus size={32} className="mb-2 transform group-hover:rotate-90 transition-transform" />
+                                <span className="text-[10px] font-black uppercase tracking-widest">Add New Article</span>
+                            </button>
+                        </div>
                     </div>
                 </section>
             </>
@@ -1576,106 +1851,9 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
 
         {/* STUDENT DESK CMS MODE */}
         {mode === 'student-desk-cms' && (
-            <section className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
-                <div className="bg-[#003366] text-white p-10 rounded-sm shadow-2xl relative overflow-hidden">
-                    <div className="relative z-10">
-                        <h4 className="text-3xl font-black uppercase tracking-tighter mb-2 italic">Student Desk Portal</h4>
-                        <p className="text-[10px] font-bold uppercase tracking-[4px] text-white/60">Digital Learning Management Hub</p>
-                    </div>
-                </div>
+            <section className="animate-in fade-in slide-in-from-bottom-4 duration-700">
 
-                <div className="bg-white p-8 border border-slate-200">
-                    <label className="block text-[10px] font-black uppercase text-slate-500 mb-6 italic">Portal Overview</label>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-                        <div className="space-y-6">
-                            <div>
-                                <label className="block text-[8px] font-black uppercase text-slate-400 mb-2">Portal Hero Title</label>
-                                <input type="text" className="w-full border-b border-slate-200 py-3 outline-none focus:border-[#cc0000] font-black text-2xl uppercase tracking-tighter" value={webContent.student_desk_title || ''} onChange={e => setWebContent({...webContent, student_desk_title: e.target.value})} placeholder="STUDENT DESK" />
-                            </div>
-                            <div>
-                                <label className="block text-[8px] font-black uppercase text-slate-400 mb-2">Short Description</label>
-                                <textarea rows="3" className="w-full border border-slate-200 p-4 outline-none focus:border-[#cc0000] font-bold text-sm" value={webContent.student_desk_desc || ''} onChange={e => setWebContent({...webContent, student_desk_desc: e.target.value})} placeholder="Empowering Digital Learning Resources..." />
-                            </div>
-                        </div>
-                        <div>
-                            <label className="block text-[8px] font-black uppercase text-slate-400 mb-2">Notice Board Ticker News</label>
-                            <textarea rows="6" className="w-full border border-slate-200 p-4 outline-none focus:border-amber-600 font-bold text-sm text-amber-600" value={webContent.student_desk_ticker || ''} onChange={e => setWebContent({...webContent, student_desk_ticker: e.target.value})} placeholder="Enter top notices separated by | character..." />
-                            <p className="text-[8px] font-black uppercase text-slate-400 mt-2">Example: Admit Cards Released | Technical Fest Registrations | New Policy Update</p>
-                        </div>
-                    </div>
-                </div>
 
-                {/* PDF DOCUMENTS MANAGEMENT */}
-                <div className="bg-white p-8 border border-slate-200 mt-8">
-                    <div className="flex items-center justify-between mb-8">
-                        <div>
-                            <h4 className="text-sm font-black uppercase text-[#003366] flex items-center">
-                                <FileText className="w-5 h-5 mr-2 text-[#cc0000]" />
-                                Downloadable Documents (PDFs)
-                            </h4>
-                            <p className="text-[9px] font-bold uppercase text-slate-400 mt-1 tracking-widest">Upload circulars, notices, syllabi, and other PDF documents for students to download.</p>
-                        </div>
-                        <label className={`cursor-pointer flex items-center justify-center px-6 py-3 rounded-sm transition-all shadow-md ${uploading ? 'bg-slate-100 text-slate-400' : 'bg-[#cc0000] text-white hover:bg-slate-900'}`}>
-                            {uploading ? (
-                                <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                            ) : (
-                                <Upload className="w-4 h-4 mr-2" />
-                            )}
-                            <span className="text-[10px] font-black uppercase tracking-widest">
-                                {uploading ? 'Uploading...' : 'Upload PDF'}
-                            </span>
-                            <input type="file" className="hidden" accept=".pdf,application/pdf" onChange={handlePdfUpload} disabled={uploading} />
-                        </label>
-                    </div>
-
-                    {studentDeskPdfs.length === 0 ? (
-                        <div className="border-2 border-dashed border-slate-200 rounded-sm p-12 text-center">
-                            <FileText className="w-12 h-12 text-slate-200 mx-auto mb-4" />
-                            <p className="text-sm font-bold text-slate-400">No documents uploaded yet</p>
-                            <p className="text-[10px] text-slate-300 mt-1 uppercase tracking-widest">Upload your first PDF using the button above</p>
-                        </div>
-                    ) : (
-                        <div className="space-y-3">
-                            {studentDeskPdfs.map((pdf, idx) => (
-                                <div key={idx} className="flex items-center p-4 bg-slate-50 border border-slate-100 rounded-sm hover:bg-white hover:shadow-sm transition-all group">
-                                    <div className="w-10 h-10 bg-[#cc0000]/10 rounded-sm flex items-center justify-center mr-4 flex-shrink-0">
-                                        <FileText className="w-5 h-5 text-[#cc0000]" />
-                                    </div>
-                                    <div className="flex-1 mr-4">
-                                        <input 
-                                            type="text" 
-                                            className="w-full border-b border-transparent hover:border-slate-200 focus:border-[#cc0000] outline-none font-bold text-sm py-1 bg-transparent transition-colors" 
-                                            value={pdf.title || ''} 
-                                            onChange={e => handlePdfTitleUpdate(idx, e.target.value)} 
-                                            placeholder="Document Title" 
-                                        />
-                                        <p className="text-[8px] font-black uppercase text-slate-300 mt-1">
-                                            Uploaded: {pdf.uploadedAt ? new Date(pdf.uploadedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Unknown'}
-                                        </p>
-                                    </div>
-                                    <a 
-                                        href={pdf.url.startsWith('http') ? pdf.url : getFullUrl(pdf.url)} 
-                                        target="_blank" 
-                                        rel="noopener noreferrer" 
-                                        className="text-[#003366] hover:text-[#cc0000] p-2 transition-colors mr-1"
-                                        title="Preview PDF"
-                                    >
-                                        <Download size={16} />
-                                    </a>
-                                    <button 
-                                        type="button"
-                                        onClick={() => removePdf(idx)}
-                                        className="text-slate-300 hover:text-red-500 p-2 transition-colors opacity-0 group-hover:opacity-100"
-                                        title="Remove PDF"
-                                    >
-                                        <Trash2 size={16} />
-                                    </button>
-                                </div>
-                            ))}
-                        </div>
-                    )}
-                    <p className="text-[8px] font-black uppercase text-slate-300 mt-6 tracking-widest">These PDFs will appear on the Student Desk page with download links for students.</p>
-                </div>
             </section>
         )}
 
@@ -1699,6 +1877,11 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                                 <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Official Phone Number</label>
                                 <input type="text" className="w-full border-b-2 border-slate-100 py-3 outline-none focus:border-[#cc0000] font-bold text-lg" value={webContent.contact_phone || ''} onChange={e => setWebContent({...webContent, contact_phone: e.target.value})} placeholder="+91 91234 56789" />
                             </div>
+                            <div>
+                                <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Google Maps Embed URL</label>
+                                <input type="text" className="w-full border-b-2 border-slate-100 py-3 outline-none focus:border-[#cc0000] font-bold text-xs" value={webContent.contact_map || ''} onChange={e => setWebContent({...webContent, contact_map: e.target.value})} placeholder="Paste the iframe src URL here..." />
+                                <p className="text-[9px] font-bold text-slate-400 mt-2 uppercase">Share → Embed a map → Extract only the 'src' attribute value.</p>
+                            </div>
                         </div>
                         <div>
                             <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">Main Campus Address</label>
@@ -1711,28 +1894,96 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
 
         {/* GALLERY CMS MODE */}
         {mode === 'gallery-cms' && (
-            <section>
-                <h4 className="text-sm font-black uppercase text-[#003366] mb-6 flex items-center">
-                    <span className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center mr-3 text-xs">01</span>
-                    Campus Photo Gallery slider (Home Page)
-                </h4>
-                <div className="bg-slate-50 p-8 rounded-sm border border-slate-100 space-y-6">
-                    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                        {galleryImages.map((img, idx) => (
-                            <div key={idx} className="relative group aspect-video bg-white border border-slate-200 rounded-sm overflow-hidden">
-                                <img src={img.startsWith('http') ? img : getFullUrl(img)} className="w-full h-full object-cover" alt="Gallery item" />
-                                <button type="button" onClick={() => removeGalleryImage(idx)} className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white font-black text-[10px] uppercase">
-                                    Remove
-                                </button>
-                            </div>
-                        ))}
-                        <label className={`cursor-pointer aspect-video border-2 border-dashed border-slate-300 rounded-sm flex flex-col items-center justify-center transition-all hover:border-[#cc0000] hover:bg-slate-100 ${uploading ? 'opacity-50' : ''}`}>
-                            <Upload className="w-6 h-6 text-slate-400 mb-2" />
-                            <span className="text-[9px] font-black uppercase text-slate-500">Add Photo</span>
-                            <input type="file" className="hidden" accept="image/*" onChange={(e) => handleFileUpload(e, 'gallery_images', true)} disabled={uploading} />
-                        </label>
+            <section className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
+                <div className="bg-slate-900 text-white p-10 rounded-sm shadow-2xl relative overflow-hidden">
+                    <div className="relative z-10">
+                        <h4 className="text-3xl font-black uppercase tracking-tighter mb-2 italic">Institutional Gallery Manager</h4>
+                        <p className="text-[10px] font-bold uppercase tracking-[4px] text-white/50">Categorized Albums & Visual Archives</p>
                     </div>
-                    <p className="text-[10px] text-slate-400 italic">Photos appearing in the "Moments of Excellence" slider on the home page.</p>
+                </div>
+
+                <div className="space-y-10">
+                    {galleryAlbums.map((album, aIdx) => (
+                        <div key={aIdx} className="bg-white border-l-8 border-l-[#cc0000] border border-slate-200 p-8 shadow-sm relative group">
+                            <button 
+                                type="button"
+                                onClick={() => handleAlbumAction('remove', aIdx)}
+                                className="absolute top-4 right-4 text-red-500 hover:bg-red-50 p-2 rounded-sm opacity-0 group-hover:opacity-100 transition-opacity"
+                                title="Remove Album"
+                            >
+                                <XCircle size={20} />
+                            </button>
+
+                            <div className="grid grid-cols-1 lg:grid-cols-4 gap-10">
+                                {/* Album Info & Cover */}
+                                <div className="lg:col-span-1 space-y-6">
+                                    <div className="relative aspect-[3/4] bg-slate-100 rounded-sm overflow-hidden border-2 border-slate-100 group-hover:border-[#cc0000] transition-colors">
+                                        {album.cover ? (
+                                            <img src={getFullUrl(album.cover)} className="w-full h-full object-cover" alt="Cover" />
+                                        ) : (
+                                            <div className="w-full h-full flex flex-col items-center justify-center text-slate-300">
+                                                <ImageIcon size={40} />
+                                                <span className="text-[10px] font-black uppercase mt-2">No Cover Image</span>
+                                            </div>
+                                        )}
+                                        <label className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center cursor-pointer transition-opacity">
+                                            <Upload className="text-white mb-2" size={24} />
+                                            <span className="text-white text-[10px] font-black uppercase tracking-widest">Update Cover</span>
+                                            <input type="file" className="hidden" accept="image/*" onChange={(e) => handleAlbumImageUpload(e, aIdx, true)} />
+                                        </label>
+                                    </div>
+                                    <div>
+                                        <label className="block text-[8px] font-black uppercase text-slate-400 mb-2 tracking-widest">Album / Year Title</label>
+                                        <input 
+                                            type="text" 
+                                            className="w-full border-b-2 border-slate-200 py-3 outline-none focus:border-[#cc0000] font-black text-xl uppercase tracking-tighter"
+                                            value={album.title || ''}
+                                            onChange={e => handleAlbumAction('update', aIdx, 'title', e.target.value)}
+                                            placeholder="e.g. YEAR 2021"
+                                        />
+                                    </div>
+                                </div>
+
+                                {/* Album Images */}
+                                <div className="lg:col-span-3">
+                                    <div className="bg-slate-50 p-6 rounded-sm border border-slate-100">
+                                        <h5 className="text-[10px] font-black uppercase text-slate-500 mb-6 flex items-center tracking-[2px]">
+                                            <ImageIcon size={14} className="mr-2" /> Gallery for {album.title || 'this album'}
+                                        </h5>
+                                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                            {(album.images || []).map((img, iIdx) => (
+                                                <div key={iIdx} className="relative aspect-square bg-white border border-slate-200 rounded-sm overflow-hidden group/img">
+                                                    <img src={getFullUrl(img)} className="w-full h-full object-cover" alt="Gallery" />
+                                                    <button 
+                                                        type="button" 
+                                                        onClick={() => handleAlbumAction('remove-image', aIdx, iIdx)}
+                                                        className="absolute inset-0 bg-red-600/90 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center text-white font-black text-[10px] uppercase tracking-tighter"
+                                                    >
+                                                        Remove Photo
+                                                    </button>
+                                                </div>
+                                            ))}
+                                            <label className={`cursor-pointer aspect-square border-2 border-dashed border-slate-300 rounded-sm flex flex-col items-center justify-center transition-all hover:border-[#cc0000] hover:bg-white hover:shadow-inner ${uploading ? 'opacity-50' : ''}`}>
+                                                <Upload className="w-6 h-6 text-slate-400 mb-2" />
+                                                <span className="text-[8px] font-black uppercase text-slate-500">Upload to Album</span>
+                                                <input type="file" className="hidden" accept="image/*" onChange={(e) => handleAlbumImageUpload(e, aIdx)} disabled={uploading} />
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+
+                    <button 
+                        type="button"
+                        onClick={() => handleAlbumAction('add')}
+                        className="w-full border-4 border-dashed border-slate-200 rounded-sm py-16 flex flex-col items-center justify-center hover:border-[#cc0000] hover:bg-slate-50 transition-all text-slate-300 hover:text-[#cc0000] group"
+                    >
+                        <Plus size={48} className="mb-4 transform group-hover:rotate-90 transition-transform" />
+                        <span className="text-xl font-black uppercase tracking-[8px]">Add New Year / Category Folder</span>
+                        <p className="text-[10px] font-bold uppercase mt-2 tracking-widest text-slate-400">Organize your campus life photos by years or events</p>
+                    </button>
                 </div>
             </section>
         )}
@@ -1878,25 +2129,27 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
         )}
 
 
-        <div className="pt-10 border-t border-slate-100">
-          <button 
-            type="submit" 
-            disabled={savingWeb}
-            className="w-full md:w-auto bg-slate-900 text-white px-16 py-5 font-black uppercase text-xs tracking-[5px] shadow-2xl hover:bg-[#cc0000] transition-all disabled:opacity-50"
-          >
-            {savingWeb ? 'PUBLISHING CHANGES...' : 
-             mode === 'home-cms' ? 'PUBLISH HOME PAGE UPDATES' : 
-             mode === 'about-cms' ? 'PUBLISH ABOUT PAGE CHANGES' : 
-             mode === 'placement-page' ? 'PUBLISH PLACEMENT PAGE' :
-             mode === 'research-page' ? 'PUBLISH RESEARCH PAGE' :
-             mode === 'innovation-page' ? 'PUBLISH INNOVATION PAGE' :
-             mode === 'student-desk-cms' ? 'PUBLISH STUDENT DESK' :
-             mode === 'contact-cms' ? 'PUBLISH CONTACT PAGE' :
-             mode === 'footer-cms' ? 'PUBLISH FOOTER UPDATES' :
-             mode === 'whatsapp-cms' ? 'PUBLISH WHATSAPP SETTINGS' :
-             'SAVE GALLERY UPDATES'}
-          </button>
-        </div>
+        {mode !== 'student-desk-cms' && (
+          <div className="pt-10 border-t border-slate-100">
+            <button 
+              type="submit" 
+              disabled={savingWeb}
+              className="w-full md:w-auto bg-slate-900 text-white px-16 py-5 font-black uppercase text-xs tracking-[5px] shadow-2xl hover:bg-[#cc0000] transition-all disabled:opacity-50"
+            >
+              {savingWeb ? 'PUBLISHING CHANGES...' : 
+               mode === 'home-cms' ? 'PUBLISH HOME PAGE UPDATES' : 
+               mode === 'about-cms' ? 'PUBLISH ABOUT PAGE CHANGES' : 
+               mode === 'placement-page' ? 'PUBLISH PLACEMENT PAGE' :
+               mode === 'research-page' ? 'PUBLISH RESEARCH PAGE' :
+               mode === 'innovation-page' ? 'PUBLISH INNOVATION PAGE' :
+               mode === 'student-desk-cms' ? 'PUBLISH STUDENT DESK' :
+               mode === 'contact-cms' ? 'PUBLISH CONTACT PAGE' :
+               mode === 'footer-cms' ? 'PUBLISH FOOTER UPDATES' :
+               mode === 'whatsapp-cms' ? 'PUBLISH WHATSAPP SETTINGS' :
+               'SAVE GALLERY UPDATES'}
+            </button>
+          </div>
+        )}
       </form>
     </div>
   );

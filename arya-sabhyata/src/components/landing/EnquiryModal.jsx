@@ -2,32 +2,67 @@ import React, { useState, useEffect } from 'react';
 import { X, CheckCircle2 } from 'lucide-react';
 import api from '../../utils/axios';
 
-const EnquiryModal = ({ isOpen, onClose }) => {
+const EnquiryModal = ({ isOpen, onClose, initialProgram = null }) => {
     const [formData, setFormData] = useState({ name: '', email: '', phone: '', college: '', program: '' });
     const [loading, setLoading] = useState(false);
     const [submitted, setSubmitted] = useState(false);
     const [colleges, setColleges] = useState([]);
+    const [filteredColleges, setFilteredColleges] = useState([]);
     const [availablePrograms, setAvailablePrograms] = useState([]);
 
     useEffect(() => {
         fetchColleges();
     }, []);
 
+    useEffect(() => {
+        if (isOpen && initialProgram && colleges.length > 0) {
+            const programName = typeof initialProgram === 'string' ? initialProgram : (initialProgram?.title || '');
+            const collegeNames = typeof initialProgram === 'object' ? (initialProgram?.colleges || (initialProgram?.college ? [initialProgram.college] : [])) : [];
+
+            setFormData(prev => ({ ...prev, program: programName }));
+
+            // Filter colleges that offer this program OR are in the collegeNames array
+            const filtered = colleges.filter(c => {
+                const matchesProgram = programName && c.programs && c.programs.some(p => p.toLowerCase().includes(programName.toLowerCase()));
+                const matchesCollegeArray = collegeNames.length > 0 && collegeNames.some(name => c.name.toLowerCase().includes(name.toLowerCase()));
+                return matchesProgram || matchesCollegeArray;
+            });
+
+            // If we have filtered results, use them, otherwise show all
+            const displayColleges = filtered.length > 0 ? filtered : colleges;
+            setFilteredColleges(displayColleges);
+
+            // Auto-select the first matching college/program
+            if (displayColleges.length > 0) {
+                const targetCollege = filtered.length > 0 ? filtered[0] : colleges[0];
+                const matchedProgram = programName && targetCollege.programs?.find(p => p.toLowerCase().includes(programName.toLowerCase()));
+                
+                setFormData(prev => ({
+                    ...prev,
+                    college: targetCollege.name,
+                    program: matchedProgram || programName || (targetCollege.programs?.[0] || targetCollege.name)
+                }));
+                setAvailablePrograms(targetCollege.programs || []);
+            }
+        } else if (isOpen) {
+            setFilteredColleges(colleges);
+            if (colleges.length > 0 && !formData.college) {
+                setFormData(prev => ({
+                    ...prev,
+                    college: colleges[0].name,
+                    program: colleges[0].programs?.[0] || colleges[0].name
+                }));
+                setAvailablePrograms(colleges[0].programs || []);
+            }
+        }
+    }, [isOpen, initialProgram, colleges]);
+
     const fetchColleges = async () => {
         try {
             const res = await api.get('/colleges/active');
-            setColleges(res.data.data);
-            
-            // Set first college as default if available
-            if (res.data.data.length > 0) {
-                const firstCollege = res.data.data[0];
-                setFormData(prev => ({ 
-                    ...prev, 
-                    college: firstCollege.name,
-                    program: firstCollege.programs && firstCollege.programs.length > 0 ? firstCollege.programs[0] : firstCollege.name
-                }));
-                setAvailablePrograms(firstCollege.programs || []);
-            }
+            const data = res.data.data;
+            setColleges(data);
+            setFilteredColleges(data);
         } catch (err) {
             console.error('Failed to fetch colleges', err);
         }
@@ -110,12 +145,12 @@ const EnquiryModal = ({ isOpen, onClose }) => {
                                         className="w-full border-b-2 border-slate-200 py-2 text-xs font-black text-slate-700 outline-none focus:border-[#cc0000] tracking-widest uppercase bg-transparent"
                                         value={formData.college} onChange={handleCollegeChange}
                                     >
-                                        {colleges.length > 0 ? (
-                                            colleges.map((c, idx) => (
+                                        {filteredColleges.length > 0 ? (
+                                            filteredColleges.map((c, idx) => (
                                                 <option key={idx} value={c.name}>{c.name}</option>
                                             ))
                                         ) : (
-                                            <option value="">No Colleges Available</option>
+                                            <option value="">No Matching Colleges</option>
                                         )}
                                     </select>
                                 </div>

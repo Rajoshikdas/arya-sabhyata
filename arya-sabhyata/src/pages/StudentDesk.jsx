@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+
 import Header from '../components/landing/Header';
 import TopBar from '../components/landing/TopBar';
 import Footer from '../components/landing/Footer';
@@ -129,34 +129,7 @@ const StudentDesk = () => {
             </header>
 
 
-            {/* Notice Board Section */}
-            <section className="py-24 bg-white border-y border-slate-200">
-                <div className="max-w-7xl mx-auto px-4">
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-16">
-                        <div className="lg:col-span-1">
-                            <h3 className="text-3xl font-black uppercase tracking-tighter mb-6">Latest <span className="text-[#cc0000]">Updates</span></h3>
-                            <p className="text-slate-500 font-medium mb-8">Stay updated with the latest notifications, circulars and event schedules from the group administration.</p>
-                            <Link to="/news-events" className="inline-block bg-slate-900 text-white px-10 py-4 font-black uppercase text-[10px] tracking-[4px] hover:bg-[#cc0000] transition-colors">
-                                View News Portal
-                            </Link>
-                        </div>
-                        <div className="lg:col-span-2 space-y-4">
-                            {(content.student_desk_ticker || '').split('|').filter(t => t.trim()).length > 0 ? (
-                                content.student_desk_ticker.split('|').map((n, i) => (
-                                    <div key={i} className="flex items-center p-6 bg-slate-50 rounded-sm hover:bg-white hover:shadow-md transition-all border-l-4 border-amber-400">
-                                        <div className="text-[10px] font-black uppercase text-slate-400 w-24 border-r border-slate-200 mr-6">Notice</div>
-                                        <div className="font-bold text-slate-800 text-sm">{n.trim()}</div>
-                                    </div>
-                                ))
-                            ) : (
-                                <div className="p-12 text-center bg-slate-50 rounded-sm border-2 border-dashed border-slate-100">
-                                    <p className="text-[10px] font-black uppercase text-slate-300 tracking-[3px]">No Active Notices</p>
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                </div>
-            </section>
+
 
             {/* Student Feedback Entry Section */}
             <section className="py-24 bg-slate-900 text-white relative overflow-hidden">

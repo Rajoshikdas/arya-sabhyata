@@ -179,7 +179,7 @@ const Contact = () => {
                                         <div className="flex-1 min-w-0">
                                             <p className="text-[10px] font-black uppercase text-slate-400">Campus Address</p>
                                             <p className="font-bold text-slate-600 leading-relaxed uppercase text-sm break-words">
-                                                {content.contact_address || 'Arya Sabhyata Main Campus, SP-40, RIICO Industrial Area, Kukas, Jaipur, Rajasthan'}
+                                                {content.contact_address || "Surendralal Das Teachers' Training College, Anandanagar, Nischinda, Bally, Howrah, West Bengal 711227"}
                                             </p>
                                         </div>
                                     </div>
@@ -333,7 +333,7 @@ const Contact = () => {
                     </div>
                     <div className="w-full h-[500px] shadow-2xl rounded-sm overflow-hidden border border-slate-100 relative group">
                         <iframe 
-                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3682.490131746507!2d88.3146132!3d22.635507399999998!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39f882b82ccfe501%3A0x1ff4968b576b0e!2sAnandanagar%20Rd%2C%20Howrah%2C%20West%20Bengal!5e0!3m2!1sen!2sin!4v1774105458961!5m2!1sen!2sin" 
+                            src={content.contact_map || "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3682.2624592415045!2d88.3224!3d22.644001000000003!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39f882cd1de08c8f:0xc39cbe2a80363b59!2sSurendralal%20Das%20Teachers'%20Training%20College%20%7C%20Best%20B.ed%20College%7C%20Best%20M.ed%20College%20Howrah%20%7C%20Kolkata!5e0!3m2!1sen!2sin!4v1774241287501!5m2!1sen!2sin"} 
                             width="100%" 
                             height="100%" 
                             style={{ border: 0 }} 

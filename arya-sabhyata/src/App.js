@@ -15,6 +15,7 @@ import Contact from './pages/Contact';
 import StudentDesk from './pages/StudentDesk';
 import Gallery from './pages/Gallery';
 import NewsEvents from './pages/NewsEvents';
+import Blog from './pages/Blog';
 import NotFound from './components/NotFound';
 import WhatsAppButton from './components/landing/WhatsAppButton';
 import './App.css';
@@ -49,6 +50,7 @@ function AppContent() {
         <Route path="/student-desk" element={<StudentDesk />} />
         <Route path="/gallery" element={<Gallery />} />
         <Route path="/news-events" element={<NewsEvents />} />
+        <Route path="/blog" element={<Blog />} />
         
         {/* Protected Admin Routes */}
         <Route element={<ProtectedRoute />}>
