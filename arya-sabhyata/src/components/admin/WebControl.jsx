@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Image as ImageIcon, Video, Play, ExternalLink, Upload, Check, Loader2, LayoutDashboard, Settings, TrendingUp, Microscope, Rocket, Info, XCircle, Plus, FileText, Download, Trash2, MessageSquare } from 'lucide-react';
+import { Image as ImageIcon, Video, Play, ExternalLink, Upload, Check, Loader2, LayoutDashboard, Settings, TrendingUp, Microscope, Rocket, Info, XCircle, Plus, MessageSquare } from 'lucide-react';
 import api from '../../utils/axios';
 import getFullUrl from '../../utils/formatUrl';
 
@@ -73,14 +73,6 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
         }
     })();
 
-    // Parse Student Desk PDFs
-    const studentDeskPdfs = (() => {
-        try {
-            return webContent.student_desk_pdfs ? JSON.parse(webContent.student_desk_pdfs) : [];
-        } catch(e) {
-            return [];
-        }
-    })();
 
 
 
@@ -93,7 +85,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
         }
     })();
 
-    const courseIconOptions = ['BookOpen', 'Globe', 'Briefcase', 'GraduationCap', 'Cpu', 'FlaskConical', 'Palette', 'Stethoscope', 'Scale', 'Building2'];
+
 
     // Parse Student Spotlight
     const studentSpotlight = (() => {
@@ -315,44 +307,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
         setWebContent(prev => ({ ...prev, home_affiliations: JSON.stringify(updated) }));
     };
 
-    const handlePdfUpload = async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        if (file.type !== 'application/pdf') {
-            alert('Please upload a PDF file only.');
-            return;
-        }
-        const formData = new FormData();
-        formData.append('file', file);
-        setUploading(true);
-        try {
-            const res = await api.post('/upload', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
-            const newPdf = {
-                title: file.name.replace('.pdf', '').replace(/-|_/g, ' '),
-                url: res.data.url,
-                uploadedAt: new Date().toISOString()
-            };
-            const updated = [...studentDeskPdfs, newPdf];
-            setWebContent(prev => ({ ...prev, student_desk_pdfs: JSON.stringify(updated) }));
-            alert('PDF uploaded successfully!');
-        } catch (err) {
-            console.error('PDF upload failed', err);
-            alert('PDF upload failed. Please try again.');
-        } finally {
-            setUploading(false);
-        }
-    };
 
-    const handlePdfTitleUpdate = (index, newTitle) => {
-        const updated = [...studentDeskPdfs];
-        updated[index].title = newTitle;
-        setWebContent(prev => ({ ...prev, student_desk_pdfs: JSON.stringify(updated) }));
-    };
-
-    const removePdf = (index) => {
-        const updated = studentDeskPdfs.filter((_, i) => i !== index);
-        setWebContent(prev => ({ ...prev, student_desk_pdfs: JSON.stringify(updated) }));
-    };
 
     const handleAlbumAction = (action, albumIdx, field, value) => {
         let updated = [...galleryAlbums];

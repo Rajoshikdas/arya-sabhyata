@@ -55,7 +55,7 @@ const EnquiryModal = ({ isOpen, onClose, initialProgram = null }) => {
                 setAvailablePrograms(colleges[0].programs || []);
             }
         }
-    }, [isOpen, initialProgram, colleges]);
+    }, [isOpen, initialProgram, colleges, formData.college]);
 
     const fetchColleges = async () => {
         try {
