@@ -28,9 +28,9 @@ const GallerySlider = ({ images = [] }) => {
     }, [nextSlide]);
 
     return (
-        <section id="gallery" className="py-24 bg-slate-900 overflow-hidden">
+        <section id="gallery" className="py-10 bg-slate-900 overflow-hidden">
             <div className="max-w-7xl mx-auto px-4">
-                <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
+                <div className="flex flex-col md:flex-row justify-between items-end mb-6 gap-4">
                     <div>
                         <h4 className="text-amber-400 font-black uppercase tracking-[5px] text-[11px] mb-3">Campus Life</h4>
                         <h2 className="text-4xl md:text-5xl font-black text-white uppercase tracking-tighter">
@@ -53,28 +53,33 @@ const GallerySlider = ({ images = [] }) => {
                     </div>
                 </div>
 
-                <div className="relative h-[500px] md:h-[600px] rounded-sm overflow-hidden group">
+                {/* 
+                    Mobile: aspect-ratio container so full image shows without cropping
+                    Desktop (md+): fixed height cinematic view with object-cover
+                */}
+                <div className="relative rounded-sm overflow-hidden group aspect-[4/3] md:aspect-auto md:h-[600px]">
                     {displayImages.map((img, idx) => (
                         <div 
                             key={idx}
                             className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${idx === currentIndex ? 'opacity-100' : 'opacity-0'}`}
                         >
+                            {/* Mobile: object-contain — full image visible, no crop */}
                             <img 
                                 src={getFullUrl(img)} 
-                                alt={`Campus ${idx}`} 
-                                className="w-full h-full object-cover transform scale-105 group-hover:scale-100 transition-transform duration-[2000ms]"
+                                alt={`Campus ${idx + 1}`} 
+                                className="w-full h-full object-contain md:object-cover bg-slate-900 md:scale-105 md:group-hover:scale-100 transition-transform duration-[2000ms]"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
                         </div>
                     ))}
 
-                    {/* Indicators */}
-                    <div className="absolute bottom-10 left-10 flex space-x-3 z-20">
+                    {/* Indicators — centered on mobile, left-aligned on desktop */}
+                    <div className="absolute bottom-4 md:bottom-10 left-1/2 -translate-x-1/2 md:left-10 md:translate-x-0 flex space-x-3 z-20">
                         {displayImages.map((_, idx) => (
                             <button 
                                 key={idx}
                                 onClick={() => setCurrentIndex(idx)}
-                                className={`h-1 transition-all duration-300 ${idx === currentIndex ? 'w-12 bg-amber-400' : 'w-4 bg-white/30 hover:bg-white/50'}`}
+                                className={`h-1 transition-all duration-300 ${idx === currentIndex ? 'w-8 md:w-12 bg-amber-400' : 'w-4 bg-white/30 hover:bg-white/50'}`}
                             ></button>
                         ))}
                     </div>

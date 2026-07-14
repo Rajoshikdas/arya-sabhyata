@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, CheckCircle2 } from 'lucide-react';
+import { X, CheckCircle2, ChevronDown } from 'lucide-react';
 import api from '../../utils/axios';
 
 const EnquiryModal = ({ isOpen, onClose, initialProgram = null }) => {
@@ -8,7 +8,7 @@ const EnquiryModal = ({ isOpen, onClose, initialProgram = null }) => {
     const [submitted, setSubmitted] = useState(false);
     const [colleges, setColleges] = useState([]);
     const [filteredColleges, setFilteredColleges] = useState([]);
-    const [availablePrograms, setAvailablePrograms] = useState([]);
+    const [allPrograms, setAllPrograms] = useState([]);
 
     useEffect(() => {
         fetchColleges();
@@ -32,53 +32,71 @@ const EnquiryModal = ({ isOpen, onClose, initialProgram = null }) => {
             const displayColleges = filtered.length > 0 ? filtered : colleges;
             setFilteredColleges(displayColleges);
 
-            // Auto-select the first matching college/program
+            // Auto-select the first matching college
             if (displayColleges.length > 0) {
                 const targetCollege = filtered.length > 0 ? filtered[0] : colleges[0];
-                const matchedProgram = programName && targetCollege.programs?.find(p => p.toLowerCase().includes(programName.toLowerCase()));
-                
                 setFormData(prev => ({
                     ...prev,
                     college: targetCollege.name,
-                    program: matchedProgram || programName || (targetCollege.programs?.[0] || targetCollege.name)
+                    program: programName || (targetCollege.programs?.[0] || targetCollege.name)
                 }));
-                setAvailablePrograms(targetCollege.programs || []);
             }
-        } else if (isOpen) {
-            setFilteredColleges(colleges);
-            if (colleges.length > 0 && !formData.college) {
+
+            // Build unique programs list
+            const programs = Array.from(new Set(colleges.flatMap(c => c.programs || [])));
+            setAllPrograms(programs);
+        } else if (isOpen && colleges.length > 0) {
+            // Find all unique programs
+            const programs = Array.from(new Set(colleges.flatMap(c => c.programs || [])));
+            setAllPrograms(programs);
+
+            const initialProg = formData.program || programs[0] || '';
+            const filtered = colleges.filter(c => c.programs && c.programs.includes(initialProg));
+            setFilteredColleges(filtered);
+
+            if (filtered.length > 0) {
                 setFormData(prev => ({
                     ...prev,
-                    college: colleges[0].name,
-                    program: colleges[0].programs?.[0] || colleges[0].name
+                    program: initialProg,
+                    college: prev.college && filtered.some(c => c.name === prev.college) ? prev.college : filtered[0].name
                 }));
-                setAvailablePrograms(colleges[0].programs || []);
             }
         }
-    }, [isOpen, initialProgram, colleges, formData.college]);
+    }, [isOpen, initialProgram, colleges]);
 
     const fetchColleges = async () => {
         try {
             const res = await api.get('/colleges/active');
             const data = res.data.data;
             setColleges(data);
+            
+            // Build unique programs list initially
+            const programs = Array.from(new Set(data.flatMap(c => c.programs || [])));
+            setAllPrograms(programs);
             setFilteredColleges(data);
         } catch (err) {
             console.error('Failed to fetch colleges', err);
         }
     };
 
-    const handleCollegeChange = (e) => {
-        const collegeName = e.target.value;
-        const selectedCollege = colleges.find(c => c.name === collegeName);
+    const handleProgramChange = (e) => {
+        const selectedProg = e.target.value;
+        const filtered = colleges.filter(c => c.programs && c.programs.includes(selectedProg));
+        setFilteredColleges(filtered);
         
-        const programs = selectedCollege?.programs || [];
-        setAvailablePrograms(programs);
-        setFormData({
-            ...formData,
-            college: collegeName,
-            program: programs.length > 0 ? programs[0] : collegeName
-        });
+        setFormData(prev => ({
+            ...prev,
+            program: selectedProg,
+            college: filtered.length > 0 ? filtered[0].name : ''
+        }));
+    };
+
+    const handleCollegeChange = (e) => {
+        const selectedCol = e.target.value;
+        setFormData(prev => ({
+            ...prev,
+            college: selectedCol
+        }));
     };
 
     if (!isOpen) return null;
@@ -138,36 +156,42 @@ const EnquiryModal = ({ isOpen, onClose, initialProgram = null }) => {
                                     value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})}
                                 />
                             </div>
-                            <div className="grid grid-cols-2 gap-6">
-                                <div>
-                                    <label className="block text-[8px] font-black text-slate-400 mb-1 uppercase tracking-widest">Select College</label>
-                                    <select 
-                                        className="w-full border-b-2 border-slate-200 py-2 text-xs font-black text-slate-700 outline-none focus:border-[#cc0000] tracking-widest uppercase bg-transparent"
-                                        value={formData.college} onChange={handleCollegeChange}
-                                    >
-                                        {filteredColleges.length > 0 ? (
-                                            filteredColleges.map((c, idx) => (
-                                                <option key={idx} value={c.name}>{c.name}</option>
-                                            ))
-                                        ) : (
-                                            <option value="">No Matching Colleges</option>
-                                        )}
-                                    </select>
-                                </div>
+                            <div className="space-y-6">
                                 <div>
                                     <label className="block text-[8px] font-black text-slate-400 mb-1 uppercase tracking-widest">Select Program</label>
-                                    <select 
-                                        className="w-full border-b-2 border-slate-200 py-2 text-xs font-black text-slate-700 outline-none focus:border-[#cc0000] tracking-widest uppercase bg-transparent"
-                                        value={formData.program} onChange={e => setFormData({...formData, program: e.target.value})}
-                                    >
-                                        {availablePrograms.length > 0 ? (
-                                            availablePrograms.map((p, idx) => (
-                                                <option key={idx} value={p}>{p}</option>
-                                            ))
-                                        ) : (
-                                            <option value={formData.college}>{formData.college || 'N/A'}</option>
-                                        )}
-                                    </select>
+                                    <div className="relative">
+                                        <select 
+                                            className="w-full appearance-none border-b-2 border-slate-200 py-2 pr-8 text-xs font-black text-slate-700 outline-none focus:border-[#cc0000] tracking-normal bg-transparent"
+                                            value={formData.program} onChange={handleProgramChange}
+                                        >
+                                            {allPrograms.length > 0 ? (
+                                                allPrograms.map((p, idx) => (
+                                                    <option key={idx} value={p}>{p}</option>
+                                                ))
+                                            ) : (
+                                                <option value="">No Programs Available</option>
+                                            )}
+                                        </select>
+                                        <ChevronDown size={14} className="absolute right-1 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                                    </div>
+                                </div>
+                                <div>
+                                    <label className="block text-[8px] font-black text-slate-400 mb-1 uppercase tracking-widest">Select College</label>
+                                    <div className="relative">
+                                        <select 
+                                            className="w-full appearance-none border-b-2 border-slate-200 py-2 pr-8 text-xs font-black text-slate-700 outline-none focus:border-[#cc0000] tracking-normal bg-transparent"
+                                            value={formData.college} onChange={handleCollegeChange}
+                                        >
+                                            {filteredColleges.length > 0 ? (
+                                                filteredColleges.map((c, idx) => (
+                                                    <option key={idx} value={c.name}>{c.name}</option>
+                                                ))
+                                            ) : (
+                                                <option value="">No Matching Colleges</option>
+                                            )}
+                                        </select>
+                                        <ChevronDown size={14} className="absolute right-1 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                                    </div>
                                 </div>
                             </div>
                             <button 

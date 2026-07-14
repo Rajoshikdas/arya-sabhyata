@@ -28,10 +28,18 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
         }
     })();
 
-    // Parse gallery albums (Categorized)
+    // Parse gallery albums (Categorized: Year -> Event -> Images)
     const galleryAlbums = (() => {
         try {
-            return webContent.gallery_albums ? JSON.parse(webContent.gallery_albums) : [];
+            const data = webContent.gallery_albums ? JSON.parse(webContent.gallery_albums) : [];
+            // Migration: If data is old flat structure, convert it to a default category
+            if (data.length > 0 && data[0].title && !data[0].albums) {
+                return [{
+                    category: 'General',
+                    albums: data
+                }];
+            }
+            return data;
         } catch(e) {
             return [];
         }
@@ -67,7 +75,9 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
     // Parse Affiliation Logos
     const affiliationLogos = (() => {
         try {
-            return webContent.home_affiliations ? JSON.parse(webContent.home_affiliations) : [];
+            const data = webContent.home_affiliations ? JSON.parse(webContent.home_affiliations) : [];
+            // Migration: Convert old string-only array to object array
+            return data.map(item => typeof item === 'string' ? { logo: item, link: '' } : item);
         } catch(e) {
             return [];
         }
@@ -104,33 +114,6 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
         }
     })();
 
-    const handleStudentSpotlightUpload = async (e, index) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const formData = new FormData();
-        formData.append('file', file);
-        setUploading(true);
-        try {
-            const res = await api.post('/upload', formData, {
-                headers: { 'Content-Type': 'multipart/form-data' }
-            });
-            const updated = [...studentSpotlight];
-            updated[index].image = res.data.url;
-            setWebContent(prev => ({ ...prev, home_student_spotlight: JSON.stringify(updated) }));
-        } catch(err) {
-            console.error("Student upload failed", err);
-            alert('Upload failed');
-        } finally {
-            setUploading(false);
-        }
-    };
-
-    const updateStudentSpotlight = (index, field, value) => {
-        const updated = [...studentSpotlight];
-        updated[index][field] = value;
-        setWebContent(prev => ({ ...prev, home_student_spotlight: JSON.stringify(updated) }));
-    };
-
     const handleCourseCardUpload = async (e, index) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -146,6 +129,27 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
             setWebContent(prev => ({ ...prev, home_course_cards: JSON.stringify(updated) }));
         } catch(err) {
             console.error("Course logo upload failed", err);
+            alert('Upload failed');
+        } finally {
+            setUploading(false);
+        }
+    };
+
+    const handleCourseCardBgUpload = async (e, index) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const formData = new FormData();
+        formData.append('file', file);
+        setUploading(true);
+        try {
+            const res = await api.post('/upload', formData, {
+                headers: { 'Content-Type': 'multipart/form-data' }
+            });
+            const updated = [...courseCards];
+            updated[index].bgImage = res.data.url;
+            setWebContent(prev => ({ ...prev, home_course_cards: JSON.stringify(updated) }));
+        } catch(err) {
+            console.error("Course bg upload failed", err);
             alert('Upload failed');
         } finally {
             setUploading(false);
@@ -309,24 +313,30 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
 
 
 
-    const handleAlbumAction = (action, albumIdx, field, value) => {
+    const handleAlbumAction = (action, categoryIdx, albumIdx, field, value) => {
         let updated = [...galleryAlbums];
-        if (action === 'add') {
-            updated.push({ title: 'New Album ' + (updated.length + 1), cover: '', images: [] });
-        } else if (action === 'update') {
-            if (albumIdx !== undefined) {
-                updated[albumIdx][field] = value;
-            }
-        } else if (action === 'remove') {
-            updated.splice(albumIdx, 1);
+        
+        if (action === 'add-category') {
+            updated.push({ category: 'NEW YEAR ' + (updated.length + 1), albums: [] });
+        } else if (action === 'remove-category') {
+            updated.splice(categoryIdx, 1);
+        } else if (action === 'update-category') {
+            updated[categoryIdx].category = value;
+        } else if (action === 'add-album') {
+            updated[categoryIdx].albums.push({ title: 'New Event', cover: '', images: [] });
+        } else if (action === 'remove-album') {
+            updated[categoryIdx].albums.splice(albumIdx, 1);
+        } else if (action === 'update-album') {
+            updated[categoryIdx].albums[albumIdx][field] = value;
         } else if (action === 'remove-image') {
-            const imgIdx = field; // in this action field is imgIndex
-            updated[albumIdx].images = updated[albumIdx].images.filter((_, i) => i !== imgIdx);
+            const imgIdx = field;
+            updated[categoryIdx].albums[albumIdx].images = updated[categoryIdx].albums[albumIdx].images.filter((_, i) => i !== imgIdx);
         }
+        
         setWebContent(prev => ({ ...prev, gallery_albums: JSON.stringify(updated) }));
     };
 
-    const handleAlbumImageUpload = async (e, albumIdx, isCover = false) => {
+    const handleAlbumImageUpload = async (e, categoryIdx, albumIdx, isCover = false) => {
         const file = e.target.files[0];
         if (!file) return;
         const formData = new FormData();
@@ -340,9 +350,9 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
             
             let updated = [...galleryAlbums];
             if (isCover) {
-                updated[albumIdx].cover = url;
+                updated[categoryIdx].albums[albumIdx].cover = url;
             } else {
-                updated[albumIdx].images = [...updated[albumIdx].images, url];
+                updated[categoryIdx].albums[albumIdx].images = [...updated[categoryIdx].albums[albumIdx].images, url];
             }
             setWebContent(prev => ({ ...prev, gallery_albums: JSON.stringify(updated) }));
         } catch (err) {
@@ -360,9 +370,15 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
         setUploading(true);
         try {
             const res = await api.post('/upload', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
-            const updated = [...affiliationLogos, res.data.url];
+            const updated = [...affiliationLogos, { logo: res.data.url, link: '' }];
             setWebContent(prev => ({ ...prev, home_affiliations: JSON.stringify(updated) }));
         } catch (err) { alert("Upload failed"); } finally { setUploading(false); }
+    };
+
+    const updateAffiliationLink = (idx, link) => {
+        const updated = [...affiliationLogos];
+        updated[idx].link = link;
+        setWebContent(prev => ({ ...prev, home_affiliations: JSON.stringify(updated) }));
     };
   return (
     <div className="bg-white rounded-sm shadow-sm border border-slate-200 p-10">
@@ -476,17 +492,21 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                 <section>
                     <h4 className="text-sm font-black uppercase text-[#003366] mb-6 flex items-center">
                         <span className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center mr-3 text-xs">02</span>
-                        News & Announcements
+                        News & Announcements Ticker
                     </h4>
                     <div className="bg-slate-50 p-6 rounded-sm border border-slate-100 mb-8">
-                        <label className="block text-[10px] font-black uppercase text-slate-500 mb-2">News Ticker Headline</label>
-                        <input 
-                            type="text" 
-                            className="w-full border-b-2 border-slate-100 py-3 outline-none focus:border-[#cc0000] font-bold text-sm bg-white px-4"
-                            value={webContent.ticker_news || ''}
-                            placeholder="ADMISSIONS OPEN FOR 2026-27 | NEW INDUSTRY COLLABORATIONS..."
+                        <div className="flex justify-between items-center mb-3">
+                            <label className="block text-[10px] font-black uppercase text-slate-500">News Ticker Headline</label>
+                            <span className="text-[9px] font-bold text-amber-600 uppercase tracking-tighter">Use "|" pipe to separate multiple news items</span>
+                        </div>
+                        <textarea 
+                            rows="2"
+                            className="w-full border-b-2 border-slate-100 py-3 outline-none focus:border-[#cc0000] font-bold text-sm bg-white px-4 resize-none"
+                            value={webContent.ticker_news || 'Admissions open for Engineering, Management, and Basic Science programs for the academic session 2026-27 | Arya Sabhyata Group Ranked #1 for Innovations in Technical Education | Placements 2025: Highest package of 1.2 Crore offered to our student'}
+                            placeholder="News 1 | News 2 | News 3"
                             onChange={e => setWebContent({...webContent, ticker_news: e.target.value})}
                         />
+                        <p className="mt-2 text-[9px] text-slate-400 font-medium italic">Example: Admission Open 2026 | New Campus Branch Opening | 100% Placement Record</p>
                     </div>
 
                     {/* Announcement Popup Manager */}
@@ -998,12 +1018,21 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                     </h4>
                     <div className="bg-white p-8 border border-slate-200 rounded-sm">
                         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                            {affiliationLogos.map((logo, idx) => (
-                                <div key={idx} className="relative group aspect-video bg-slate-50 border border-slate-200 rounded-sm overflow-hidden p-4">
-                                    <img src={getFullUrl(logo)} className="w-full h-full object-contain" alt="Affiliation" />
-                                    <button type="button" onClick={() => removeAffiliationLogo(idx)} className="absolute inset-0 bg-red-600/90 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white font-black text-[10px] uppercase tracking-tighter">
-                                        Remove
-                                    </button>
+                            {affiliationLogos.map((item, idx) => (
+                                <div key={idx} className="space-y-2">
+                                    <div className="relative group aspect-video bg-slate-50 border border-slate-200 rounded-sm overflow-hidden p-4">
+                                        <img src={getFullUrl(item.logo)} className="w-full h-full object-contain" alt="Affiliation" />
+                                        <button type="button" onClick={() => removeAffiliationLogo(idx)} className="absolute inset-0 bg-red-600/90 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white font-black text-[10px] uppercase tracking-tighter">
+                                            Remove
+                                        </button>
+                                    </div>
+                                    <input 
+                                        type="text" 
+                                        className="w-full border-b border-slate-200 py-1 text-[9px] font-bold outline-none focus:border-[#cc0000] uppercase tracking-widest placeholder:text-slate-300"
+                                        placeholder="Redirect Link"
+                                        value={item.link || ''}
+                                        onChange={e => updateAffiliationLink(idx, e.target.value)}
+                                    />
                                 </div>
                             ))}
                             <label className={`cursor-pointer aspect-video border-2 border-dashed border-slate-200 rounded-sm flex flex-col items-center justify-center transition-all hover:border-[#cc0000] hover:bg-slate-50 ${uploading ? 'opacity-50' : ''}`}>
@@ -1168,6 +1197,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                                                 </div>
                                                 {card.logo && (
                                                     <button 
+                                                        type="button"
                                                         onClick={() => {
                                                             const updated = [...courseCards];
                                                             updated[idx].logo = '';
@@ -1176,6 +1206,37 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                                                         className="text-[7px] text-red-400 uppercase font-bold block mt-1 hover:underline"
                                                     >
                                                         Clear
+                                                    </button>
+                                                )}
+                                            </div>
+
+                                            <div className="flex-1">
+                                                <label className="block text-[8px] font-black uppercase text-slate-400 mb-1 tracking-widest">Background Image (Optional)</label>
+                                                <div className="relative aspect-video bg-slate-800 rounded-sm overflow-hidden flex items-center justify-center border border-white/10 group/bg">
+                                                    {card.bgImage ? (
+                                                        <img src={getFullUrl(card.bgImage)} className="w-full h-full object-cover" alt="Background" />
+                                                    ) : (
+                                                        <div className="text-center">
+                                                            <ImageIcon size={16} className="text-white/20 mx-auto" />
+                                                            <span className="text-[7px] text-white/20 block mt-1 uppercase">Card BG</span>
+                                                        </div>
+                                                    )}
+                                                    <label className="absolute inset-0 bg-black/60 opacity-0 group-hover/bg:opacity-100 transition-opacity flex items-center justify-center cursor-pointer">
+                                                        <Upload size={14} className="text-white" />
+                                                        <input type="file" className="hidden" accept="image/*" onChange={(e) => handleCourseCardBgUpload(e, idx)} />
+                                                    </label>
+                                                </div>
+                                                {card.bgImage && (
+                                                    <button 
+                                                        type="button"
+                                                        onClick={() => {
+                                                            const updated = [...courseCards];
+                                                            updated[idx].bgImage = '';
+                                                            setWebContent(prev => ({ ...prev, home_course_cards: JSON.stringify(updated) }));
+                                                        }}
+                                                        className="text-[7px] text-red-400 uppercase font-bold block mt-1 hover:underline text-left"
+                                                    >
+                                                        Remove Background
                                                     </button>
                                                 )}
                                             </div>
@@ -1225,7 +1286,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                 </section>
 
                 {/* 11. STUDENT SPOTLIGHT (3 IMAGES) */}
-                <section>
+                {/* <section>
                     <h4 className="text-sm font-black uppercase text-[#003366] mb-6 flex items-center">
                         <span className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center mr-3 text-xs">11</span>
                         Student Spotlight (3-Image Grid)
@@ -1276,7 +1337,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                         </div>
                         <p className="mt-6 text-[10px] text-slate-400 font-medium italic">This grid will showcase 3 featured students on the home page with high-impact visuals.</p>
                     </div>
-                </section>
+                </section> */}
 
             </>
         )}
@@ -1853,91 +1914,126 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                 <div className="bg-slate-900 text-white p-10 rounded-sm shadow-2xl relative overflow-hidden">
                     <div className="relative z-10">
                         <h4 className="text-3xl font-black uppercase tracking-tighter mb-2 italic">Institutional Gallery Manager</h4>
-                        <p className="text-[10px] font-bold uppercase tracking-[4px] text-white/50">Categorized Albums & Visual Archives</p>
+                        <p className="text-[10px] font-bold uppercase tracking-[4px] text-white/50">Categorized Archives: Year → Event → Images</p>
                     </div>
                 </div>
 
-                <div className="space-y-10">
-                    {galleryAlbums.map((album, aIdx) => (
-                        <div key={aIdx} className="bg-white border-l-8 border-l-[#cc0000] border border-slate-200 p-8 shadow-sm relative group">
-                            <button 
-                                type="button"
-                                onClick={() => handleAlbumAction('remove', aIdx)}
-                                className="absolute top-4 right-4 text-red-500 hover:bg-red-50 p-2 rounded-sm opacity-0 group-hover:opacity-100 transition-opacity"
-                                title="Remove Album"
-                            >
-                                <XCircle size={20} />
-                            </button>
-
-                            <div className="grid grid-cols-1 lg:grid-cols-4 gap-10">
-                                {/* Album Info & Cover */}
-                                <div className="lg:col-span-1 space-y-6">
-                                    <div className="relative aspect-[3/4] bg-slate-100 rounded-sm overflow-hidden border-2 border-slate-100 group-hover:border-[#cc0000] transition-colors">
-                                        {album.cover ? (
-                                            <img src={getFullUrl(album.cover)} className="w-full h-full object-cover" alt="Cover" />
-                                        ) : (
-                                            <div className="w-full h-full flex flex-col items-center justify-center text-slate-300">
-                                                <ImageIcon size={40} />
-                                                <span className="text-[10px] font-black uppercase mt-2">No Cover Image</span>
-                                            </div>
-                                        )}
-                                        <label className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center cursor-pointer transition-opacity">
-                                            <Upload className="text-white mb-2" size={24} />
-                                            <span className="text-white text-[10px] font-black uppercase tracking-widest">Update Cover</span>
-                                            <input type="file" className="hidden" accept="image/*" onChange={(e) => handleAlbumImageUpload(e, aIdx, true)} />
-                                        </label>
-                                    </div>
-                                    <div>
-                                        <label className="block text-[8px] font-black uppercase text-slate-400 mb-2 tracking-widest">Album / Year Title</label>
-                                        <input 
-                                            type="text" 
-                                            className="w-full border-b-2 border-slate-200 py-3 outline-none focus:border-[#cc0000] font-black text-xl uppercase tracking-tighter"
-                                            value={album.title || ''}
-                                            onChange={e => handleAlbumAction('update', aIdx, 'title', e.target.value)}
-                                            placeholder="e.g. YEAR 2021"
-                                        />
-                                    </div>
+                <div className="space-y-20">
+                    {galleryAlbums.map((cat, cIdx) => (
+                        <div key={cIdx} className="space-y-8 bg-slate-50 p-8 rounded-sm border border-slate-200">
+                            <div className="flex items-center justify-between border-b-4 border-slate-900 pb-4">
+                                <div className="flex-1">
+                                    <label className="block text-[8px] font-black uppercase text-slate-400 mb-1 tracking-[4px]">Category / Year</label>
+                                    <input 
+                                        type="text" 
+                                        className="w-full bg-transparent border-none outline-none font-black text-4xl uppercase tracking-tighter text-[#cc0000]"
+                                        value={cat.category || ''}
+                                        onChange={e => handleAlbumAction('update-category', cIdx, null, null, e.target.value)}
+                                        placeholder="e.g. 2021"
+                                    />
                                 </div>
+                                <button 
+                                    type="button"
+                                    onClick={() => handleAlbumAction('remove-category', cIdx)}
+                                    className="text-red-500 hover:bg-red-50 p-2 rounded-sm font-black text-[10px] uppercase tracking-widest flex items-center"
+                                >
+                                    <XCircle size={16} className="mr-2" /> Delete Year
+                                </button>
+                            </div>
 
-                                {/* Album Images */}
-                                <div className="lg:col-span-3">
-                                    <div className="bg-slate-50 p-6 rounded-sm border border-slate-100">
-                                        <h5 className="text-[10px] font-black uppercase text-slate-500 mb-6 flex items-center tracking-[2px]">
-                                            <ImageIcon size={14} className="mr-2" /> Gallery for {album.title || 'this album'}
-                                        </h5>
-                                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                                            {(album.images || []).map((img, iIdx) => (
-                                                <div key={iIdx} className="relative aspect-square bg-white border border-slate-200 rounded-sm overflow-hidden group/img">
-                                                    <img src={getFullUrl(img)} className="w-full h-full object-cover" alt="Gallery" />
-                                                    <button 
-                                                        type="button" 
-                                                        onClick={() => handleAlbumAction('remove-image', aIdx, iIdx)}
-                                                        className="absolute inset-0 bg-red-600/90 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center text-white font-black text-[10px] uppercase tracking-tighter"
-                                                    >
-                                                        Remove Photo
-                                                    </button>
+                            <div className="grid grid-cols-1 gap-12">
+                                {cat.albums?.map((album, aIdx) => (
+                                    <div key={aIdx} className="bg-white border border-slate-200 p-8 shadow-sm relative group rounded-sm">
+                                        <button 
+                                            type="button"
+                                            onClick={() => handleAlbumAction('remove-album', cIdx, aIdx)}
+                                            className="absolute top-4 right-4 text-red-500 hover:bg-red-50 p-2 rounded-sm opacity-0 group-hover:opacity-100 transition-opacity"
+                                            title="Remove Event Album"
+                                        >
+                                            <XCircle size={20} />
+                                        </button>
+
+                                        <div className="grid grid-cols-1 lg:grid-cols-4 gap-10">
+                                            {/* Album Info & Cover */}
+                                            <div className="lg:col-span-1 space-y-6">
+                                                <div className="relative aspect-[3/4] bg-slate-100 rounded-sm overflow-hidden border-2 border-slate-100 group-hover:border-[#cc0000] transition-colors shadow-sm">
+                                                    {album.cover ? (
+                                                        <img src={getFullUrl(album.cover)} className="w-full h-full object-cover" alt="Cover" />
+                                                    ) : (
+                                                        <div className="w-full h-full flex flex-col items-center justify-center text-slate-300">
+                                                            <ImageIcon size={40} />
+                                                            <span className="text-[10px] font-black uppercase mt-2 text-center px-4">No Cover Image</span>
+                                                        </div>
+                                                    )}
+                                                    <label className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center cursor-pointer transition-opacity">
+                                                        <Upload className="text-white mb-2" size={24} />
+                                                        <span className="text-white text-[10px] font-black uppercase tracking-widest text-center px-4">Set Event Thumbnail</span>
+                                                        <input type="file" className="hidden" accept="image/*" onChange={(e) => handleAlbumImageUpload(e, cIdx, aIdx, true)} />
+                                                    </label>
                                                 </div>
-                                            ))}
-                                            <label className={`cursor-pointer aspect-square border-2 border-dashed border-slate-300 rounded-sm flex flex-col items-center justify-center transition-all hover:border-[#cc0000] hover:bg-white hover:shadow-inner ${uploading ? 'opacity-50' : ''}`}>
-                                                <Upload className="w-6 h-6 text-slate-400 mb-2" />
-                                                <span className="text-[8px] font-black uppercase text-slate-500">Upload to Album</span>
-                                                <input type="file" className="hidden" accept="image/*" onChange={(e) => handleAlbumImageUpload(e, aIdx)} disabled={uploading} />
-                                            </label>
+                                                <div>
+                                                    <label className="block text-[8px] font-black uppercase text-slate-400 mb-2 tracking-widest">Event / Subcategory Name</label>
+                                                    <input 
+                                                        type="text" 
+                                                        className="w-full border-b-2 border-slate-200 py-3 outline-none focus:border-[#cc0000] font-black text-xl uppercase tracking-tighter"
+                                                        value={album.title || ''}
+                                                        onChange={e => handleAlbumAction('update-album', cIdx, aIdx, 'title', e.target.value)}
+                                                        placeholder="e.g. Brainware"
+                                                    />
+                                                </div>
+                                            </div>
+
+                                            {/* Album Images */}
+                                            <div className="lg:col-span-3">
+                                                <div className="bg-slate-50 p-6 rounded-sm border border-slate-100">
+                                                    <h5 className="text-[10px] font-black uppercase text-slate-500 mb-6 flex items-center tracking-[2px]">
+                                                        <ImageIcon size={14} className="mr-2 text-[#cc0000]" /> Gallery Photos for {album.title || 'this event'}
+                                                    </h5>
+                                                    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                                                        {(album.images || []).map((img, iIdx) => (
+                                                            <div key={iIdx} className="relative aspect-square bg-white border border-slate-200 rounded-sm overflow-hidden group/img shadow-sm hover:shadow-md transition-shadow">
+                                                                <img src={getFullUrl(img)} className="w-full h-full object-cover" alt="Gallery" />
+                                                                <button 
+                                                                    type="button" 
+                                                                    onClick={() => handleAlbumAction('remove-image', cIdx, aIdx, iIdx)}
+                                                                    className="absolute inset-0 bg-red-600/90 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center text-white font-black text-[10px] uppercase tracking-tighter"
+                                                                >
+                                                                    Remove
+                                                                </button>
+                                                            </div>
+                                                        ))}
+                                                        <label className={`cursor-pointer aspect-square border-2 border-dashed border-slate-300 rounded-sm flex flex-col items-center justify-center transition-all hover:border-[#cc0000] hover:bg-white hover:shadow-inner ${uploading ? 'opacity-50' : ''}`}>
+                                                            <Upload className="w-6 h-6 text-slate-400 mb-2" />
+                                                            <span className="text-[8px] font-black uppercase text-slate-500">Add Photo</span>
+                                                            <input type="file" className="hidden" accept="image/*" onChange={(e) => handleAlbumImageUpload(e, cIdx, aIdx)} disabled={uploading} />
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
+                                ))}
+
+                                <button 
+                                    type="button"
+                                    onClick={() => handleAlbumAction('add-album', cIdx)}
+                                    className="border-2 border-dashed border-[#cc0000]/30 rounded-sm py-8 flex flex-col items-center justify-center hover:bg-[#cc0000]/5 transition-all text-[#cc0000]/50 hover:text-[#cc0000] group"
+                                >
+                                    <Plus size={24} className="mb-2" />
+                                    <span className="text-[10px] font-black uppercase tracking-[4px]">Add New Event in {cat.category}</span>
+                                </button>
                             </div>
                         </div>
                     ))}
 
                     <button 
                         type="button"
-                        onClick={() => handleAlbumAction('add')}
-                        className="w-full border-4 border-dashed border-slate-200 rounded-sm py-16 flex flex-col items-center justify-center hover:border-[#cc0000] hover:bg-slate-50 transition-all text-slate-300 hover:text-[#cc0000] group"
+                        onClick={() => handleAlbumAction('add-category')}
+                        className="w-full border-4 border-dashed border-slate-300 rounded-sm py-16 flex flex-col items-center justify-center hover:border-slate-900 hover:bg-slate-50 transition-all text-slate-400 hover:text-slate-900 group shadow-lg"
                     >
                         <Plus size={48} className="mb-4 transform group-hover:rotate-90 transition-transform" />
-                        <span className="text-xl font-black uppercase tracking-[8px]">Add New Year / Category Folder</span>
-                        <p className="text-[10px] font-bold uppercase mt-2 tracking-widest text-slate-400">Organize your campus life photos by years or events</p>
+                        <span className="text-xl font-black uppercase tracking-[8px]">New Year Category</span>
+                        <p className="text-[10px] font-bold uppercase mt-2 tracking-widest text-slate-400">Add a new folder for a specific year or major category</p>
                     </button>
                 </div>
             </section>
@@ -1976,7 +2072,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div className="bg-white p-8 border border-slate-100 shadow-sm md:col-span-2">
                         <h4 className="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-6 italic italic-offset-4 underline decoration-[#cc0000] decoration-2">Academic Links</h4>
                         <div className="space-y-4">
@@ -2000,7 +2096,7 @@ const WebControl = ({ webContent, setWebContent, handleUpdateWebContent, savingW
                             ))}
                         </div>
                     </div>
-                </div>
+                </div> */}
 
                 <div className="bg-slate-900 text-white p-8 rounded-sm">
                     <h4 className="text-[10px] font-black uppercase text-white/40 tracking-widest mb-8">Reach Us Details</h4>

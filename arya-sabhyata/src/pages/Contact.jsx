@@ -3,7 +3,7 @@ import Header from '../components/landing/Header';
 import TopBar from '../components/landing/TopBar';
 import Footer from '../components/landing/Footer';
 import EnquiryModal from '../components/landing/EnquiryModal';
-import { Phone, Mail, MapPin, Send, Globe, ChevronRight } from 'lucide-react';
+import { Phone, Mail, MapPin, Send } from 'lucide-react';
 import api from '../utils/axios';
 
 const Contact = () => {
@@ -18,7 +18,8 @@ const Contact = () => {
         message: ''
     });
     const [activeColleges, setActiveColleges] = useState([]);
-    const [availablePrograms, setAvailablePrograms] = useState([]);
+    const [allPrograms, setAllPrograms] = useState([]);
+    const [filteredColleges, setFilteredColleges] = useState([]);
     const [content, setContent] = useState({});
     const [formStatus, setFormStatus] = useState(null);
 
@@ -34,33 +35,48 @@ const Contact = () => {
     const fetchColleges = async () => {
         try {
             const res = await api.get('/colleges/active');
-            setActiveColleges(res.data.data);
-            
-            if (res.data.data.length > 0) {
-                const firstCollege = res.data.data[0];
-                setFormData(prev => ({ 
-                    ...prev, 
-                    college: firstCollege.name,
-                    subject: firstCollege.programs && firstCollege.programs.length > 0 ? firstCollege.programs[0] : firstCollege.name
+            const data = res.data.data;
+            setActiveColleges(data);
+
+            // Build unique programs list across all colleges
+            const programs = Array.from(new Set(data.flatMap(c => c.programs || [])));
+            setAllPrograms(programs);
+
+            if (programs.length > 0) {
+                const firstProg = programs[0];
+                const matching = data.filter(c => c.programs && c.programs.includes(firstProg));
+                setFilteredColleges(matching.length > 0 ? matching : data);
+                setFormData(prev => ({
+                    ...prev,
+                    subject: firstProg,
+                    college: matching.length > 0 ? matching[0].name : (data[0]?.name || '')
                 }));
-                setAvailablePrograms(firstCollege.programs || []);
+            } else {
+                setFilteredColleges(data);
+                if (data.length > 0) {
+                    setFormData(prev => ({ ...prev, college: data[0].name }));
+                }
             }
         } catch (err) {
             console.error('Failed to fetch colleges', err);
         }
     };
 
+    // Program selected first → filter institutions
+    const handleProgramChange = (e) => {
+        const prog = e.target.value;
+        const matching = activeColleges.filter(c => c.programs && c.programs.includes(prog));
+        const display = matching.length > 0 ? matching : activeColleges;
+        setFilteredColleges(display);
+        setFormData(prev => ({
+            ...prev,
+            subject: prog,
+            college: display.length > 0 ? display[0].name : ''
+        }));
+    };
+
     const handleCollegeChange = (e) => {
-        const collegeName = e.target.value;
-        const selectedCollege = activeColleges.find(c => c.name === collegeName);
-        
-        const progs = selectedCollege?.programs || [];
-        setAvailablePrograms(progs);
-        setFormData({
-            ...formData,
-            college: collegeName,
-            subject: progs.length > 0 ? progs[0] : collegeName
-        });
+        setFormData(prev => ({ ...prev, college: e.target.value }));
     };
 
     const fetchContent = async () => {
@@ -76,6 +92,7 @@ const Contact = () => {
         }
     };
 
+    /*
     const collegesList = (() => {
         try {
             return content.colleges_list ? JSON.parse(content.colleges_list) : [];
@@ -83,6 +100,7 @@ const Contact = () => {
             return [];
         }
     })();
+    */
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -160,7 +178,14 @@ const Contact = () => {
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <p className="text-[10px] font-black uppercase text-slate-400">Call Us</p>
-                                            <p className="font-bold text-lg break-words">{content.contact_phone || '+91 91234 56789'}</p>
+                                            <div className="flex flex-col gap-0.5">
+                                                {(content.contact_phone || '+91 91234 56789')
+                                                    .split(',')
+                                                    .map((num, i) => (
+                                                        <p key={i} className="font-bold text-lg whitespace-nowrap">{num.trim()}</p>
+                                                    ))
+                                                }
+                                            </div>
                                         </div>
                                     </div>
                                     <div className="flex items-start space-x-4">
@@ -169,7 +194,7 @@ const Contact = () => {
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <p className="text-[10px] font-black uppercase text-slate-400">Email Address</p>
-                                            <p className="font-bold text-lg break-all">{content.contact_email || 'info@aryasabhyata.edu.in'}</p>
+                                            <p className="font-bold text-base break-all leading-snug">{content.contact_email || 'info@aryasabhyata.edu.in'}</p>
                                         </div>
                                     </div>
                                     <div className="flex items-start space-x-4">
@@ -229,6 +254,26 @@ const Contact = () => {
                                         </div>
                                     </div>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                        {/* Select Program FIRST */}
+                                        <div className="space-y-2">
+                                            <label className="text-[10px] font-black uppercase text-slate-500">Select Program *</label>
+                                            <select 
+                                                name="subject"
+                                                value={formData.subject}
+                                                onChange={handleProgramChange}
+                                                required
+                                                className="w-full border-b-2 border-slate-100 py-4 outline-none focus:border-[#cc0000] font-bold text-sm bg-slate-50 px-4"
+                                            >
+                                                {allPrograms.length > 0 ? (
+                                                    allPrograms.map((p, idx) => (
+                                                        <option key={idx} value={p}>{p}</option>
+                                                    ))
+                                                ) : (
+                                                    <option value="">No Programs Available</option>
+                                                )}
+                                            </select>
+                                        </div>
+                                        {/* Select Institution filtered by chosen program */}
                                         <div className="space-y-2">
                                             <label className="text-[10px] font-black uppercase text-slate-500">Select Institution *</label>
                                             <select 
@@ -238,30 +283,12 @@ const Contact = () => {
                                                 required
                                                 className="w-full border-b-2 border-slate-100 py-4 outline-none focus:border-[#cc0000] font-bold text-sm bg-slate-50 px-4"
                                             >
-                                                {activeColleges.length > 0 ? (
-                                                    activeColleges.map((c, idx) => (
+                                                {filteredColleges.length > 0 ? (
+                                                    filteredColleges.map((c, idx) => (
                                                         <option key={idx} value={c.name}>{c.name}</option>
                                                     ))
                                                 ) : (
-                                                    <option value="">No Colleges Available</option>
-                                                )}
-                                            </select>
-                                        </div>
-                                        <div className="space-y-2">
-                                            <label className="text-[10px] font-black uppercase text-slate-500">Select Program *</label>
-                                            <select 
-                                                name="subject"
-                                                value={formData.subject}
-                                                onChange={handleChange}
-                                                required
-                                                className="w-full border-b-2 border-slate-100 py-4 outline-none focus:border-[#cc0000] font-bold text-sm bg-slate-50 px-4"
-                                            >
-                                                {availablePrograms.length > 0 ? (
-                                                    availablePrograms.map((p, idx) => (
-                                                        <option key={idx} value={p}>{p}</option>
-                                                    ))
-                                                ) : (
-                                                    <option value={formData.college}>{formData.college || 'N/A'}</option>
+                                                    <option value="">No Matching Institutions</option>
                                                 )}
                                             </select>
                                         </div>
@@ -346,50 +373,6 @@ const Contact = () => {
                 </div>
             </section>
 
-            {/* Listwise Contact Info for Each College */}
-            <section className="py-24 bg-white border-t border-slate-100">
-                <div className="max-w-7xl mx-auto px-4">
-                    <div className="text-center mb-20 max-w-2xl mx-auto">
-                        <h3 className="text-[#cc0000] font-black uppercase tracking-[5px] text-[11px] mb-4">Institutional Contacts</h3>
-                        <h2 className="text-4xl font-black uppercase text-slate-900 tracking-tight">Direct College <span className="text-[#cc0000]">Information</span></h2>
-                        <p className="text-slate-500 font-medium mt-4">Find specific contact details for each of our specialized academic units and institutions.</p>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {collegesList.map((cat, idx) => (
-                            <div key={idx} className="space-y-6">
-                                <div className="bg-slate-900 text-white py-3 px-6 rounded-sm inline-block">
-                                    <h4 className="text-[10px] font-black uppercase tracking-widest">{cat.category || 'Institutional Group'}</h4>
-                                </div>
-                                <div className="space-y-4">
-                                    {(cat.colleges || []).map((college, cIdx) => (
-                                        <div key={cIdx} className="bg-slate-50 p-6 border border-slate-100 rounded-sm group hover:border-[#cc0000] transition-all">
-                                            <h5 className="font-black text-slate-800 text-sm mb-4 group-hover:text-[#cc0000] transition-colors">{college.name}</h5>
-                                            <div className="space-y-2">
-                                                <div className="flex items-center text-xs text-slate-500 font-bold space-x-2">
-                                                    <Globe size={14} className="text-[#cc0000]" />
-                                                    <a href={college.url} target="_blank" rel="noreferrer" className="hover:underline lowercase">{college.url?.replace('https://', '')?.replace('http://', '')}</a>
-                                                </div>
-                                                <div className="flex items-center text-xs text-slate-500 font-bold space-x-2">
-                                                    <Phone size={14} className="text-[#cc0000]" />
-                                                    <span>{content.contact_phone || '+91 91234 56789'}</span>
-                                                </div>
-                                                <div className="flex items-center text-xs text-slate-500 font-bold space-x-2">
-                                                    <Mail size={14} className="text-[#cc0000]" />
-                                                    <span className="lowercase">admissions@{college.url?.split('.')[1] || 'aryasabhyata'}.edu.in</span>
-                                                </div>
-                                            </div>
-                                            <a href={college.url} target="_blank" rel="noreferrer" className="mt-6 flex items-center text-[10px] font-black uppercase tracking-widest text-[#cc0000] hover:translate-x-2 transition-transform">
-                                                Visit Website <ChevronRight size={14} className="ml-1" />
-                                            </a>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </section>
 
             <Footer data={content} />
 

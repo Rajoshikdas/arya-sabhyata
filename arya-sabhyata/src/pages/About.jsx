@@ -14,6 +14,57 @@ const About = () => {
     const [content, setContent] = useState({});
     const location = useLocation();
 
+    const renderRole = (roleText) => {
+        if (!roleText) return null;
+        const lines = roleText.split('\n');
+        return lines.map((line, lineIdx) => {
+            const cleanedLine = line.replace(/\s+/g, ' ').trim();
+            const regex = /(Arya\s+Sabhyata)/i;
+            const match = cleanedLine.match(regex);
+            if (match) {
+                const matchIndex = cleanedLine.toLowerCase().indexOf('arya sabhyata');
+                const titlePart = cleanedLine.substring(0, matchIndex).trim();
+                const orgPart = cleanedLine.substring(matchIndex);
+                
+                const orgParts = orgPart.split(regex);
+                
+                return (
+                    <div key={lineIdx} className={lineIdx > 0 ? "mt-1" : ""}>
+                        {titlePart && (
+                            <div className="uppercase mb-0.5">
+                                {titlePart}
+                            </div>
+                        )}
+                        <div>
+                            {orgParts.map((part, partIdx) => {
+                                if (part.toLowerCase() === 'arya sabhyata') {
+                                    return (
+                                        <span 
+                                            key={partIdx} 
+                                            className="text-[#cc0000] uppercase font-bold inline-block mr-1"
+                                        >
+                                            Arya Sabhyata
+                                        </span>
+                                    );
+                                }
+                                return (
+                                    <span key={partIdx} className="uppercase">
+                                        {part}
+                                    </span>
+                                );
+                            })}
+                        </div>
+                    </div>
+                );
+            }
+            return (
+                <div key={lineIdx} className={lineIdx > 0 ? "mt-1 uppercase" : "uppercase"}>
+                    {cleanedLine}
+                </div>
+            );
+        });
+    };
+
     useEffect(() => {
         const handleScroll = () => setIsScrolled(window.scrollY > 50);
         window.addEventListener('scroll', handleScroll);
@@ -66,7 +117,7 @@ const About = () => {
             />
 
             {/* Internal Hero */}
-            <header className="relative h-[400px] bg-slate-900 flex items-center overflow-hidden">
+            <header className="relative h-[220px] md:h-[400px] bg-slate-900 flex items-center overflow-hidden">
                 <div className="absolute inset-0 bg-[#003366]/80 z-10"></div>
                 <img 
                     src={getFullUrl(content.about_hero_image) || "https://images.unsplash.com/photo-1523050853064-dbad350e02ee?q=80&w=2000&auto=format&fit=crop"} 
@@ -74,7 +125,7 @@ const About = () => {
                     alt="About Us"
                 />
                 <div className="max-w-7xl mx-auto px-4 relative z-20 w-full">
-                    <h1 className="text-5xl md:text-6xl font-black text-white uppercase tracking-tighter">
+                    <h1 className="text-3xl sm:text-5xl md:text-6xl text-[#cc0000] tracking-tight" style={{ fontFamily: 'Forte' }}>
                         {content.about_hero_title || 'Arya Sabhyata Group'}
                     </h1>
                     <div className="h-1.5 w-24 bg-[#cc0000] mt-6"></div>
@@ -94,15 +145,17 @@ const About = () => {
                                 {content.about_heritage_description || 'Founded in 1998, Arya Sabhyata Group has been at the forefront of educational transformation in India. Our journey began with a single mission: to provide world-class technical education that is accessible and industry-relevant. Over two decades, we have evolved into a multi-disciplinary powerhouse, nurturing talent across engineering, management, and more.'}
                             </p>
                         </div>
-                        <div className="relative">
-                            <img 
-                                src={getFullUrl(content.about_heritage_image) || "https://images.unsplash.com/photo-1541339907198-e08756ebafe1?auto=format&fit=crop&q=80&w=800"} 
-                                className="rounded-2xl shadow-2xl" 
-                                alt="Heritage" 
-                            />
-                            <div className="absolute -bottom-10 -left-10 bg-amber-400 p-8 rounded-2xl shadow-2xl border-t-8 border-[#003366]">
-                                <div className="text-4xl font-black text-[#003366]">{content.stats_years || '25'}+</div>
-                                <div className="text-[10px] uppercase font-black text-[#003366]/70 tracking-widest mt-2">Years of Legacy</div>
+                        <div className="relative lg:pl-10 mt-12 lg:mt-0">
+                            <div className="bg-white p-8 md:p-10 rounded-3xl shadow-[0_50px_100px_-20px_rgba(0,0,0,0.15)] border-2 border-slate-50 flex items-start justify-center min-h-[400px] md:min-h-[500px] group overflow-hidden">
+                                <img 
+                                    src={getFullUrl(content.about_heritage_image) || "https://images.unsplash.com/photo-1541339907198-e08756ebafe1?auto=format&fit=crop&q=80&w=800"} 
+                                    className="max-w-[100%] max-h-[280px] md:max-h-[400px] object-contain transition-transform duration-700 group-hover:scale-105" 
+                                    alt="Heritage" 
+                                />
+                            </div>
+                            <div className="absolute -bottom-6 md:-bottom-10 left-6 md:-left-10 bg-amber-400 p-5 md:p-8 rounded-2xl shadow-2xl border-t-8 border-[#003366] transform hover:scale-105 transition-transform z-20">
+                                <div className="text-3xl md:text-4xl font-black text-[#003366] leading-none">{content.stats_years || '25'}+</div>
+                                <div className="text-[9px] md:text-[10px] uppercase font-black text-[#003366]/70 tracking-widest mt-2">Years of Legacy</div>
                             </div>
                         </div>
                     </div>
@@ -192,7 +245,7 @@ const About = () => {
                                     <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent opacity-80"></div>
                                     <div className="absolute bottom-6 left-6 text-white text-left">
                                         <h4 className="text-xl font-black uppercase tracking-tight text-white mb-1">{member.name || 'Leadership Member'}</h4>
-                                        <p className="text-white/80 font-bold uppercase text-[10px] tracking-[3px] border-t border-white/20 pt-2 inline-block">{member.role || 'Board Member'}</p>
+                                        <p className="text-white/80 font-bold text-[10px] tracking-[3px] border-t border-white/20 pt-2 inline-block">{renderRole(member.role || 'Board Member')}</p>
                                     </div>
                                 </div>
                             </div>

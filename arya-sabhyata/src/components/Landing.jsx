@@ -9,7 +9,6 @@ import Hero from './landing/Hero';
 import CourseSections from './landing/CourseSections';
 import GallerySlider from './landing/GallerySlider';
 import LogoMarquee from './landing/LogoMarquee';
-import Events from './landing/Events';
 import Footer from './landing/Footer';
 import EnquiryModal from './landing/EnquiryModal';
 import FounderTalk from './landing/FounderTalk';
@@ -77,7 +76,7 @@ const Landing = () => {
 
 
     return (
-        <div className="min-h-screen bg-slate-50 font-sans text-slate-900 overflow-x-hidden">
+        <div className="min-h-screen bg-slate-50 font-sans text-slate-900 overflow-x-clip">
             
             {/* 1. TOP INFO BAR & NEWS TICKER */}
             {!isScrolled && <TopBar data={content} />}
@@ -127,8 +126,6 @@ const Landing = () => {
             />
 
             {/* 7. PHOTO GALLERY SLIDER (Moments of Excellence) */}
-
-            {/* 7. PHOTO GALLERY SLIDER (Moments of Excellence) */}
             <GallerySlider images={(() => {
                 try {
                     return content.gallery_images ? JSON.parse(content.gallery_images) : [];
@@ -175,7 +172,10 @@ const Landing = () => {
             )}
 
             {/* 7.3 EVENTS */}
-            <Events />
+            {/* <Events /> */}
+
+            {/* 7.35 NOTICE BOARD */}
+            {/* <NoticeBoard /> */}
 
             {/* 7.4 PLACEMENT MARQUEE (ADMIN CONTROLLED) */}
             {content.placements_marquee_enabled === 'true' && (
@@ -194,10 +194,10 @@ const Landing = () => {
             {/* 9. ADMISSION ENQUIRY TAB (Techno India Style) */}
             <button 
                 onClick={() => handleInquiry()}
-                className="fixed right-0 top-1/2 -translate-y-1/2 bg-[#cc0000] text-white py-6 px-3 flex flex-col items-center space-y-4 rounded-l-md shadow-2xl z-40 hover:bg-[#003366] transition-all group border-b-4 border-amber-400"
+                className="hidden md:flex fixed right-0 top-1/2 -translate-y-1/2 bg-[#cc0000] text-white py-6 px-3 flex-col items-center space-y-4 rounded-l-md shadow-2xl z-40 hover:bg-[#003366] transition-all group border-b-4 border-amber-400"
             >
-                <Mail size={20} className="group-hover:scale-110 transition-transform" />
-                <span className="[writing-mode:vertical-lr] rotate-180 uppercase font-black text-[10px] tracking-[4px]">Admission Enquiry</span>
+                <Mail size={16} className="md:w-5 md:h-5 group-hover:scale-110 transition-transform" />
+                <span className="[writing-mode:vertical-lr] rotate-180 uppercase font-black text-[8px] md:text-[10px] tracking-[2px] md:tracking-[4px]">Admission Enquiry</span>
             </button>
 
             <EnquiryModal 

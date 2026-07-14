@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { LayoutDashboard, Users, Settings, LogOut, GraduationCap, MessageSquare } from 'lucide-react';
+import { LayoutDashboard, Users, Settings, LogOut, GraduationCap, MessageSquare, Library } from 'lucide-react';
 
 const Sidebar = ({ activePage, logout }) => {
   return (
@@ -28,8 +28,11 @@ const Sidebar = ({ activePage, logout }) => {
         <Link to="/admin/colleges" className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg ${activePage === 'colleges' ? 'bg-amber-600' : 'hover:bg-slate-800'}`}>
           <GraduationCap className="w-5 h-5" /> <span>Colleges & Schools</span>
         </Link>
-        <Link to="/admin/events" className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg ${activePage === 'events' ? 'bg-amber-600' : 'hover:bg-slate-800'}`}>
+        {/* <Link to="/admin/events" className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg ${activePage === 'events' ? 'bg-amber-600' : 'hover:bg-slate-800'}`}>
           <LayoutDashboard className="w-5 h-5" /> <span>Events Management</span>
+        </Link> */}
+        <Link to="/admin/notices" className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg ${activePage === 'notices' ? 'bg-amber-600' : 'hover:bg-slate-800'}`}>
+          <Library className="w-5 h-5" /> <span>Notice Board</span>
         </Link>
         
         <div className="pt-4 pb-2 px-4">
@@ -45,8 +48,8 @@ const Sidebar = ({ activePage, logout }) => {
         <Link to="/admin/gallery-cms" className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg ${activePage === 'gallery-cms' ? 'bg-amber-600' : 'hover:bg-slate-800'}`}>
           <Settings className="w-5 h-5" /> <span>Gallery Slider</span>
         </Link>
-        <Link to="/admin/blog-cms" className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg ${activePage === 'blog-cms' ? 'bg-amber-600' : 'hover:bg-slate-800'}`}>
-          <MessageSquare className="w-5 h-5" /> <span>Blog Editor</span>
+        <Link to="/admin/blogs" className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg ${activePage === 'blogs' ? 'bg-amber-600' : 'hover:bg-slate-800'}`}>
+          <MessageSquare className="w-5 h-5" /> <span>Blog & Stories</span>
         </Link>
         <Link to="/admin/student-desk-cms" className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg ${activePage === 'student-desk-cms' ? 'bg-amber-600' : 'hover:bg-slate-800'}`}>
           <LayoutDashboard className="w-5 h-5" /> <span>Student Desk</span>
@@ -59,6 +62,14 @@ const Sidebar = ({ activePage, logout }) => {
         </Link>
         <Link to="/admin/whatsapp-cms" className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg ${activePage === 'whatsapp-cms' ? 'bg-amber-600' : 'hover:bg-slate-800'}`}>
           <MessageSquare className="w-5 h-5" /> <span>WhatsApp Settings</span>
+        </Link>
+
+        <div className="pt-4 pb-2 px-4">
+          <p className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Dropdown Menus</p>
+        </div>
+
+        <Link to="/admin/academic-links" className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg ${activePage === 'academic-links' ? 'bg-amber-600' : 'hover:bg-slate-800'}`}>
+          <Library className="w-5 h-5" /> <span>Academic Menu</span>
         </Link>
 
       </nav>

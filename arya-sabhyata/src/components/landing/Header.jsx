@@ -33,7 +33,8 @@ const Header = ({
        
         { name: 'ACADEMIC', key: 'academic', hasDropdown: true },
         { name: 'Student Desk', href: '/student-desk' },
-        { name: 'News & Events', href: '/news-events' },
+        // { name: 'News & Events', href: '/news-events' },
+        { name: 'Notice Board', href: '/notice' },
         { name: 'Gallery', href: '/gallery' },
         { name: 'Blog', href: '/blog' },
         { name: 'Contact', href: '/contact' },
@@ -64,18 +65,18 @@ const Header = ({
     };
 
     return (
-        <nav className={`sticky top-0 w-full z-50 transition-all duration-300 ${isScrolled ? 'bg-white shadow-xl translate-y-0' : 'bg-white py-1'}`}>
-            <div className="max-w-auto mx-auto px-2 sm:px-6 lg:px-8 flex justify-between items-center h-10">
+        <nav className={`sticky top-0 w-full z-[100] transition-all duration-300 ${isScrolled ? 'bg-white shadow-xl' : 'bg-white'}`}>
+            <div className={`max-w-auto mx-auto px-2 sm:px-6 lg:px-8 flex justify-between items-center transition-all duration-300 ${isScrolled ? 'h-16' : 'h-16 sm:h-20'}`}>
                 <div className="flex items-center space-x-5">
                     <Link to="/" onClick={() => setMobileMenuOpen(false)}>
                         <img 
-                            src={displayLogo} alt="Arya Sabhyata" className="h-[30px] sm:h-[40px] w-auto object-contain"
+                            src={displayLogo} alt="Arya Sabhyata" className="h-[36px] sm:h-[48px] w-auto object-contain"
                             onError={(e) => { e.target.src = "https://placehold.co/240x80/ffffff/cc0000?text=Arya+Sabhyata+Group"; }}
                         />
                     </Link>
-                    <div className="hidden xl:block border-l border-slate-200 h-10 ml-2 pl-5">
+                    <div className="hidden xl:block border-l border-slate-200 h-10 sm:h-12 ml-2 pl-5">
                         <img 
-                            src="/logo-square.png" alt="Badge" className="h-10 w-auto shadow-sm"
+                            src="/logo-square.png" alt="Badge" className="h-10 sm:h-12 w-auto shadow-sm"
                             onError={(e) => { e.target.style.display = "none"; }}
                         />
                     </div>
@@ -193,8 +194,8 @@ const Header = ({
                                                  <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mb-3 text-slate-300">
                                                      <ChevronDown size={24} className="-rotate-90" />
                                                  </div>
-                                                 <p className="text-sm font-medium">Hover over a category</p>
-                                                 <p className="text-xs mt-1">to view associated institutions</p>
+                                                 <p className="text-sm font-black uppercase tracking-widest text-[#cc0000]">Welcome to</p>
+                                                 <p className="text-[11px] font-bold uppercase tracking-widest text-[#003366] mt-2">Arya Sabhyata Group of Institutions</p>
                                              </div>
                                          )}
                                      </div>
@@ -225,7 +226,15 @@ const Header = ({
             </div>
 
             {/* Mobile Menu Overlay */}
-            <div className={`fixed inset-0 top-12 bg-white z-40 lg:hidden transition-transform duration-300 ease-in-out transform ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+            <div className={`fixed inset-0 top-16 bg-white z-40 lg:hidden transition-transform duration-300 ease-in-out transform ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+                {/* Close Button inside drawer */}
+                <button
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="absolute top-4 right-4 z-50 bg-[#cc0000] text-white p-2 rounded-full shadow-lg hover:bg-[#003366] transition-colors"
+                    aria-label="Close menu"
+                >
+                    <X size={20} />
+                </button>
                 <div className="flex flex-col p-6 space-y-4 h-full overflow-y-auto pb-32 focus:outline-none">
                     {navLinks.map((link) => {
                         const dropdownData = link.hasDropdown ? getDropdownData(link.key) : [];

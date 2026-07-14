@@ -9,8 +9,9 @@ import { Maximize2, X } from 'lucide-react';
 const Gallery = () => {
     const [isScrolled, setIsScrolled] = useState(false);
     const [content, setContent] = useState({});
-    const [galleryImages, setGalleryImages] = useState([]);
+    // const [galleryImages, setGalleryImages] = useState([]); // Removed because it's set but not used
     const [galleryAlbums, setGalleryAlbums] = useState([]);
+    const [currentCategory, setCurrentCategory] = useState(null);
     const [currentAlbum, setCurrentAlbum] = useState(null);
     const [selectedImage, setSelectedImage] = useState(null);
 
@@ -31,6 +32,7 @@ const Gallery = () => {
             });
             setContent(contentMap);
             
+            /*
             if (contentMap.gallery_images) {
                 try {
                     setGalleryImages(JSON.parse(contentMap.gallery_images));
@@ -38,10 +40,17 @@ const Gallery = () => {
                     console.error("Failed to parse gallery images", e);
                 }
             }
+            */
 
             if (contentMap.gallery_albums) {
                 try {
-                    setGalleryAlbums(JSON.parse(contentMap.gallery_albums));
+                    const data = JSON.parse(contentMap.gallery_albums);
+                    // Migration/Compatibility check
+                    if (data.length > 0 && data[0].title && !data[0].albums) {
+                        setGalleryAlbums([{ category: 'General Categories', albums: data }]);
+                    } else {
+                        setGalleryAlbums(data);
+                    }
                 } catch (e) {
                     console.error("Failed to parse gallery albums", e);
                 }
@@ -51,14 +60,14 @@ const Gallery = () => {
         }
     };
 
-    const defaultImages = [
-        "https://images.unsplash.com/photo-1562774053-701939374585?q=80&w=1000&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1592280771190-3e2e4d571952?q=80&w=1000&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1541339907198-e08756ebafe3?q=80&w=1000&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1523050335392-9bef867a4975?q=80&w=1000&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?q=80&w=1000&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1509062522246-3755977927d7?q=80&w=1000&auto=format&fit=crop"
-    ];
+    const resetView = () => {
+        setCurrentCategory(null);
+        setCurrentAlbum(null);
+    };
+
+    const backToCategory = () => {
+        setCurrentAlbum(null);
+    };
 
     return (
         <div className="min-h-screen bg-slate-50 font-sans text-slate-900">
@@ -98,22 +107,62 @@ const Gallery = () => {
             <section className="py-24">
                 <div className="max-w-7xl mx-auto px-4">
                     {/* Breadcrumbs / Navigation */}
-                    {currentAlbum && (
-                        <div className="mb-12">
+                    {(currentCategory || currentAlbum) && (
+                        <div className="mb-12 flex flex-wrap items-center gap-4">
                             <button 
-                                onClick={() => setCurrentAlbum(null)}
-                                className="inline-flex items-center text-[#cc0000] font-black uppercase text-xs tracking-widest hover:translate-x-[-10px] transition-transform"
+                                onClick={resetView}
+                                className="text-[#cc0000] font-black uppercase text-xs tracking-widest hover:underline"
                             >
-                                <X size={16} className="mr-2" /> Back to Albums
+                                All Folders
                             </button>
-                            <h2 className="text-4xl font-black uppercase tracking-tighter mt-4 italic">{currentAlbum.title}</h2>
+                            {currentCategory && (
+                                <>
+                                    <span className="text-slate-300">/</span>
+                                    <button 
+                                        onClick={backToCategory}
+                                        className={`font-black uppercase text-xs tracking-widest ${!currentAlbum ? 'text-slate-400' : 'text-[#cc0000] hover:underline'}`}
+                                        disabled={!currentAlbum}
+                                    >
+                                        {currentCategory.category}
+                                    </button>
+                                </>
+                            )}
+                            {currentAlbum && (
+                                <>
+                                    <span className="text-slate-300">/</span>
+                                    <span className="font-black uppercase text-xs tracking-widest text-slate-400">
+                                        {currentAlbum.title}
+                                    </span>
+                                </>
+                            )}
                         </div>
                     )}
 
-                    {!currentAlbum ? (
-                        /* Album Grid */
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
-                            {(galleryAlbums.length > 0 ? galleryAlbums : [{title: 'Institutional Highlights', cover: defaultImages[0], images: galleryImages.length > 0 ? galleryImages : defaultImages}]).map((album, idx) => (
+                    {!currentCategory ? (
+                        /* Categories (Years) View */
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                            {galleryAlbums.map((cat, idx) => (
+                                <div 
+                                    key={idx}
+                                    onClick={() => setCurrentCategory(cat)}
+                                    className="group cursor-pointer bg-white p-8 border-b-4 border-[#003366] hover:border-[#cc0000] transition-all shadow-lg hover:-translate-y-2"
+                                >
+                                    <div className="flex items-center gap-3 mb-6">
+                                        <div className="h-[2px] w-8 bg-[#cc0000]"></div>
+                                        <span className="text-[10px] font-black uppercase tracking-[4px] text-slate-400 group-hover:text-[#cc0000] transition-colors">Memory of</span>
+                                    </div>
+                                    <h3 className="text-4xl font-black uppercase tracking-tighter italic mb-6 leading-none">{cat.category}</h3>
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{cat.albums?.length || 0} Events</span>
+                                        <div className="w-8 h-[2px] bg-slate-200 group-hover:w-16 group-hover:bg-[#cc0000] transition-all"></div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    ) : !currentAlbum ? (
+                        /* Albums (Events) View */
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 animate-in fade-in slide-in-from-bottom-4">
+                            {currentCategory.albums.map((album, idx) => (
                                 <div 
                                     key={idx}
                                     onClick={() => setCurrentAlbum(album)}
@@ -133,20 +182,19 @@ const Gallery = () => {
                                         </div>
                                     </div>
                                     <div className="mt-4 flex justify-between items-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">View Collection</span>
+                                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">View Events</span>
                                         <div className="h-[2px] w-12 bg-[#cc0000]"></div>
                                     </div>
                                 </div>
                             ))}
                         </div>
                     ) : (
-                        /* Image Grid for Selected Album */
-                        <div className="columns-1 sm:columns-2 lg:columns-3 gap-8 space-y-8">
+                        /* Images View */
+                        <div className="columns-1 sm:columns-2 lg:columns-3 gap-8 space-y-8 animate-in fade-in zoom-in-95 duration-500">
                             {currentAlbum.images.map((img, idx) => (
                                 <div 
                                     key={idx} 
-                                    className="relative group overflow-hidden bg-white shadow-xl break-inside-avoid animate-in fade-in slide-in-from-bottom-4 duration-700"
-                                    style={{ animationDelay: `${idx * 100}ms` }}
+                                    className="relative group overflow-hidden bg-white shadow-xl break-inside-avoid"
                                 >
                                     <img 
                                         src={getFullUrl(img)} 

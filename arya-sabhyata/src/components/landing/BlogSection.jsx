@@ -50,36 +50,33 @@ const BlogSection = ({ posts = [] }) => {
             <div className="relative flex overflow-x-hidden group">
                 <div className="flex animate-marquee group-hover:pause-marquee py-8">
                     {sliderItems.map((post, idx) => (
-                        <article key={idx} className="flex-shrink-0 w-[450px] mx-6 group cursor-pointer">
+                        <article key={idx} className="flex-shrink-0 w-[130px] md:w-[450px] mx-2 md:mx-6 group cursor-pointer">
                             <div className="relative aspect-[16/10] overflow-hidden rounded-sm mb-6 shadow-xl group-hover:shadow-2xl transition-all duration-500">
                                 <img 
                                     src={post.image?.startsWith('http') ? post.image : getFullUrl(post.image)} 
                                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" 
                                     alt={post.title} 
                                 />
-                                <div className="absolute top-4 left-4 bg-[#cc0000] text-white text-[8px] font-black uppercase py-1 px-3 tracking-widest shadow-lg">
+                                <div className="absolute top-1 left-1 md:top-4 md:left-4 bg-[#cc0000] text-white text-[6px] md:text-[8px] font-black uppercase py-0.5 md:py-1 px-1 md:px-3 tracking-widest shadow-lg">
                                     {post.category || 'CAMPUS NEWS'}
                                 </div>
                             </div>
                             <div className="space-y-4 px-2">
-                                <div className="flex items-center space-x-6 text-[10px] font-black uppercase text-slate-400">
+                                <div className="flex flex-col md:flex-row md:items-center space-y-1 md:space-y-0 md:space-x-6 text-[8px] md:text-[10px] font-black uppercase text-slate-400">
                                     <span className="flex items-center">
-                                        <Calendar size={12} className="mr-2 text-[#cc0000]" />
+                                        <Calendar size={8} className="md:w-3 md:h-3 mr-1 md:mr-2 text-[#cc0000]" />
                                         {post.date}
                                     </span>
-                                    <span className="flex items-center">
-                                        <User size={12} className="mr-2 text-[#cc0000]" />
+                                    <span className="hidden md:flex items-center">
+                                        <User size={8} className="md:w-3 md:h-3 mr-1 md:mr-2 text-[#cc0000]" />
                                         {post.author}
                                     </span>
                                 </div>
-                                <h3 className="text-xl font-black uppercase tracking-tight text-slate-900 group-hover:text-[#cc0000] transition-colors leading-tight line-clamp-1">
+                                <h3 className="text-[10px] md:text-xl font-black uppercase tracking-tight text-slate-900 group-hover:text-[#cc0000] transition-colors leading-tight line-clamp-1">
                                     {post.title}
                                 </h3>
-                                <p className="text-xs text-slate-500 font-medium leading-relaxed line-clamp-2 italic">
-                                    {post.excerpt}
-                                </p>
-                                <button className="flex items-center text-[11px] font-black uppercase tracking-[3px] text-[#cc0000] pt-2 border-b border-transparent group-hover:border-[#cc0000] transition-all">
-                                    READ ARTICLE <ArrowRight size={14} className="ml-2" />
+                                <button className="flex items-center text-[7px] md:text-[11px] font-black uppercase tracking-[2px] md:tracking-[3px] text-[#cc0000] pt-1 md:pt-2 border-b border-transparent group-hover:border-[#cc0000] transition-all">
+                                    READ <span className="hidden md:inline">ARTICLE</span> <ArrowRight size={10} className="md:w-[14px] md:h-[14px] ml-1 md:ml-2" />
                                 </button>
                             </div>
                         </article>

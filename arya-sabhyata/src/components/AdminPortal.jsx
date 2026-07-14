@@ -17,6 +17,8 @@ import LeadModal from './admin/LeadModal';
 import CollegeManager from './admin/CollegeManager';
 import EventManager from './admin/EventManager';
 import StudentWallManager from './admin/StudentWallManager';
+import NoticeManager from './admin/NoticeManager';
+import BlogManager from './admin/BlogManager';
 
 const AdminPortal = () => {
   const { logout } = useAuth();
@@ -204,7 +206,8 @@ const AdminPortal = () => {
                  activePage === 'journals-cms' ? 'Publication & Journals' :
                   activePage === 'innovations-cms' ? 'Innovations Hub' :
                  activePage === 'colleges' ? 'College & School Manager' :
-                 activePage === 'events' ? 'Events Management' :
+                 activePage === 'blogs' ? 'Blog Management' :
+                 activePage === 'notices' ? 'Notice Board Management' :
                  activePage === 'student-posts' ? 'Student Wall Moderation' :
                  activePage === 'institutional-setup' ? 'Institutional Structure' : 
                  activePage === 'messages' ? 'General Messages' :
@@ -213,7 +216,7 @@ const AdminPortal = () => {
               <p className="text-slate-500 font-bold uppercase text-[10px] tracking-widest mt-1">Arya Sabhyata Group Portal</p>
             </div>
             
-            {!['home-cms', 'about-cms', 'gallery-cms', 'blog-cms', 'placement-page', 'research-page', 'innovation-page', 'student-desk-cms', 'contact-cms', 'footer-cms', 'academic-links', 'placement-cms', 'research-cms', 'journals-cms', 'innovations-cms', 'institutional-setup', 'colleges'].includes(activePage) && (
+            {!['home-cms', 'about-cms', 'gallery-cms', 'blog-cms', 'placement-page', 'research-page', 'innovation-page', 'student-desk-cms', 'contact-cms', 'footer-cms', 'academic-links', 'placement-cms', 'research-cms', 'journals-cms', 'innovations-cms', 'institutional-setup', 'colleges', 'blogs'].includes(activePage) && (
               <div className="flex items-center space-x-4">
                 <button 
                   onClick={() => setIsModalOpen(true)}
@@ -232,12 +235,16 @@ const AdminPortal = () => {
           </header>
         )}
 
-        {activePage !== 'student-posts' && activePage !== 'blog-cms' && activePage !== 'student-desk-cms' && <StatsGrid stats={stats} />}
+        {activePage !== 'student-posts' && activePage !== 'blog-cms' && activePage !== 'student-desk-cms' && activePage !== 'blogs' && <StatsGrid stats={stats} />}
 
         {activePage === 'colleges' ? (
           <CollegeManager />
         ) : activePage === 'events' ? (
           <EventManager />
+        ) : activePage === 'notices' ? (
+          <NoticeManager />
+        ) : activePage === 'blogs' ? (
+          <BlogManager />
         ) : ['home-cms', 'about-cms', 'gallery-cms', 'blog-cms', 'placement-page', 'research-page', 'innovation-page', 'student-desk-cms', 'contact-cms', 'footer-cms', 'whatsapp-cms'].includes(activePage) ? (
           <>
             <WebControl 

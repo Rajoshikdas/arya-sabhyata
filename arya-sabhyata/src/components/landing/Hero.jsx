@@ -37,7 +37,7 @@ const Hero = ({ data = {} }) => {
 
     return (
         <>
-            <section className="relative h-[100vh] min-h-[650px] max-h-[900px] bg-slate-900 overflow-hidden">
+            <section className="relative h-[100dvh] min-h-[500px] bg-slate-900 overflow-x-hidden flex items-center">
                 {/* Animated Gradient Overlays */}
                 <div className="absolute inset-0 z-10">
                     <div className="absolute inset-0 bg-gradient-to-br from-[#001a33]/95 via-[#003366]/70 to-transparent"></div>
@@ -53,8 +53,6 @@ const Hero = ({ data = {} }) => {
                 <div className="absolute top-20 right-20 w-72 h-72 bg-[#cc0000]/10 rounded-full blur-[100px] z-10 animate-pulse"></div>
                 <div className="absolute bottom-40 left-10 w-96 h-96 bg-[#003366]/20 rounded-full blur-[120px] z-10"></div>
                 
-                {/* Diagonal Accent Line */}
-                <div className="absolute top-0 right-[30%] w-[1px] h-full bg-gradient-to-b from-transparent via-amber-400/20 to-transparent z-10 hidden lg:block" style={{ transform: 'rotate(15deg)', transformOrigin: 'top' }}></div>
 
                 {/* Background Content */}
                 {isVideo ? (
@@ -64,7 +62,7 @@ const Hero = ({ data = {} }) => {
                         loop 
                         playsInline
                         crossOrigin="anonymous"
-                        className="absolute inset-0 w-full h-full object-cover scale-105"
+                        className="absolute inset-0 w-full h-full object-contain md:object-cover bg-slate-900"
                         key={videoUrl}
                     >
                         <source src={videoUrl} />
@@ -73,19 +71,19 @@ const Hero = ({ data = {} }) => {
                 ) : (
                     <img 
                         src={imageUrl || "https://images.unsplash.com/photo-1562774053-701939374585?q=80&w=2000&auto=format&fit=crop"}
-                        className="absolute inset-0 w-full h-full object-cover animate-slowZoom scale-105"
+                        className="absolute inset-0 w-full h-full object-contain md:object-cover bg-slate-900 md:animate-slowZoom md:scale-105"
                         alt="Hero Banner"
                     />
                 )}
 
                 {/* Main Content Container */}
-                <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex flex-col justify-center">
-                    <div className="max-w-3xl space-y-6 md:space-y-8">
+                <div className="relative z-20 max-w-7xl ml-0 mr-auto px-6 sm:px-12 lg:px-24 xl:px-32 h-full flex flex-col justify-center pb-36 sm:pb-32 md:pb-28">
+                    <div className="max-w-3xl space-y-6 md:space-y-8 text-left items-start">
                         
                         {/* Badge with animated entrance */}
                         {data.badge && (
                             <div className={`transition-all duration-700 delay-200 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
-                                <span className="inline-flex items-center gap-2 bg-amber-400/90 backdrop-blur-sm text-[#003366] px-5 py-2 text-[10px] font-black uppercase tracking-[5px] shadow-lg">
+                                <span className="inline-flex items-center gap-2 bg-amber-400/90 backdrop-blur-sm text-[#003366] px-5 py-2 text-[10px] font-black uppercase tracking-[5px] shadow-lg rounded-full">
                                     <span className="w-2 h-2 bg-[#003366] rounded-full animate-pulse"></span>
                                     {data.badge}
                                 </span>
@@ -94,12 +92,12 @@ const Hero = ({ data = {} }) => {
                         
                         {/* Main Headline with staggered animation */}
                         <div className={`transition-all duration-700 delay-300 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
-                            <p className="text-[#cc0000] font-black uppercase tracking-[8px] text-[10px] mb-2 drop-shadow-lg">Welcome to</p>
+                            <p className="text-white font-black uppercase tracking-[8px] text-[10px] mb-2 drop-shadow-lg">Welcome to</p>
                             <h1 className="leading-[1] tracking-tight">
-                                <div className="text-3xl sm:text-5xl md:text-6xl lg:text-5xl xl:text-8xl text-[#cc0000] mb-4 drop-shadow-sm italic font-black" style={{ fontFamily: "'Playfair Display', serif" }}>
-                                    Arya&nbsp;&nbsp;Sabhyata
+                                <div className="text-4xl sm:text-6xl md:text-7xl lg:text-6xl xl:text-8xl text-[#cc0000] mb-4 drop-shadow-sm" style={{ fontFamily: 'Forte' }}>
+                                    Arya Sabhyata
                                 </div>
-                                <div className="text-[9px] sm:text-[11px] md:text-[13px] lg:text-[14px] xl:text-[15px] text-white uppercase tracking-[5px] opacity-90 font-medium ml-1 font-sans">
+                                <div className="text-[14px] sm:text-[18px] md:text-[22px] lg:text-[24px] xl:text-[28px] text-white uppercase tracking-[6px] sm:tracking-[8px] md:tracking-[10px] opacity-90 font-bold ml-1 font-sans">
                                     Group of Institutions
                                 </div>
                             </h1>
@@ -152,10 +150,10 @@ const Hero = ({ data = {} }) => {
                                         key={i} 
                                         className={`flex items-center gap-3 sm:gap-4 py-5 sm:py-6 px-4 sm:px-6 ${i !== stats.length - 1 ? 'border-r border-white/5' : ''} group hover:bg-white/5 transition-colors duration-300 cursor-default`}
                                     >
-                                        <stat.icon size={20} className="text-amber-400 flex-shrink-0 group-hover:scale-110 transition-transform" />
+                                        <stat.icon size={28} className="text-amber-400 flex-shrink-0 group-hover:scale-110 transition-transform" />
                                         <div>
-                                            <div className="text-lg sm:text-xl font-black text-white tracking-tight">{stat.value}</div>
-                                            <div className="text-[8px] sm:text-[9px] font-bold uppercase text-white/40 tracking-[2px]">{stat.label}</div>
+                                            <div className="text-xl sm:text-2xl md:text-3xl font-black text-white tracking-tight">{stat.value}</div>
+                                            <div className="text-[11px] sm:text-[12px] md:text-[13px] font-bold uppercase text-white/70 tracking-[2px] mt-0.5">{stat.label}</div>
                                         </div>
                                     </div>
                                 ))}
@@ -189,7 +187,7 @@ const Hero = ({ data = {} }) => {
 
                     {/* Video Container */}
                     <div 
-                        className="relative w-[92vw] max-w-5xl aspect-video rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 animate-scaleIn"
+                        className="relative w-[95vw] sm:w-[92vw] max-w-5xl h-auto aspect-video rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/10 animate-scaleIn bg-black"
                         onClick={(e) => e.stopPropagation()}
                     >
                         {videoUrl ? (
@@ -198,7 +196,7 @@ const Hero = ({ data = {} }) => {
                                 controls 
                                 playsInline
                                 crossOrigin="anonymous"
-                                className="w-full h-full object-contain bg-black"
+                                className="w-auto h-full max-w-full object-contain bg-black mx-auto"
                             >
                                 <source src={videoUrl} />
                                 Your browser does not support the video tag.

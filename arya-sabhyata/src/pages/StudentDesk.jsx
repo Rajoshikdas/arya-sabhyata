@@ -113,16 +113,16 @@ const StudentDesk = () => {
             />
 
             {/* Hero Section */}
-            <header className="relative h-[450px] bg-slate-900 flex items-center overflow-hidden">
+            <header className="relative h-[300px] md:h-[450px] bg-slate-900 flex items-center overflow-hidden">
                 <div className="absolute inset-0 bg-[#003366]/90 z-10"></div>
                 <div className="max-w-7xl mx-auto px-4 relative z-20 w-full text-center">
                     <div className="bg-amber-400 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-8 shadow-2xl">
                         <User size={32} className="text-[#003366]" />
                     </div>
-                    <h1 className="text-5xl md:text-7xl font-black text-white uppercase tracking-tighter mb-4">
+                    <h1 className="text-4xl md:text-7xl font-black text-white uppercase tracking-tighter mb-4">
                         {content.student_desk_title || 'Student Desk'}
                     </h1>
-                    <p className="text-slate-400 font-bold uppercase tracking-[8px] text-xs">
+                    <p className="text-slate-400 font-bold uppercase tracking-[4px] md:tracking-[8px] text-[10px] md:text-xs">
                         {content.student_desk_desc || 'Empowering Digital Learning'}
                     </p>
                 </div>
@@ -137,14 +137,14 @@ const StudentDesk = () => {
                     <Quote size={400} className="text-white" />
                 </div>
                 <div className="max-w-7xl mx-auto px-4 relative z-10">
-                    <div className="flex flex-col md:flex-row items-center justify-between gap-12">
-                        <div className="max-w-2xl">
-                            <h3 className="text-4xl md:text-5xl font-black uppercase tracking-tighter mb-4 leading-none italic">Share Your <span className="text-[#cc0000]">Excellence</span> Story</h3>
-                            <p className="text-slate-400 font-bold uppercase text-xs tracking-widest leading-relaxed">Have you achieved success after your course? Or have some quality feedback for us? Your fellow students would love to hear from you!</p>
+                    <div className="flex flex-col md:flex-row items-center justify-between gap-12 text-center md:text-left">
+                        <div className="max-w-2xl px-4 md:px-0">
+                            <h3 className="text-3xl md:text-5xl font-black uppercase tracking-tighter mb-4 leading-none italic">Share Your <span className="text-[#cc0000]">Excellence</span> Story</h3>
+                            <p className="text-slate-400 font-bold uppercase text-[10px] md:text-xs tracking-widest leading-relaxed">Have you achieved success after your course? Or have some quality feedback for us? Your fellow students would love to hear from you!</p>
                         </div>
                         <button 
                             onClick={() => setIsFeedbackOpen(true)}
-                            className="bg-[#cc0000] text-white px-12 py-6 font-black uppercase text-xs tracking-[5px] hover:bg-white hover:text-slate-900 transition-all shadow-[0_0_50px_rgba(204,0,0,0.3)] flex items-center group shrink-0"
+                            className="bg-[#cc0000] w-[90%] md:w-auto justify-center text-white px-6 py-4 md:px-12 md:py-6 font-black uppercase text-[10px] md:text-xs tracking-[3px] md:tracking-[5px] hover:bg-white hover:text-slate-900 transition-all shadow-[0_0_50px_rgba(204,0,0,0.3)] flex items-center group shrink-0"
                         >
                             <MessageSquare className="w-5 h-5 mr-3 group-hover:scale-125 transition-transform" />
                             Give Feedback

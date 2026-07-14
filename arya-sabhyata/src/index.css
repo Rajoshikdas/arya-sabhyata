@@ -1,6 +1,14 @@
+@font-face {
+  font-family: 'Forte';
+  src: url('./fonts/FORTE.TTF') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
 
 @keyframes marquee {
   0% {

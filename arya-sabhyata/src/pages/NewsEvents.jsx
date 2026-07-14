@@ -3,7 +3,7 @@ import Header from '../components/landing/Header';
 import TopBar from '../components/landing/TopBar';
 import Footer from '../components/landing/Footer';
 import EnquiryModal from '../components/landing/EnquiryModal';
-import { Calendar, MapPin, ArrowRight, Loader2, Search, XCircle, Zap } from 'lucide-react';
+import { Calendar, MapPin, ArrowRight, Loader2, Search, XCircle, Zap, Download } from 'lucide-react';
 import api from '../utils/axios';
 import getFullUrl from '../utils/formatUrl';
 
@@ -13,6 +13,7 @@ const NewsEvents = () => {
     const [selectedEvent, setSelectedEvent] = useState(null);
     const [content, setContent] = useState({});
     const [events, setEvents] = useState([]);
+    const [notices, setNotices] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
     const [activeCategory, setActiveCategory] = useState('All');
@@ -23,6 +24,7 @@ const NewsEvents = () => {
         window.addEventListener('scroll', handleScroll);
         fetchContent();
         fetchEvents();
+        fetchNotices();
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
@@ -51,14 +53,21 @@ const NewsEvents = () => {
         }
     };
 
+    const fetchNotices = async () => {
+        try {
+            const res = await api.get('/notices/active');
+            setNotices(res.data.data.slice(0, 6)); // Top 6
+        } catch (err) {
+            console.error("Failed to fetch notices", err);
+        }
+    };
+
     const filteredEvents = events.filter(event => {
         const matchesSearch = event.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                              event.description.toLowerCase().includes(searchTerm.toLowerCase());
         const matchesCategory = activeCategory === 'All' || event.category === activeCategory;
         return matchesSearch && matchesCategory;
     });
-
-    const notices = events.filter(e => e.category === 'Notice').slice(0, 5);
 
     return (
         <div className="min-h-screen bg-slate-50 font-sans text-slate-900">
@@ -109,22 +118,27 @@ const NewsEvents = () => {
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                             {notices.map((notice, idx) => (
-                                <div 
+                                <a 
                                     key={idx} 
-                                    onClick={() => setSelectedEvent(notice)}
+                                    href={getFullUrl(notice.pdfUrl)} 
+                                    target="_blank" 
+                                    rel="noopener noreferrer"
                                     className="bg-white/5 border border-white/10 p-6 rounded-sm hover:bg-white/10 transition-all group flex items-start space-x-4 cursor-pointer"
                                 >
                                     <div className="bg-amber-400 text-[#003366] px-3 py-2 text-center rounded-sm flex-shrink-0">
                                         <span className="block text-lg font-black leading-none">{new Date(notice.date).getDate()}</span>
                                         <span className="block text-[8px] font-black uppercase">{new Date(notice.date).toLocaleString('default', { month: 'short' })}</span>
                                     </div>
-                                    <div className="flex-1">
+                                    <div className="flex-1 overflow-hidden">
                                         <h4 className="text-sm font-black text-white uppercase tracking-tight line-clamp-2 leading-tight group-hover:text-amber-400 transition-colors">
                                             {notice.title}
                                         </h4>
-                                        <p className="text-white/40 text-[9px] font-bold uppercase tracking-widest mt-2">Posted on {new Date(notice.createdAt || notice.date).toLocaleDateString()}</p>
+                                        <div className="flex items-center justify-between mt-3">
+                                            <p className="text-white/40 text-[9px] font-bold uppercase tracking-widest">Program: {notice.program}</p>
+                                            <Download size={14} className="text-amber-400 opacity-0 group-hover:opacity-100 transition-all" />
+                                        </div>
                                     </div>
-                                </div>
+                                </a>
                             ))}
                         </div>
                     </div>

@@ -16,7 +16,7 @@ module.exports = {
         }
       },
       fontFamily: {
-        serif: ['Georgia', 'serif', 'Playfair Display'], // Trust and authority
+        serif: ['Playfair Display', 'Georgia', 'serif'], // Trust and authority
         sans: ['Inter', 'system-ui', 'sans-serif'], // Modernity
       },
     },

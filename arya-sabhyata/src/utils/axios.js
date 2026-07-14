@@ -1,8 +1,9 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: process.env.REACT_APP_API_URL || 'https://landing-page-02pm.onrender.com/api',
+  baseURL: process.env.REACT_APP_API_URL || 'https://api.aryasabhyata.org/api',
 });
+
 
 // Request interceptor for adding the bearer token
 api.interceptors.request.use((config) => {
